@@ -76,6 +76,24 @@ function M.init(db, entries, sets)
             p.sets[key].tier=rule.tier or p.sets[key].tier
         end
     end
+    local specs={
+        WARRIOR={"Arms","Fury","Protection"}, PALADIN={"Holy","Protection","Retribution"},
+        HUNTER={"Beast Mastery","Marksmanship","Survival"}, ROGUE={"Assassination","Combat","Subtlety"},
+        PRIEST={"Discipline","Holy","Shadow"}, SHAMAN={"Elemental","Enhancement","Restoration"},
+        MAGE={"Arcane","Fire","Frost"}, WARLOCK={"Affliction","Demonology","Destruction"},
+        DRUID={"Balance","Feral","Restoration"}
+    }
+    for class,names in pairs(specs) do
+        for _,spec in ipairs(names) do
+            local key="spec-"..class.."-"..spec
+            if not db.profiles[key] then
+                local p=M.newProfile("Pre-Raid",class.." / "..spec,{},sets)
+                p.class,p.spec=class,spec
+                for _,stat in ipairs(M.stats) do p.weights[stat[1]]=0 end
+                db.profiles[key]=p
+            end
+        end
+    end
     if not db.profiles[db.active] then db.active=next(db.profiles) end
     db.version=1; db.nextID=db.nextID or 1
     return db
