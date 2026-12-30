@@ -55,3 +55,22 @@ lua tests/core_test.lua
 ```
 
 The test suite can also run via `python3 tests/run_lua.py` on Linux with liblua5.4 installed.
+
+## GitHub Actions and CurseForge
+
+Pull requests and pushes to main run Lua tests and build a ZIP. Only version tags upload files.
+Create the WoW project in CurseForge first. In GitHub Settings → Secrets and variables → Actions, configure:
+
+- Repository secret `CF_API_TOKEN` with a CurseForge author upload token.
+- Repository variable `CF_PROJECT_ID` with the numeric project ID.
+- Repository variable `CF_GAME_VERSION_ID` with the numeric ID for Forever 1.60.1 from the CurseForge WoW game versions API. Verify the Forever game flavor first. The TOC interface number is not a CurseForge ID. If unsupported, leave unset.
+
+Update CHANGELOG.md and the TOC version on main before tagging. Restrict creation of v* tags to trusted maintainers.
+For the first alpha, run from the tested main commit:
+
+```sh
+git tag v0.1.0-alpha
+git push origin v0.1.0-alpha
+```
+
+Use -beta for beta builds or omit the suffix for stable releases. Check the Actions upload step for the file ID and CurseForge for moderation status. Check existing files before retrying an interrupted upload.

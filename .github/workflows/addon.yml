@@ -1,0 +1,40 @@
+name: Test and publish addon
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  addon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test scoring and parsing
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1 lua5.4
+          lua5.1 tests/core_test.lua
+          lua5.4 tests/core_test.lua
+      - name: Package addon
+        run: |
+          zip -q ForeverBiSPlanner.zip ForeverBiSPlanner/*.lua ForeverBiSPlanner/*.toc
+          unzip -t ForeverBiSPlanner.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ForeverBiSPlanner
+          path: ForeverBiSPlanner.zip
+          if-no-files-found: error
+      - name: Upload tagged build to CurseForge
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+          CF_GAME_VERSION_ID: ${{ vars.CF_GAME_VERSION_ID }}
+        run: bash scripts/publish.sh
