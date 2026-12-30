@@ -1,19 +1,18 @@
-# ForeverBiSPlanner — Tooltip-first redesign
+# ForeverBiSPlanner specification
 
 ## Item scoring
-- Score any item dynamically from native game item data and English tooltips, without requiring a manually curated item catalog. Cache discovered data; handle missing data without inventing stats.
-- Preserve the original game tooltip. Attach a separate compact tooltip below it showing active profile, item score, and signed point and percentage difference versus equipped gear (e.g. ▲ +16.5 pts (+22%) vs equipped). Green for upgrades, red for downgrades, gray for equal. Handle zero baseline and multiple eligible slots correctly.
-- Include gained/lost set bonuses in replacement comparisons. Shift reveals detailed breakdown. Custom flat points for unique effects and trinkets.
+- Score items from native game data and English tooltips. Never invent stats.
+- One line in the original item tooltip: an orange Item Score. Shift adds the comparison with equipped gear, including set bonus changes.
+- Users give points to procs, use effects and set bonuses.
 
 ## Native Character Info
-- Display the total equipped score as a small gold numeric label next to the lower trinket slot in the native Character Info panel (C). No surrounding frame or Total Score caption.
-- Hover reveals breakdown. Refresh on equipment, profile, weight, effect and set rule changes. Include all equipped items, custom effects and active set bonuses exactly once.
+- The equipped total in orange next to the lower trinket, with a breakdown on hover.
 
 ## Addon UI
-- Gear: all equipment slots, real native item icons for every item (not only sets), quality-colored names, item scores, original item tooltips, equipped import and item replacement. Show total near trinkets.
-- Weights: independent editable profiles per class/spec; persistent SavedVariables. Preserve existing profiles and weights on migration.
-- Set Bonuses: class selector for all nine classes, tier selector T0/T0.5/T1, set/spec variant selector, real native item icons and item tooltips, piece thresholds and editable bonus values. Automatically score raw-stat bonuses using active weights; allow manual values for special effects and overrides.
-- Plans: retain optional Pre-Raid/Tier 1 planning and independent variants, secondary to dynamic item scoring.
+- Minimal: three pages (Gear, Weights, Sets). Every profile is a button at the top; "+" adds one.
+- The paper doll stays on the left on every page, laid out like Character Info.
+- Gear: items for the selected slot. Weights: only stats the class can use. Sets: click a set to see it on the character, with points for each bonus.
+- Everything saves immediately. The profile follows class and talents until the user picks one.
 
 ## Data
 - Ship a complete verified set membership and bonus catalog for T0, T0.5 and T1 for every Forever class and applicable spec variant. Verify against Forever-specific sources, record provenance and identify gaps explicitly. Do not silently substitute Classic data. Do not claim completeness until audited.

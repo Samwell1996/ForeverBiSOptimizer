@@ -10,46 +10,82 @@ function I.id(value)
     if type(value)~="string" then return nil end
     return number(value:match("item:(%d+)") or value:match("^%s*(%d+)%s*$"))
 end
+local base={Intellect="intellect",Spirit="spirit",Stamina="stamina",Strength="strength",Agility="agility",Armor="armor"}
+local schools={Arcane="arcaneDamage",Fire="fireDamage",Frost="frostDamage",Holy="holyDamage",Nature="natureDamage",Shadow="shadowDamage"}
+-- Temporary, triggered and situational effects are not passive stats.
+local ignored={"^%s*Use:","^%s*Chance on hit","for %d[%d%.]* sec","against ","when fighting"," areas","your pet","[Cc]hance on "}
+-- pattern, stat
+local passive={
+    {"critical strike by ([%d%.]+)%%","crit"},
+    {"critical strike with spells by ([%d%.]+)%%","spellCrit"},
+    {"critical strike with melee attacks by ([%d%.]+)%%","meleeCrit"},
+    {"critical strike with ranged %a+ by ([%d%.]+)%%","rangedCrit"},
+    {"[Cc]hance to hit by ([%d%.]+)%%","hit"},
+    {"[Cc]hance to hit with spells by ([%d%.]+)%%","spellHit"},
+    {"[Cc]hance to hit with melee attacks by ([%d%.]+)%%","meleeHit"},
+    {"[Cc]hance to hit with ranged %a+ by ([%d%.]+)%%","rangedHit"},
+    {"[Hh]aste by ([%d%.]+)%%","haste"},
+    {"[Aa]ttack speed and casting speed by ([%d%.]+)%%","haste"},
+    {"[Aa]ttack and casting speed by ([%d%.]+)%%","haste"},
+    {"[Dd]odged or [Pp]arried by ([%d%.]+)%%","expertise"},
+    {"[Dd]odge an attack by ([%d%.]+)%%","dodge"},
+    {"[Pp]arry an attack by ([%d%.]+)%%","parry"},
+    {"[Bb]lock attacks with a shield by ([%d%.]+)%%","block"},
+    {"[Bb]lock value of your shield by (%d+)","blockValue"},
+    {"^%s*(%d+) Block%s*$","blockValue"},
+    {"^%s*(%d+) Armor","armor"},
+    {"[Rr]estores %+?(%d+) [Mm]ana per 5 sec","mp5"},
+    {"[Dd]efense %+(%d+)","defense"},
+    {"[Dd]efense by (%d+)","defense"},
+    {"%+(%d+) Ranged Attack Power","rangedAttackPower"},
+    {"[Ii]ncreases ranged attack power by (%d+)","rangedAttackPower"},
+    {"%+(%d+) Attack Power","attackPower"},
+    {"[Ii]ncreases attack power by (%d+)","attackPower"}
+}
+-- Returns the passive stats and weapon DPS, or nil if no line was understood.
 function I.parse(lines)
-    local s,recognized={},false
+    local s,dps,recognized={},nil,false
     local function add(k,n)
         n=number(n); if n then s[k]=(s[k] or 0)+n; recognized=true end
     end
-    local base={Intellect="intellect",Spirit="spirit",Stamina="stamina",Strength="strength",Agility="agility"}
-    for index,line in ipairs(lines or {}) do
+    for _,line in ipairs(lines or {}) do
         local t=type(line)=="table" and line.leftText or line
         if type(t)=="string" and not (issecretvalue and issecretvalue(t)) then
             t=clean(t)
-            -- Do not count the displayed set-bonus rows, use explicit set rules.
-            if t:match("^%s*%(%d+%)%s*[Ss]et") then break end
-            local isSet=t:match("^.-%s*%(%d+/%d+%)%s*$")
-            if isSet then break end
-            local amount,stat=t:match("^%s*%+(%d+)%s+(%a+)%s*$")
-            if base[stat] then add(base[stat],amount) end
-            local a=t:match("^%s*(%d+) Armor"); if a then add("armor",a) end
-            local bh=t:match("[Ii]ncreases healing done by up to (%d+)") or t:match("[Ii]ncreases healing done by magical spells and effects by up to (%d+)")
-            local combined=t:match("[Ii]ncreases damage and healing done by magical spells and effects by up to (%d+)")
-            local sd=t:match("damage done by up to (%d+)")
-            if bh then add("healing",bh); if sd then add("spellDamage",sd) end
-            elseif combined then add("healing",combined); add("spellDamage",combined) end
-            local mp=t:match("[Rr]estores %s*%+?(%d+) [Mm]ana per 5 sec")
-            if mp then add("mp5",mp) end
-            local crit=t:match("[Cc]ritical strike by ([%d%.]+)%%")
-            if crit then add("crit",crit) end
-            local haste=t:match("[Hh]aste by ([%d%.]+)%%") or t:match("[Aa]ttack and casting speed by ([%d%.]+)%%")
-            if haste then add("haste",haste) end
-            local hit=t:match("[Cc]hance to hit by ([%d%.]+)%%"); if hit then add("hit",hit) end
-            local ap=t:match("%+(%d+) Attack Power") or t:match("[Ii]ncreases attack power by (%d+)")
-            if ap then add("attackPower",ap) end
-            local d=t:match("[Dd]efense %+(%d+)"); if d then add("defense",d) end
-            local dodge=t:match("[Dd]odge an attack by ([%d%.]+)%%"); if dodge then add("dodge",dodge) end
+            -- Set bonuses are scored by explicit set rules, not per item.
+            if t:match("^%s*%(%d+%)%s*[Ss]et") or t:match("^.-%s*%(%d+/%d+%)%s*$") then break end
+            local skip=false
+            for _,pattern in ipairs(ignored) do if t:find(pattern) then skip=true; break end end
+            if not skip then
+                local amount,stat=t:match("^%s*%+(%d+)%s+(%a+)%.?%s*$")
+                if base[stat] then add(base[stat],amount) end
+                local named,by=t:match("^%a*:?%s*[Ii]ncreases (%a+) by (%d+)%.?%s*$")
+                if base[named] then add(base[named],by) end
+                local perSecond=t:match("%(([%d%.]+) damage per second%)")
+                if perSecond then dps=number(perSecond); recognized=true end
+                local both=t:match("[Dd]amage and healing done by magical spells and effects by up to (%d+)")
+                    or t:match("[Ss]pell damage and healing by up to (%d+)")
+                local healing=t:match("[Hh]ealing done by up to (%d+)")
+                    or not both and t:match("[Hh]ealing done by [%a ]*spells and effects by up to (%d+)")
+                if both then add("healing",both); add("spellDamage",both)
+                elseif healing then
+                    add("healing",healing); add("spellDamage",t:match("damage done by up to (%d+)"))
+                end
+                local school,power=t:match("[Dd]amage done by (%a+) spells and effects by up to (%d+)")
+                if schools[school] then add(schools[school],power) end
+                power,school=t:match("%+(%d+) (%a+) Spell Damage")
+                if schools[school] then add(schools[school],power) end
+                for _,rule in ipairs(passive) do
+                    local n=t:match(rule[1]); if n then add(rule[2],n) end
+                end
+            end
         end
     end
-    return recognized and s or nil
+    return recognized and s or nil,dps
 end
--- Discover set membership and bonus descriptions from English item tooltips.
-function I.discoverSet(id, lines)
-    local name, bonuses
+-- Learn sets that are not in the built-in catalog from English item tooltips.
+function I.discoverSet(id,lines)
+    local name,bonuses
     for _,line in ipairs(lines or {}) do
         local t=type(line)=="table" and line.leftText or line
         if type(t)=="string" and not (issecretvalue and issecretvalue(t)) then
@@ -57,24 +93,21 @@ function I.discoverSet(id, lines)
             local title=t:match("^%s*(.-)%s*%(%d+/%d+%)%s*$")
             if title then name=title; bonuses={} end
             if name then
-                local count,description=t:match("^%s*%((%d+)%)%s*[Ss]et:%s*(.+)$")
+                local count,description=t:match("^%s*%((%d+)%)%s*[Ss]et%s*:%s*(.+)$")
+                count=number(count)
                 if count then
-                    local stats=I.parse({description})
-                    bonuses[tonumber(count)]={label=description,stats=stats}
+                    local texts=bonuses[count] or {}; bonuses[count]=texts
+                    texts[#texts+1]=description
                 end
             end
         end
     end
-    if not name or not next(bonuses) or not NS.db then return end
-    for _,p in pairs(NS.db.profiles) do
-        local set=p.sets[name]
-        if not set then
-            set={mode="cumulative",members={},bonuses={},discovered=true}
-            p.sets[name]=set
-        end
-        set.members[id]=true
-        for threshold,rule in pairs(bonuses) do
-            if not set.bonuses[threshold] then set.bonuses[threshold]=rule end
+    if not name or not next(bonuses) or not NS.db or NS.sets[name] then return end
+    local set=NS.db.sets[name] or {members={},bonuses={}}
+    NS.db.sets[name]=set; set.members[id]=true
+    for threshold,texts in pairs(bonuses) do
+        if not set.bonuses[threshold] then
+            set.bonuses[threshold]={label=table.concat(texts,"\n"),stats=I.parse(texts)}
         end
     end
 end
@@ -86,7 +119,22 @@ local equipSlots={
     INVTYPE_2HWEAPON="Main hand",INVTYPE_WEAPONOFFHAND="Off hand",INVTYPE_HOLDABLE="Off hand",
     INVTYPE_SHIELD="Off hand",INVTYPE_RELIC="Relic",INVTYPE_RANGED="Relic",INVTYPE_RANGEDRIGHT="Relic"
 }
+function I.slot(link)
+    if not (C_Item and C_Item.GetItemInfoInstant) then return end
+    local _,_,_,equipLoc=C_Item.GetItemInfoInstant(link)
+    return equipSlots[equipLoc],equipLoc
+end
+-- Tooltip text can arrive late, so results are only reused briefly.
+local cache={}
 function I.read(value,data)
+    local now=GetTime and GetTime()
+    local hit=now and cache[value]
+    if hit and now-hit.time<5 then return hit.item end
+    local item,err=I.scan(value,data)
+    if item and now then cache[value]={item=item,time=now} end
+    return item,err
+end
+function I.scan(value,data)
     local id=I.id(value)
     if not id then return nil,"Enter an item ID or item link." end
     local known=NS.catalog[id]
@@ -100,6 +148,7 @@ function I.read(value,data)
         local n,_,_,_,_,_,_,_,loc=GetItemInfo(link)
         name,equipLoc=n,loc
     end
+    if data and not data.lines then data=nil end
     if not data and C_TooltipInfo and C_TooltipInfo.GetHyperlink then
         local ok,result=pcall(C_TooltipInfo.GetHyperlink,link)
         if ok then data=result end
@@ -120,14 +169,20 @@ function I.read(value,data)
         scan:Hide()
     end
     local slot=equipSlots[equipLoc] or known and known.slot
-        if data and data.lines then I.discoverSet(id,data.lines) end
-    local parsed=data and data.lines and I.parse(data.lines)
+    if data and data.lines then I.discoverSet(id,data.lines) end
+    local parsed,dps
+    if data and data.lines then parsed,dps=I.parse(data.lines) end
     local row=known and NS.Core.copy(known) or {id=id,name=name or ("Item #"..id),slot=slot}
     row.name=name or row.name
     row.slot=slot or row.slot
     -- For unmodified seeded items, prefer verified base values where available.
     -- For other items the tooltip snapshot is the source of truth.
     row.stats=parsed or row.stats
+    local locale=GetLocale and GetLocale()
+    -- A loaded item without passive stats, such as a proc trinket, is worth its extra points only.
+    if not row.stats and name and (locale=="enUS" or locale=="enGB") then row.stats={} end
+    row.dps=dps
+    if equipLoc=="INVTYPE_WEAPON" then row.oneHand=true end
     if equipLoc=="INVTYPE_2HWEAPON" then row.twoHand=true end
     if data and data.lines then
         for _,line in ipairs(data.lines) do

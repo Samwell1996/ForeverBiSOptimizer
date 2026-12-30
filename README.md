@@ -10,37 +10,34 @@ If the addon fails to load, enable script errors with `/console scriptErrors 1` 
 
 ## How to use
 
-- Pick **Pre-Raid** or **Tier 1**. The profile button cycles through profiles within the phase. Enter a name and click **Duplicate profile** to make an independent variant.
-- **Gear**: choose a slot, view its candidates, add an item by ID/link, choose your planned piece, or import equipped gear. The list is ranked by how much changing that slot improves the current plan; the calculation includes set bonuses.
-- **Plans**: inspect saved variants in the selected phase. Tier 1 starts with Grovekeeper five-piece and the five non-set alternatives discussed for Resto Druid. Scores are comparable only under the same weights and bonus rules.
-- **Weights**: change and save numerical weights independently in each profile. Crit/haste are per percentage point, not rating.
-- **Set bonuses**: create/select a set, paste comma-separated member item IDs, enter the required number of pieces and the bonus's point value. Cumulative mode sums each unlocked threshold once; highest mode counts only the highest reached threshold. The seeded Grovekeeper +10 Spirit and +26 Healing automatically follow your weights unless overridden.
-- Select an item and use **Effect +** to assign its custom flat points for a proc, use effect, or special ability; this is independent of its raw base stats.
-- Saved plans, weights, item snapshots and bonus rules persist across reloads in account-wide SavedVariables.
+The buttons at the top are profiles: one per specialization of your class, chosen from your talents until you pick one yourself. **+** copies the current profile under a name of your choice. Right-click your own profile to rename or delete it.
+
+- **Gear**: a paper doll with your equipped items and the total next to the trinkets. Click a slot to see items from your bags and items you added by ID or link, then click one to plan it. *Extra points* gives an item a value for its proc or use effect.
+- **Weights**: the value of each stat, saved as you type. Crit, hit, haste, expertise, dodge, parry and block are per percentage point.
+- **Sets**: all T0, T0.5 and T1 sets of your class, plus other sets you have seen in tooltips. Click a set to see it on your character. The orange number is what a bonus is worth; *Your points* are added to it.
+
+Item tooltips show an orange **Item Score**. Hold Shift to compare with equipped gear. Character Info (C) shows the total of your equipped gear next to the lower trinket; an asterisk means an item could not be read.
 
 ### Formula
 
 ```
-item value = sum(stat amount * profile weight) + custom item effect points
-plan value = sum(item values) + unlocked set bonuses
-upgrade delta = candidate plan value - current plan value
+item  = sum(stat * weight) + weapon DPS * weight + extra points
+total = sum(items) + reached set bonuses (stats * weights + your points)
 ```
 
-A set bonus is never charged per item. Set piece IDs are counted once. Unique items and mutually exclusive groups are checked against the selected plan. Slot replacement updates both raw stats and bonus value.
+An item's own score never includes set bonuses. Scores are only comparable within one profile.
 
-Default Resto Druid weights: Healing 1; Spirit 1.5; MP5 2; Intellect 0.7; Stamina 0.2; Crit 10 / %; Haste 7 / %. Other weights default to 0. These are configurable estimates, not measured HPS.
+## Limits
 
-## Scope of v0.1
-
-- A curated starter catalog, **not an exhaustive item database or definitive BiS list**. The Tier 1 catalog includes the pre-raid candidates for convenience. Corehound Belt and raid reputation rings appear in Tier 1 rather than strict pre-raid.
-- Initial Grovekeeper Raiment pieces and rules are based on the Forever version of item set 2112. The 3-piece and 5-piece special effects default to zero until you assign a value. Feralheart membership is a starter subset; add other IDs as needed.
-- Comparison is relative to the selected plan; it is **not** an exhaustive global set optimization. Build two variants and compare their totals using the same weights.
-- Item data comes from a small verified base catalog and English item tooltips. Unknown or unsupported lines, randomized suffixes, non-healer stats, language localization, enchanted variants and conditional effects are not comprehensively covered. One saved snapshot per item ID per profile.
-- Seeded proc-only effects may have zero raw points, which does not mean they are useless. Assign effects manually. Custom input is deliberately supported instead of inventing weights for unique effects.
-- UI and WoW-specific APIs require live testing on Forever. Offline tests validate the scoring engine; this is an initial alpha.
+- Starting weights are estimates. Most come from wowsims/forever; Holy Paladin, Restoration Shaman, Restoration Druid, mages and warlocks have no published weights there and use rougher ones.
+- Item stats are read from English tooltips.
+- Use effects, procs and bonuses against certain enemies are worth 0 until you add points.
+- The tests use a stand-in for the game client, so changes to the window still need a check in game.
 
 ## Data references
 
+- Set members and bonuses: [wowsims/forever](https://github.com/wowsims/forever), [evergear](https://github.com/BurnEmDown/evergear), [DungeonQuestAtlas](https://github.com/Pirson-s-Addons/DungeonQuestAtlas), [iteminfo-forever](https://github.com/simsekahmett/iteminfo-forever), [SharpiesGearJudge](https://github.com/Supersharpie/SharpiesGearJudge) and [OneForAll](https://github.com/smoergi/OneForAll_Forever); thresholds checked against the client tables in [UA_Forever](https://github.com/sysrover/UA_Forever)
+- Starting weights: [wowsims/forever](https://github.com/wowsims/forever) (MIT)
 - [Forever item database](https://www.wowhead.com/forever/items)
 - [Grovekeeper Raiment](https://www.wowhead.com/forever/item-set=2112)
 - [Restoration pre-raid item candidates](https://www.neverff.com/wow-forever/bis/druid/restoration)
@@ -52,9 +49,10 @@ Item names and stat numbers are factual reference data; no other addon's impleme
 
 ```sh
 lua tests/core_test.lua
+UI_TEST_CLASS=MAGE lua tests/ui_smoke_test.lua
 ```
 
-The test suite can also run via `python3 tests/run_lua.py` on Linux with liblua5.4 installed.
+The core tests can also run via `python3 tests/run_lua.py` on Linux with liblua5.4 installed.
 
 ## GitHub Actions and CurseForge
 

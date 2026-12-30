@@ -21,6 +21,9 @@ jobs:
           sudo apt-get install -y lua5.1 lua5.4
           lua5.1 tests/core_test.lua
           lua5.4 tests/core_test.lua
+          for class in WARRIOR PALADIN HUNTER ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID; do
+            UI_TEST_CLASS=$class lua5.1 tests/ui_smoke_test.lua
+          done
       - name: Package addon
         run: |
           zip -q ForeverBiSPlanner.zip ForeverBiSPlanner/*.lua ForeverBiSPlanner/*.toc

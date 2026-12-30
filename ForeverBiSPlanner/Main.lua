@@ -1,123 +1,125 @@
 local addonName,NS=...
 local M,I=NS.Core,NS.Items
-local f=CreateFrame("Frame")
-f:RegisterEvent("ADDON_LOADED")
-local function current() return NS.db and NS.db.profiles[NS.db.active] end
-local function equipped(p)
-    local q=M.copy(p)
-    q.plan={}
-    local missing=0
+local ORANGE="|cffff8000"
+local char,class,ready
+
+function NS.score(n) return string.format("%.0f",n or 0) end
+function NS.orange(n) return ORANGE..NS.score(n).."|r" end
+
+-- Class and profile -------------------------------------------------------
+
+local function specIndex()
+    local info=C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo
+    if not info then return end
+    local best,most
+    for i=1,3 do
+        local ok,_,_,_,_,_,_,points=pcall(info,i)
+        if ok and type(points)=="number" and points>(most or 0) then best,most=i,points end
+    end
+    return best
+end
+function NS.class() return class end
+function NS.char() return char end
+function NS.profile()
+    if not ready then return end
+    return M.active(NS.db,char,class,NS.specIndex)
+end
+
+-- Equipped gear -----------------------------------------------------------
+
+local equipCache
+function NS.equipped()
+    if equipCache and GetTime()-equipCache.time<5 then return equipCache end
+    local out={items={},plan={},missing=0,time=GetTime()}
     for _,slot in ipairs(M.slots) do
         local link=GetInventoryItemLink("player",slot[2])
         if link then
-            local id=I.id(link)
-            local item=id and (I.read(link) or q.items[id])
-            if item then q.items[id]=item; q.plan[slot[1]]=id
-            else missing=missing+1 end
+            local item=I.read(link)
+            if item then out.items[item.id]=item; out.plan[slot[1]]=item.id
+            else out.missing=out.missing+1 end
         end
     end
-    return q,missing
+    equipCache=out
+    return out
 end
-local overlays=setmetatable({},{__mode="k"})
-local function overlay(owner)
-    if overlays[owner] then return overlays[owner] end
-    local tip=CreateFrame("GameTooltip",nil,UIParent,"GameTooltipTemplate")
-    tip:SetFrameStrata("TOOLTIP")
-    owner:HookScript("OnHide",function() tip:Hide() end)
-    overlays[owner]=tip
-    return tip
-end
-local function addTooltip(owner,data)
-    local p=current()
-    if not p or not owner or owner==I.scanner or not owner.GetItem then return end
-    if NS.scoringTooltip then return end
-    NS.scoringTooltip=true
-    local ok=pcall(function()
-        local tip=overlay(owner)
-        tip:Hide()
-        local _,link=owner:GetItem()
-        local id=I.id(link) or (data and data.id)
-        if not id or (issecretvalue and issecretvalue(id)) then return end
-        local item=I.read(link or id,data) or p.items[id]
-        if not item then return end
-        local score=M.itemScore(item,p)
-        if not score then return end
-        local q,missing=equipped(p)
-        local before=M.total(q)
-        q.items[id]=item
-        tip:SetOwner(owner,"ANCHOR_NONE")
-        tip:ClearAllPoints()
-        tip:SetPoint("TOPLEFT",owner,"BOTTOMLEFT",0,-3)
-        tip:ClearLines()
-        tip:AddLine("ForeverBiSPlanner - "..p.name,0.9,0.75,0.35)
-        tip:AddDoubleLine("Item Score",string.format("%.1f",score),1,1,1,1,1,1)
-        if missing==0 and before.unknown==0 and #before.invalid==0 then
-            for _,slot in ipairs(M.slots) do
-                if M.group(slot[1])==item.slot then
-                    local result=M.evaluate(q,slot[1],id)
-                    if result.valid and result.complete then
-                        local d=result.delta
-                        local oldID=q.plan[slot[1]]
-                        local baseline=oldID and M.itemScore(q.items[oldID],p) or 0
-                        if item.twoHand and slot[1]=="Main hand" and q.plan["Off hand"] then
-                            baseline=baseline+(M.itemScore(q.items[q.plan["Off hand"]],p) or 0)
-                        end
-                        local percent=baseline>0 and string.format(" (%+.1f%%)",100*d/baseline) or ""
-                        local suffix=(item.slot=="Ring" or item.slot=="Trinket") and (" ["..slot[1].."]") or ""
-                        tip:AddLine(string.format("%+.1f pts%s vs equipped%s",d,percent,suffix),d>0 and 0.2 or d<0 and 1 or 0.7,d>0 and 1 or d<0 and 0.25 or 0.7,d==0 and 0.7 or 0.2)
-                        if IsShiftKeyDown and IsShiftKeyDown() then
-                            tip:AddLine(string.format("Set bonus change: %+.1f",result.bonusDelta),0.8,0.8,0.8)
-                        end
-                    end
-                end
-            end
-        else
-            tip:AddLine("Equipped score incomplete",0.7,0.7,0.7)
-        end
-        if IsShiftKeyDown and IsShiftKeyDown() then
-            for _,stat in ipairs(M.stats) do
-                local value=item.stats[stat[1]]
-                if value and value~=0 then
-                    tip:AddDoubleLine(stat[2],string.format("%.1f",value*(p.weights[stat[1]] or 0)),0.8,0.8,0.8,1,1,1)
-                end
+
+-- Item tooltip ------------------------------------------------------------
+
+local busy=false
+local function describe(tip,data)
+    local p=NS.profile()
+    if not p then return end
+    local link=data and data.hyperlink
+    if not link and tip.GetItem then local _,l=tip:GetItem(); link=l end
+    local value=link or data and data.id
+    if not value or (issecretvalue and issecretvalue(value)) then return end
+    local id=I.id(value)
+    local item=id and (I.read(value,data) or p.items[id])
+    local score=item and M.itemScore(item,p)
+    if not score then return end
+    tip:AddLine("Item Score: "..NS.orange(score),1,0.82,0)
+    if not (IsShiftKeyDown and IsShiftKeyDown()) then return end
+    local equip=NS.equipped()
+    local q=M.view(p,equip,true)
+    if equip.missing>0 then return end
+    local items=q.items
+    q.items=setmetatable({[id]=item},{__index=items})
+    for _,slot in ipairs(M.slots) do
+        if M.fits(item,slot[1]) and q.plan[slot[1]]~=id then
+            local result=M.evaluate(q,slot[1],id)
+            if result.valid and result.complete then
+                local d=result.delta
+                local text=string.format("%+.1f vs equipped %s",d,slot[1]:lower())
+                if result.bonusDelta~=0 then text=text..string.format(" (sets %+.1f)",result.bonusDelta) end
+                if d>0.05 then tip:AddLine(text,0.2,1,0.2) elseif d<-0.05 then tip:AddLine(text,1,0.25,0.2) else tip:AddLine(text,0.7,0.7,0.7) end
             end
         end
-        tip:Show()
-    end)
-    NS.scoringTooltip=false
-    if not ok and overlays[owner] then overlays[owner]:Hide() end
+    end
 end
+local function addTooltip(tip,data)
+    if busy or not tip or tip==I.scanner or not tip.AddLine then return end
+    busy=true
+    pcall(describe,tip,data)
+    busy=false
+end
+
+-- Character Info ----------------------------------------------------------
+
 local label
 local function refreshCharacter()
-    local p=current()
+    local p=NS.profile()
+    -- The game numbers trinkets from zero, so this is the lower one.
     local anchor=_G.CharacterTrinket1Slot
-    anchor=_G.CharacterTrinket2Slot or anchor
     if not p or not anchor then return end
     if not label then
-        label=CreateFrame("Button",nil,anchor)
-        label:SetSize(64,18)
-        label:SetPoint("RIGHT",anchor,"LEFT",-3,0)
-        label.text=label:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+        label=CreateFrame("Frame",nil,anchor)
+        label:SetSize(70,20)
+        label:SetPoint("RIGHT",anchor,"LEFT",-10,0)
+        label:SetFrameLevel(anchor:GetFrameLevel()+5)
+        label.text=label:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
         label.text:SetPoint("RIGHT")
+        label:EnableMouse(true)
         label:SetScript("OnEnter",function(self)
-            local active=current()
+            local active=NS.profile()
             if not active then return end
-            local q,missing=equipped(active)
-            local total=M.total(q)
+            local equip=NS.equipped()
+            local total=M.total(M.view(active,equip,true))
             GameTooltip:SetOwner(self,"ANCHOR_LEFT")
-            GameTooltip:AddLine("ForeverBiSPlanner")
-            GameTooltip:AddDoubleLine("Equipment",string.format("%.1f",total.raw))
-            GameTooltip:AddDoubleLine("Set bonuses",string.format("%.1f",total.bonus))
-            if missing>0 or total.unknown>0 or #total.invalid>0 then GameTooltip:AddLine("Incomplete score",1,0.5,0) end
+            GameTooltip:AddLine("Gear score: "..active.name)
+            GameTooltip:AddDoubleLine("Items",NS.score(total.raw),1,1,1,1,0.5,0)
+            GameTooltip:AddDoubleLine("Set bonuses",NS.score(total.bonus),1,1,1,1,0.5,0)
+            if equip.missing>0 then GameTooltip:AddLine(equip.missing.." item(s) could not be read",1,0.25,0.2) end
             GameTooltip:Show()
         end)
         label:SetScript("OnLeave",function() GameTooltip:Hide() end)
     end
-    local q,missing=equipped(p)
-    local total=M.total(q)
-    label.text:SetText(string.format("%.1f%s",total.total,(missing>0 or total.unknown>0 or #total.invalid>0) and "*" or ""))
+    local equip=NS.equipped()
+    label.text:SetText(NS.orange(M.total(M.view(p,equip,true)).total)..(equip.missing>0 and "*" or ""))
 end
 NS.refreshCharacter=refreshCharacter
+
+-- Minimap button ----------------------------------------------------------
+
 local function createMinimapButton()
     if not Minimap or NS.minimapButton then return end
     local b=CreateFrame("Button","ForeverBiSPlannerMinimapButton",Minimap)
@@ -158,9 +160,25 @@ local function createMinimapButton()
     b:SetScript("OnLeave",function() GameTooltip:Hide() end)
     position()
 end
-f:SetScript("OnEvent",function(self,event,name)
+
+-- Events ------------------------------------------------------------------
+
+local pending=false
+local function refreshSoon()
+    if pending or not ready then return end
+    pending=true
+    C_Timer.After(0.3,function()
+        pending=false; equipCache=nil
+        refreshCharacter()
+        if NS.UI.frame and NS.UI.frame:IsShown() then NS.UI.refresh(true) end
+    end)
+end
+local f=CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:SetScript("OnEvent",function(self,event,arg)
     if event=="ADDON_LOADED" then
-        if name~=addonName then return end
+        if arg~=addonName then return end
+        self:UnregisterEvent("ADDON_LOADED")
         ForeverBiSPlannerDB=M.init(ForeverBiSPlannerDB,NS.catalog,NS.sets)
         NS.db=ForeverBiSPlannerDB
         SLASH_FOREVERBISPLANNER1="/fbp"
@@ -171,11 +189,28 @@ f:SetScript("OnEvent",function(self,event,name)
         elseif GameTooltip then
             GameTooltip:HookScript("OnTooltipSetItem",function(t) addTooltip(t) end)
         end
-        self:UnregisterEvent("ADDON_LOADED")
-        self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-        self:RegisterEvent("PLAYER_ENTERING_WORLD")
+        for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_EQUIPMENT_CHANGED","PLAYER_TALENT_UPDATE","TRAIT_CONFIG_UPDATED","GET_ITEM_INFO_RECEIVED","MODIFIER_STATE_CHANGED"}) do
+            pcall(self.RegisterEvent,self,name)
+        end
         if CharacterFrame then CharacterFrame:HookScript("OnShow",refreshCharacter) end
+    elseif event=="PLAYER_ENTERING_WORLD" then
+        local _,token=UnitClass("player")
+        class,char=token,UnitGUID("player")
+        ready=class~=nil and char~=nil
+        NS.specIndex=specIndex()
+        createMinimapButton()
+        refreshSoon()
+    elseif event=="MODIFIER_STATE_CHANGED" then
+        -- Shift shows or hides the comparison without moving the mouse.
+        if (arg=="LSHIFT" or arg=="RSHIFT") and GameTooltip:IsShown() and GameTooltip.RefreshData then
+            local _,link=GameTooltip:GetItem()
+            if link then GameTooltip:RefreshData() end
+        end
+    elseif event=="GET_ITEM_INFO_RECEIVED" then
+        local open=NS.UI.frame and NS.UI.frame:IsShown()
+        if open or (equipCache and equipCache.missing>0) then refreshSoon() end
+    else
+        if event~="PLAYER_EQUIPMENT_CHANGED" then NS.specIndex=specIndex() end
+        refreshSoon()
     end
-    createMinimapButton()
-    refreshCharacter()
 end)

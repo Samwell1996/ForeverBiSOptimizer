@@ -56,23 +56,3 @@ add(278947,"Hands of the Ancestors","Hands",T,53,16,16,0)
 add(278448,"Lucid Slumber Leggings","Legs",T,64,19,18,17)
 add(12554,"Hands of the Exalted Herald","Hands",P,31,12,13,0)
 add(15805,"Penelope's Rose","Off hand",P,22,10,11,0)
-NS.sets={
-    ["Feralheart Raiment"]={class="Druid",tier="T0.5",mode="cumulative",members={
-        [226780]=true,[226785]=true,[226781]=true
-    },bonuses={
-        [2]={points=0,label="+8 resistances"},
-        [3]={stats={mp5=8},label="+8 MP5"},
-        [4]={points=0,label="Mana / energy / rage proc"},
-        [5]={points=0,label="Movement speed proc"},
-        [6]={stats={healing=23,spellDamage=23,attackPower=40},label="+23 Healing / damage, +40 AP"}
-    }},
-    ["Grovekeeper Raiment"]={class="Druid",tier="T1",mode="cumulative",members={
-        [280977]=true,[280976]=true,[280974]=true,[280965]=true,[280971]=true,[280967]=true,
-        [273892]=true,[273893]=true,[273894]=true
-    },bonuses={
-        [2]={stats={spirit=10},label="+10 Spirit"},
-        [3]={points=0,label="Rebirth range / mana (custom value)"},
-        [4]={stats={healing=26},label="+26 Healing"},
-        [5]={points=0,label="Swiftmend cooldown -3 sec (custom value)"}
-    }}
-}

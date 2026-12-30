@@ -1,10 +1,12 @@
 ## Interface: 16001
 ## Title: Forever BiS Planner
 ## Notes: Custom gear plans, stat weights and set bonuses for WoW Forever.
-## Version: 0.1.0
+## Version: 0.2.0
 ## SavedVariables: ForeverBiSPlannerDB
 Core.lua
+Specs.lua
 Catalog.lua
 Items.lua
+Sets.lua
 UI.lua
 Main.lua
