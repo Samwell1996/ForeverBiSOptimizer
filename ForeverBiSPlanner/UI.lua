@@ -58,15 +58,19 @@ local function sortedKeys(t)
     table.sort(keys,function(a,b) return tostring(a)<tostring(b) end); return keys
 end
 local classes={"Warrior","Paladin","Hunter","Rogue","Priest","Shaman","Mage","Warlock","Druid"}
-local tiers={"T0","T0.5","T1"}
-local function currentSet(p)
+local tiers={"Equipped","T0","T0.5","T1","Other"}
+local function currentSet(p,totals)
     local keys={}
     for _,key in ipairs(sortedKeys(p.sets)) do
         local set=p.sets[key]
-        if (not set.class or set.class==U.setClass) and (not set.tier or set.tier==U.setTier) then keys[#keys+1]=key end
+        local match
+        if U.setTier=="Equipped" then match=(totals.counts[key] or 0)>0
+        elseif U.setTier=="Other" then match=not set.tier and (not set.class or set.class==U.setClass)
+        else match=set.class==U.setClass and set.tier==U.setTier end
+        if match then keys[#keys+1]=key end
     end
     local found=false; for _,key in ipairs(keys) do if key==U.setKey then found=true end end
-    if not found then U.setKey=keys[1] end
+    if not found then U.setKey=keys[1]; U.setPage=1 end
     return U.setKey and p.sets[U.setKey],keys
 end
 local function itemIcon(button,id)
@@ -87,7 +91,7 @@ local function hover(button,item)
     button:SetScript("OnLeave",function() GameTooltip:Hide() end)
 end
 local function equipped(p)
-    local q=M.copy(p); q.plan={}; q.items={}
+    local q=M.copy(p); q.plan={}; q.items={}; q.equipped=true
     local missing=0
     for _,slot in ipairs(M.slots) do
         local link=GetInventoryItemLink("player",slot[2])
@@ -138,8 +142,9 @@ local function weights(panel,p)
     local h=label(panel,"Each profile saves its own scale. Crit and haste are per percentage point.",0,27,760); h:SetTextColor(unpack(C.muted))
     local fields={}
     for i,stat in ipairs(M.stats) do
-        local col=math.floor((i-1)/9); local row=(i-1)%9
-        local x=col*390; local y=64+row*34
+        local rows=math.ceil(#M.stats/2)
+        local col=math.floor((i-1)/rows); local row=(i-1)%rows
+        local x=col*390; local y=64+row*28
         label(panel,stat[2],x,y+5,220)
         fields[stat[1]]=edit(panel,x+245,y,110,tostring(p.weights[stat[1]] or 0))
     end
@@ -157,92 +162,147 @@ local function weights(panel,p)
         message("Weights cleared in editor. Save to apply.")
     end)
 end
-local function sets(panel,p)
-    U.setClass=U.setClass or M.className(p.class); U.setTier=U.setTier or "T1"
-    local set,keys=currentSet(p)
-    label(panel,"Set bonus rules",0,0,300,"GameFontNormalLarge")
-    button(panel,"Class: "..U.setClass,330,0,180,25,function()
+local function sets(panel,p,totals)
+    U.setClass=U.setClass or M.className(p.class)
+    if not U.setTier then
+        U.setTier="T1"
+        for _,n in pairs(totals.counts) do if n>0 then U.setTier="Equipped"; break end end
+    end
+    local set,keys=currentSet(p,totals)
+    label(panel,"Set bonuses",0,3,200,"GameFontNormalLarge")
+    button(panel,U.setClass.."  >",190,0,145,28,function()
         for i,v in ipairs(classes) do if v==U.setClass then U.setClass=classes[i%#classes+1]; break end end
+        if U.setTier=="Equipped" then U.setTier="T1" end
         U.setKey=nil; U.refresh()
     end)
-    for i,tier in ipairs(tiers) do
-        local b=button(panel,tier,520+(i-1)*80,0,75,25,function() U.setTier=tier; U.setKey=nil; U.refresh() end)
-        if tier==U.setTier then b.text:SetTextColor(unpack(C.accent)) end
+    local x=343
+    for _,tier in ipairs(tiers) do
+        local v=tier
+        local width=v=="Equipped" and 95 or 77
+        local b=button(panel,v,x,0,width,28,function() U.setTier=v; U.setKey=nil; U.refresh() end)
+        if v==U.setTier then b.text:SetTextColor(unpack(C.accent)) end
+        x=x+width+4
     end
-    label(panel,"Points apply once per unlocked threshold, not per item.",0,26,750):SetTextColor(unpack(C.muted))
-    local name=edit(panel,5,57,300,U.setKey or "")
-    button(panel,"Create / select",320,56,145,28,function()
-        local key=name:GetText():match("^%s*(.-)%s*$")
-        if key=="" then message("Enter a set name."); return end
-        p.sets[key]=p.sets[key] or {members={},bonuses={},mode="cumulative",class=U.setClass,tier=U.setTier}
-        U.setKey=key; U.refresh()
-    end)
-    button(panel,"Next set",470,56,110,28,function()
+    local function step(direction)
         if #keys==0 then return end
-        local i=1; for n,k in ipairs(keys) do if k==U.setKey then i=n; break end end
-        U.setKey=keys[i%#keys+1]; U.refresh()
-    end)
-    if not set then label(panel,"No verified sets loaded for this class and tier. Add a custom set above.",0,110,740); return end
-    local totals=M.total(equipped(p))
-    local members=sortedKeys(set.members)
-    label(panel,(U.setKey or "").."   •   "..(totals.counts[U.setKey] or 0).." / "..#members.." pieces selected",0,101,520)
-    button(panel,"Mode: "..set.mode,535,94,245,30,function() set.mode=set.mode=="highest" and "cumulative" or "highest"; U.refresh() end)
-    for i,id in ipairs(members) do
-        if i>12 then break end
-        local iconButton=button(panel,"",5+(i-1)*32,132,30,28,function() end)
-        itemIcon(iconButton,id); hover(iconButton,{id=id})
+        local index=1
+        for i,k in ipairs(keys) do if k==U.setKey then index=i; break end end
+        U.setKey=keys[(index-1+direction)%#keys+1]; U.setPage=1; U.refresh()
     end
-    local input=edit(panel,5,163,400,table.concat(members,", "))
-    button(panel,"Save item IDs",420,162,145,28,function()
-        local updated={}
-        local raw=input:GetText()
-        if raw:find("[^%d%s,]") then message("Use comma-separated numeric item IDs."); return end
-        for id in raw:gmatch("%d+") do updated[tonumber(id)]=true end
-        set.members=updated; U.refresh(); message("Set membership saved.")
-    end)
-    label(panel,"Threshold",0,200,100); label(panel,"Rule / description",115,200,390); label(panel,"Points",515,200,100)
-    local thresholds=sortedKeys(set.bonuses); table.sort(thresholds)
-    local ruleFields={}
-    for i,n in ipairs(thresholds) do
-        if i>5 then break end
-        local rule=set.bonuses[n]; local y=222+(i-1)*28
-        label(panel,n.." pieces",0,y+6,110)
-        label(panel,rule.label or (rule.stats and "Weighted stats" or "Custom bonus"),115,y+6,375,"GameFontHighlightSmall")
-        local field=edit(panel,515,y,95,rule.points~=nil and tostring(rule.points) or "")
-        if rule.points==nil then label(panel,"Auto "..fmt(M.setValue(rule,p.weights)),620,y+6,145,"GameFontHighlightSmall") end
-        ruleFields[n]=field
-    end
-    button(panel,"Save values",0,373,135,28,function()
-        local values={}
-        for threshold,field in pairs(ruleFields) do
-            local text=field:GetText()
-            if text=="" then
-                if not set.bonuses[threshold].stats then message("Custom bonus needs a numeric value."); return end
-                values[threshold]=false
-            else
-                local n=tonumber(text); if not M.finite(n) then message("Invalid points."); return end
-                values[threshold]=n
+    button(panel,"<",0,46,35,30,function() step(-1) end)
+    button(panel,">",430,46,35,30,function() step(1) end)
+    label(panel,U.setKey or "No sets in this filter",48,54,375,"GameFontNormalLarge")
+    local count=0
+    if set then
+        local members=sortedKeys(set.members)
+        count=totals.counts[U.setKey] or 0
+        local setTotal=0
+        local active={}
+        for _,row in ipairs(totals.active) do
+            if row.set==U.setKey then active[row.threshold]=true; setTotal=setTotal+row.points end
+        end
+        label(panel,count.." / "..(set.pieceCount or #members).." equipped   •   "..fmt(setTotal).." pts",480,54,300)
+            :SetTextColor(unpack(C.accent))
+        for i,id in ipairs(members) do
+            if i>12 then break end
+            local iconButton=button(panel,"",i*30-30,88,28,28,function() end)
+            itemIcon(iconButton,id); hover(iconButton,{id=id})
+        end
+        if #members==0 then
+            label(panel,"Item icons appear when you inspect set pieces.",0,94,400,"GameFontHighlightSmall"):SetTextColor(unpack(C.muted))
+        end
+        button(panel,"Mode: "..(set.mode or "cumulative"),500,87,278,28,function()
+            set.mode=set.mode=="highest" and "cumulative" or "highest"; U.refresh()
+        end)
+        label(panel,"Threshold / effect",0,135,420)
+        label(panel,"Auto",445,135,65)
+        label(panel,"Extra",530,135,75)
+        label(panel,"Total",630,135,75)
+        label(panel,"Active",705,135,75)
+        local thresholds=sortedKeys(set.bonuses); table.sort(thresholds)
+        local perPage=6; local pages=math.max(1,math.ceil(#thresholds/perPage))
+        U.setPage=math.min(U.setPage or 1,pages)
+        local fields={}
+        for i=1,perPage do
+            local n=thresholds[(U.setPage-1)*perPage+i]
+            if n then
+                local rule=set.bonuses[n]; local y=158+(i-1)*31
+                local desc=rule.label or "Custom bonus"
+                local short=#desc>76 and (desc:sub(1,73).."...") or desc
+                local tag=button(panel,n.." pc  •  "..short,0,y,430,28,function() end)
+                tag.text:ClearAllPoints(); tag.text:SetPoint("LEFT",6,0); tag.text:SetWidth(418); tag.text:SetJustifyH("LEFT")
+                tag:SetScript("OnEnter",function(self)
+                    if GameTooltip then
+                        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+                        GameTooltip:AddLine(U.setKey.." ("..n.." pieces)")
+                        GameTooltip:AddLine(desc,1,1,1,true)
+                        GameTooltip:Show()
+                    end
+                end)
+                tag:SetScript("OnLeave",function() if GameTooltip then GameTooltip:Hide() end end)
+                local auto=M.score(rule.stats or {},p.weights)
+                label(panel,fmt(auto),445,y+7,80):SetTextColor(unpack(C.accent))
+                if rule.custom or not rule.stats or (rule.points and rule.points~=0) then
+                    fields[n]=edit(panel,530,y,82,tostring(rule.points or 0))
+                else label(panel,"—",550,y+7,65) end
+                label(panel,fmt(M.setValue(rule,p.weights)),630,y+7,75)
+                label(panel,active[n] and "Yes" or "—",705,y+7,65):SetTextColor(unpack(active[n] and C.accent or C.muted))
             end
         end
-        for threshold,n in pairs(values) do set.bonuses[threshold].points=n==false and nil or n
-            if n==false then set.bonuses[threshold].points=nil end
+        button(panel,"Save points",0,350,145,30,function()
+            local values={}
+            for n,input in pairs(fields) do
+                local txt=input:GetText():match("^%s*(.-)%s*$")
+                local value=txt=="" and 0 or tonumber(txt)
+                if not M.finite(value) then message("Invalid points at "..n.." pieces."); return end
+                values[n]=value
+            end
+            for n,value in pairs(values) do set.bonuses[n].points=value end
+            U.refresh(); message("Set effect points saved for "..p.name)
+        end)
+        if pages>1 then
+            button(panel,"<",630,350,42,30,function() U.setPage=math.max(1,U.setPage-1); U.refresh() end)
+            label(panel,U.setPage.." / "..pages,680,359,60)
+            button(panel,">",735,350,42,30,function() U.setPage=math.min(pages,U.setPage+1); U.refresh() end)
         end
-        U.refresh(); message("Set values saved.")
-    end)
-    local threshold=edit(panel,155,368,65,"")
-    local points=edit(panel,232,368,85,"")
-    local description=edit(panel,335,368,290,"")
-    button(panel,"Add / update",640,368,140,28,function()
-        local n,v=tonumber(threshold:GetText()),tonumber(points:GetText())
-        if not n or n<1 or n%1~=0 or not M.finite(v) then message("Enter a whole threshold and numeric points."); return end
-        if not set.bonuses[n] and #thresholds>=5 then message("This version supports five thresholds per set."); return end
-        set.bonuses[n]={points=v,label=description:GetText()~="" and description:GetText() or "Custom bonus"}
-        U.refresh()
-    end)
-    label(panel,"Threshold",155,398,80,"GameFontHighlightSmall")
-    label(panel,"Points",232,398,80,"GameFontHighlightSmall")
-    label(panel,"Description",335,398,260,"GameFontHighlightSmall")
-    label(panel,"Blank points keep a built-in stat rule automatic.",0,432,740,"GameFontHighlightSmall"):SetTextColor(unpack(C.muted))
+        local threshold=edit(panel,5,392,55,"")
+        local points=edit(panel,72,392,78,"")
+        local description=edit(panel,162,392,325,"")
+        button(panel,"Add / update custom",500,390,278,29,function()
+            local n,v=tonumber(threshold:GetText()),tonumber(points:GetText())
+            if not n or n<1 or n%1~=0 or not M.finite(v) then message("Enter piece count and custom effect points."); return end
+            local rule=set.bonuses[n] or {custom=true}
+            if description:GetText()~="" then rule.label=description:GetText() end
+            rule.points=v; rule.custom=true
+            set.bonuses[n]=rule
+            U.refresh()
+        end)
+        label(panel,"Pieces",5,422,56,"GameFontHighlightSmall")
+        label(panel,"Points",72,422,78,"GameFontHighlightSmall")
+        label(panel,"Optional description",162,422,325,"GameFontHighlightSmall")
+    end
+    -- Named custom sets are optional; the standard catalog is ready to score.
+    if not set then
+        label(panel,"Inspect a set item to discover its membership, or create a custom set.",0,96,760)
+    end
+    if U.setTier=="Other" then
+        if set then
+            local ids=edit(panel,5,443,260,"")
+            button(panel,"Add IDs",275,442,90,28,function()
+                local value=ids:GetText()
+                if value:find("[^%d%s,]") then message("Use comma-separated item IDs."); return end
+                for id in value:gmatch("%d+") do set.members[tonumber(id)]=true end
+                U.refresh(); message("Set membership saved.")
+            end)
+        end
+        local name=edit(panel,set and 378 or 5,set and 443 or 139,set and 236 or 420,"")
+        button(panel,"Create set",set and 625 or 440,set and 442 or 138,set and 153 or 220,28,function()
+            local key=name:GetText():match("^%s*(.-)%s*$")
+            if key=="" then message("Enter a set name."); return end
+            p.sets[key]=p.sets[key] or {members={},bonuses={},mode="cumulative",class=U.setClass}
+            U.setKey=key; U.refresh()
+        end)
+    end
 end
 local function changedProfile()
     U.selectedID=nil; U.setKey=nil; U.setClass=M.className(profile().class)
@@ -332,7 +392,7 @@ function U.refresh()
     if U.tab=="Gear" then gear(panel,p,q)
     elseif U.tab=="Weights" then weights(panel,p)
     elseif U.tab=="Profiles" then profiles(panel,p)
-    else sets(panel,p) end
+    else sets(panel,p,total) end
     U.rendering=false
     if #total.invalid>0 then message(table.concat(total.invalid,"; "))
     elseif total.unknown>0 or missing>0 then message("Some equipped items have no score.") else message("") end

@@ -5,7 +5,7 @@ f:RegisterEvent("ADDON_LOADED")
 local function current() return NS.db and NS.db.profiles[NS.db.active] end
 local function equipped(p)
     local q=M.copy(p)
-    q.plan={}
+    q.plan={}; q.items=M.copy(p.items); q.equipped=true
     local missing=0
     for _,slot in ipairs(M.slots) do
         local link=GetInventoryItemLink("player",slot[2])
@@ -16,6 +16,8 @@ local function equipped(p)
             else missing=missing+1 end
         end
     end
+    -- Scanning may discover set IDs and membership after the profile was copied.
+    q.sets=p.sets
     return q,missing
 end
 local overlays=setmetatable({},{__mode="k"})
@@ -53,7 +55,7 @@ local function addTooltip(owner,data)
         tip:AddDoubleLine("Item Score",string.format("%.1f",score),1,1,1,1,1,1)
         if missing==0 and before.unknown==0 and #before.invalid==0 then
             for _,slot in ipairs(M.slots) do
-                if M.group(slot[1])==item.slot then
+                if M.fits(slot[1],item) then
                     local result=M.evaluate(q,slot[1],id)
                     if result.valid and result.complete then
                         local d=result.delta
@@ -63,10 +65,15 @@ local function addTooltip(owner,data)
                             baseline=baseline+(M.itemScore(q.items[q.plan["Off hand"]],p) or 0)
                         end
                         local percent=baseline>0 and string.format(" (%+.1f%%)",100*d/baseline) or ""
-                        local suffix=(item.slot=="Ring" or item.slot=="Trinket") and (" ["..slot[1].."]") or ""
+                        local suffix=(item.slot=="Ring" or item.slot=="Trinket" or item.oneHand) and (" ["..slot[1].."]") or ""
                         tip:AddLine(string.format("%+.1f pts%s vs equipped%s",d,percent,suffix),d>0 and 0.2 or d<0 and 1 or 0.7,d>0 and 1 or d<0 and 0.25 or 0.7,d==0 and 0.7 or 0.2)
-                        if IsShiftKeyDown and IsShiftKeyDown() then
-                            tip:AddLine(string.format("Set bonus change: %+.1f",result.bonusDelta),0.8,0.8,0.8)
+                        if #result.setChanges>0 then
+                            tip:AddLine(string.format("Set bonus change: %+.1f",result.bonusDelta),0.9,0.75,0.35)
+                            for _,change in ipairs(result.setChanges) do
+                                tip:AddLine(string.format("%s %dpc %s (%+.1f pts)",change.set,change.threshold,
+                                    change.gained and "gained" or "lost",change.points),
+                                    change.gained and 0.3 or 1,change.gained and 0.9 or 0.4,0.3)
+                            end
                         end
                     end
                 end
@@ -108,6 +115,9 @@ local function refreshCharacter()
             GameTooltip:AddLine("ForeverGearScore - "..active.spec.." / "..active.name)
             GameTooltip:AddDoubleLine("Equipment",string.format("%.1f",total.raw))
             GameTooltip:AddDoubleLine("Set bonuses",string.format("%.1f",total.bonus))
+            for _,row in ipairs(total.active) do
+                GameTooltip:AddDoubleLine(row.set.." ("..row.threshold.."pc)",string.format("%.1f",row.points))
+            end
             if missing>0 or total.unknown>0 or #total.invalid>0 then GameTooltip:AddLine("Incomplete score",1,0.5,0) end
             GameTooltip:Show()
         end)
@@ -180,6 +190,8 @@ f:SetScript("OnEvent",function(self,event,name)
         local name,realm=UnitName("player")
         realm=(realm and realm~="" and realm) or GetRealmName()
         if name and realm then M.bindCharacter(NS.db,realm..":"..name,class) end
+        if NS.UI.frame and NS.UI.frame:IsShown() then NS.UI.refresh() end
+    elseif event=="PLAYER_EQUIPMENT_CHANGED" then
         if NS.UI.frame and NS.UI.frame:IsShown() then NS.UI.refresh() end
     end
     createMinimapButton()

@@ -15,7 +15,7 @@ If the addon fails to load, enable script errors with `/console scriptErrors 1` 
 - The header lets you quickly cycle profiles within the selected class/tree and switch between its three talent trees. Old Resto Druid presets and copies remain under Druid → Restoration with existing values intact.
 - **Gear**: view equipped items and their scores. Hover any supported item in game to see its score and its upgrade delta, including set bonuses; select an equipped item to assign manual effect points.
 - **Weights**: change and save numerical weights independently in each profile. Crit/haste are per percentage point, not rating.
-- **Set bonuses**: select a class and tier, then create/select a set, paste comma-separated member item IDs, enter the required number of pieces and the bonus's point value. Cumulative mode sums each unlocked threshold once; highest mode counts only the highest reached threshold. The seeded Grovekeeper +10 Spirit and +26 Healing automatically follow your weights.
+- **Set bonuses**: choose Equipped, T0, T0.5, T1, or Other. All 36 standard class-set definitions are seeded. Permanent stat bonuses follow your profile weights automatically; enter extra points for special or conditional effects. Membership is detected from the game's set ID and tooltip name; item icons appear as item IDs are learned. Other supports custom sets and manual member IDs.
 - Saved profiles, weights, item effect values and rules persist across reloads in account-wide SavedVariables.
 
 ### Formula
@@ -33,7 +33,7 @@ Default Resto Druid weights: Healing 1; Spirit 1.5; MP5 2; Intellect 0.7; Stamin
 ## Scope of v0.1
 
 - A curated starter catalog, **not an exhaustive item database or definitive BiS list**. The Tier 1 catalog includes the pre-raid candidates for convenience. Corehound Belt and raid reputation rings appear in Tier 1 rather than strict pre-raid.
-- Initial Grovekeeper Raiment pieces and rules are based on the Forever version of item set 2112. The 3-piece and 5-piece special effects default to zero until you assign a value. Feralheart membership is a starter subset; add other IDs as needed.
+- The 18 T1 set IDs and rules and the 18 T0/T0.5 definitions use live reference data. Membership is primarily learned from the game rather than an exhaustive hard-coded item-ID list. Conditional effects default to zero custom points until you assign a value.
 - Comparison is relative to equipped gear; it is **not** an exhaustive global set optimization.
 - Item data comes from a small verified base catalog and English item tooltips. Unknown or unsupported lines, randomized suffixes, non-healer stats, language localization, enchanted variants and conditional effects are not comprehensively covered. One saved snapshot per item ID per profile.
 - Seeded proc-only effects may have zero raw points, which does not mean they are useless. Assign effects manually. Custom input is deliberately supported instead of inventing weights for unique effects.
@@ -42,6 +42,9 @@ Default Resto Druid weights: Healing 1; Spirit 1.5; MP5 2; Intellect 0.7; Stamin
 ## Data references
 
 - [Forever item database](https://www.wowhead.com/forever/items)
+- [Dungeon T0/T0.5 set bonuses](https://www.aotc.gg/forever/tier-sets)
+- [Wowhead Forever Season 1 T1 set IDs and bonuses](https://www.wowhead.com/forever/guide/season-1-tier-set-bonus-appearance-overview)
+- [Forever C_Item API](https://wowaddons.gg/forever-api/C_Item)
 - [Grovekeeper Raiment](https://www.wowhead.com/forever/item-set=2112)
 - [Restoration pre-raid item candidates](https://www.neverff.com/wow-forever/bis/druid/restoration)
 - [Forever API reference](https://github.com/tjagithub/forever-addons/blob/main/docs/forever-reference.md)

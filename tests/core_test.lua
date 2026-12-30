@@ -198,3 +198,107 @@ click("Clear weights")
 click("Save weights")
 assert(uiDB.profiles[uiFeral].weights.agility==0)
 print("All profile UI handler tests passed.")
+
+-- Regression: 36 live-tier definitions, dynamic membership, duplicate thresholds,
+-- raw vs custom points, and newly learned set data during a read.
+local counts={}
+for _,set in pairs(NS.sets) do counts[set.tier]=(counts[set.tier] or 0)+1 end
+assert(counts.T0==9 and counts["T0.5"]==9 and counts.T1==18)
+eq(NS.sets["Grovekeeper Raiment"].bonuses[4].stats.spellDamage,9)
+local name,size,rules=NS.Items.parseSet({
+    "Feralheart Raiment (4/8)",
+    "(2) Set : +8 All Resistances.",
+    "(3) Set : Restores 8 mana per 5 sec.",
+    "(6) Set : +40 Attack Power.",
+    "(6) Set : Increases damage and healing done by magical spells and effects by up to 23.",
+    "(6) Set : +40 Attack Power."
+})
+assert(name=="Feralheart Raiment" and size==8)
+eq(rules[2].stats.allResistance,8)
+eq(rules[3].stats.mp5,8)
+eq(rules[6].stats.attackPower,40)
+eq(rules[6].stats.spellDamage,23)
+eq(rules[6].stats.healing,23)
+local _,_,mixed=NS.Items.parseSet({
+    "Grovekeeper Eclipse (0/6)",
+    "(4) Set: Increases damage done by your spells and effects by up to 21 when fighting Demons.",
+    "(4) Set: Increases damage and healing done by magical spells and effects by up to 14.",
+    "(2) Set: Increases Spirit by 10.",
+    "(5) Set: Reduces the cooldown of your Swiftmend spell by 3.0 sec."
+})
+assert(mixed[4].custom and mixed[5].custom)
+eq(mixed[4].stats.spellDamage,14)
+eq(mixed[2].stats.spirit,10)
+assert(not mixed[5].stats)
+eq(NS.Items.parse({"Increases Defense by 7."}).defense,7)
+eq(NS.Items.parse({"Increases your attack speed and casting speed by 1%."}).haste,1)
+eq(NS.Items.parse({"Reduces the chance for your melee attacks to be Dodged or Parried by 1.2%."}).expertise,1.2)
+
+local regression=M.init(nil,NS.catalog,NS.sets)
+local rp=regression.profiles["pre-raid"]
+rp.items={}; rp.plan={}; rp.equipped=true
+local slotNames={"Head","Shoulders","Chest","Hands","Legs"}
+for i,slot in ipairs(slotNames) do
+    local id=990000+i
+    rp.items[id]={id=id,name="Unseeded set piece "..i,slot=slot,setID=2112,stats={healing=10}}
+    rp.plan[slot]=id
+end
+rp.sets["Grovekeeper Raiment"].bonuses[5].points=60
+rp.weights.healing=1; rp.weights.spirit=1.5; rp.weights.spellDamage=0
+local total=M.total(rp)
+eq(total.counts["Grovekeeper Raiment"],5)
+eq(total.raw,50)
+eq(total.bonus,101)
+rp.items[990099]={id=990099,name="Nonset",slot="Legs",stats={healing=30}}
+local change=M.evaluate(rp,"Legs",990099)
+eq(change.delta,-40)
+eq(change.bonusDelta,-60)
+assert(#change.setChanges==1 and not change.setChanges[1].gained and change.setChanges[1].threshold==5)
+-- Reverse the change: the fifth piece regains its special points.
+rp.plan.Legs=990099
+local gain=M.evaluate(rp,"Legs",990005)
+eq(gain.delta,40)
+assert(gain.setChanges[1].gained)
+-- Old profiles gain corrected raw stats and preserve effect values.
+rp.sets["Grovekeeper Raiment"].bonuses[4].stats={healing=26}
+local migratedAgain=M.init(M.copy(regression),NS.catalog,NS.sets)
+eq(migratedAgain.profiles["pre-raid"].sets["Grovekeeper Raiment"].bonuses[4].stats.spellDamage,9)
+eq(migratedAgain.profiles["pre-raid"].sets["Grovekeeper Raiment"].bonuses[5].points,60)
+-- Live GetItemInfo's sixteenth return provides the real item set ID.
+NS.db=regression
+C_Item={
+    GetItemInfo=function()
+        return "Test piece",nil,nil,nil,nil,nil,nil,nil,"INVTYPE_HEAD",nil,nil,nil,nil,nil,nil,2112
+    end,
+    GetItemSetInfo=function() return "Grovekeeper Raiment" end
+}
+local live=NS.Items.read(991234,{lines={{leftText="+10 Spirit"},{leftText="Grovekeeper Raiment (0/6)"},{leftText="(2) Set: Increases Spirit by 10."}}})
+assert(live.setID==2112 and live.setName=="Grovekeeper Raiment")
+eq(live.stats.spirit,10)
+assert(regression.profiles["pre-raid"].sets["Grovekeeper Raiment"].members[991234])
+C_Item=nil
+-- Two actually equipped Artisan's Tier items must not disable every comparison.
+rp.items[990001].uniqueGroup="Artisan's Tier"
+rp.items[990002].uniqueGroup="Artisan's Tier"
+assert(#M.total(rp).invalid==0)
+rp.items[990099].uniqueGroup="Artisan's Tier"
+rp.plan.Legs=990005
+assert(not M.evaluate(rp,"Legs",990099).valid)
+rp.items[990099].uniqueGroup=nil
+print("All set scoring regression tests passed.")
+-- Dual wield is valid for real generic one-handed weapons.
+rp.items[992000]={id=992000,name="One hand",slot="Main hand",oneHand=true,stats={attackPower=20}}
+rp.plan["Off hand"]=992000
+assert(#M.total(rp).invalid==0)
+-- The revised editor can navigate all nine class catalogs and save custom points.
+NS.db=regression
+NS.UI.refresh()
+click("Set bonuses")
+click("T1")
+click("Druid  >")
+assert(NS.UI.setClass=="Warrior")
+assert(NS.UI.setKey=="Battlegear of Glory" or NS.UI.setKey=="Battleplate of Glory")
+click("Save points")
+click("T0.5")
+assert(NS.UI.setKey=="Battlegear of Heroism")
+print("All set editor and equipment tests passed.")

@@ -11,7 +11,9 @@ M.stats = {
     {"attackPower", "Attack power", 0}, {"armor", "Armor", 0},
     {"spellDamage", "Spell damage", 0}, {"hit", "Hit (%)", 0},
     {"defense", "Defense", 0}, {"dodge", "Dodge (%)", 0},
-    {"parry", "Parry (%)", 0}, {"block", "Block (%)", 0}
+    {"parry", "Parry (%)", 0}, {"block", "Block (%)", 0},
+    {"hp5", "Health / 5 sec", 0}, {"allResistance", "All resistances", 0},
+    {"expertise", "Reduced dodge/parry (%)", 0}
 }
 M.slots = {
     {"Head",1},{"Neck",2},{"Shoulders",3},{"Back",15},{"Chest",5},
@@ -120,10 +122,27 @@ function M.init(db, entries, sets)
                 end
             end
         end
-        for key,rule in pairs(sets or {}) do
-            if not p.sets[key] then p.sets[key]=M.copy(rule) end
-            p.sets[key].class=rule.class or p.sets[key].class
-            p.sets[key].tier=rule.tier or p.sets[key].tier
+        for key,definition in pairs(sets or {}) do
+            local set=p.sets[key]
+            if not set then p.sets[key]=M.copy(definition)
+            else
+                set.class=definition.class or set.class
+                set.tier=definition.tier or set.tier
+                set.id=definition.id or set.id
+                set.pieceCount=definition.pieceCount or set.pieceCount
+                set.members=set.members or {}; set.bonuses=set.bonuses or {}
+                for id in pairs(definition.members or {}) do set.members[id]=true end
+                for n,raw in pairs(definition.bonuses or {}) do
+                    local saved=set.bonuses[n]
+                    if not saved then set.bonuses[n]=M.copy(raw)
+                    else
+                        -- Update factual stat data and labels, never erase the user's effect score.
+                        saved.stats=M.copy(raw.stats)
+                        saved.label=raw.label
+                        saved.custom=raw.custom
+                    end
+                end
+            end
         end
     end
     for _,class in ipairs(M.classes) do
@@ -138,7 +157,7 @@ function M.init(db, entries, sets)
         end
     end
     if not db.profiles[db.active] then db.active=defaultID("DRUID","Restoration") end
-    db.version=2; db.nextID=tonumber(db.nextID) or 1
+    db.version=3; db.nextID=tonumber(db.nextID) or 1
     return db
 end
 function M.profileIDs(db,class,spec)
@@ -250,6 +269,10 @@ end
 function M.group(slot)
     for _,s in ipairs(M.slots) do if s[1]==slot then return s[3] or s[1] end end
 end
+function M.fits(slot,item)
+    local group=M.group(slot)
+    return item and (item.slot==group or (item.oneHand and group=="Off hand"))
+end
 function M.setValue(rule,weights)
     local statScore = M.score(rule.stats or {}, weights)
     local effectScore = M.finite(rule.points) and rule.points or 0
@@ -257,26 +280,43 @@ function M.setValue(rule,weights)
 end
 function M.total(p,plan)
     local out={raw=0,bonus=0,total=0,unknown=0,counts={},active={},invalid={}}
-    local seen,groups={},{}
+    local seen,groups,groupLimits={}, {}, {}
+    local actualGroups={}
+    if p.equipped then
+        for _,id in pairs(p.plan) do
+            local item=p.items[id]
+            if item and item.uniqueGroup then actualGroups[item.uniqueGroup]=(actualGroups[item.uniqueGroup] or 0)+1 end
+        end
+    end
     for slot,id in pairs(plan or p.plan) do
         local item=p.items[id]
-        if not item or (item.slot~=M.group(slot)) then
+        if not M.fits(slot,item) then
             out.invalid[#out.invalid+1]="Invalid item in "..slot
         else
             local value=M.itemScore(item,p)
             if value then out.raw=out.raw+value else out.unknown=out.unknown+1 end
             if item.unique and seen[id] then out.invalid[#out.invalid+1]="Duplicate unique item: "..item.name end
             if item.uniqueGroup then
-                if groups[item.uniqueGroup] then out.invalid[#out.invalid+1]="Unique-equipped conflict: "..item.uniqueGroup end
-                groups[item.uniqueGroup]=true
+                local key=item.uniqueGroup
+                groups[key]=(groups[key] or 0)+1
+                local limit=math.max(item.uniqueGroupLimit or 1,actualGroups[key] or 0)
+                groupLimits[key]=math.max(groupLimits[key] or 1,limit)
             end
             seen[id]=true
         end
     end
+    for key,count in pairs(groups) do
+        if count>groupLimits[key] then out.invalid[#out.invalid+1]="Unique-equipped conflict: "..key end
+    end
     for key,set in pairs(p.sets) do
         local count=0
-        -- A set piece counts once, even if an item ID is accidentally equipped twice.
-        for id in pairs(seen) do if set.members[id] then count=count+1 end end
+        -- Count distinct item IDs; live set ID/name covers raid and crafted variants.
+        for id in pairs(seen) do
+            local item=p.items[id]
+            if (set.members and set.members[id]) or (set.id and item.setID==set.id) or item.setName==key then
+                count=count+1
+            end
+        end
         out.counts[key]=count
         local highest
         for threshold,rule in pairs(set.bonuses) do
@@ -307,14 +347,29 @@ function M.evaluate(p,slot,id)
     local item=p.items[id]
     if slot=="Main hand" and item and item.twoHand then candidate["Off hand"]=nil end
     local now,after=M.total(p),M.total(p,candidate)
+    local changes={}
+    local function collect(from,to,sign)
+        local lookup={}
+        for _,row in ipairs(to.active) do lookup[row.set..":"..row.threshold]=true end
+        for _,row in ipairs(from.active) do
+            if not lookup[row.set..":"..row.threshold] then
+                changes[#changes+1]={set=row.set,threshold=row.threshold,points=sign*row.points,gained=sign>0}
+            end
+        end
+    end
+    collect(after,now,1); collect(now,after,-1)
+    table.sort(changes,function(a,b)
+        if a.set~=b.set then return a.set<b.set end
+        return a.threshold<b.threshold
+    end)
     return {item=item,plan=candidate,delta=after.total-now.total,
-        bonusDelta=after.bonus-now.bonus,result=after,
+        bonusDelta=after.bonus-now.bonus,setChanges=changes,result=after,
         valid=#after.invalid==0,complete=after.unknown==0 and now.unknown==0}
 end
 function M.rank(p,slot)
     local items={}
     for id,item in pairs(p.items) do
-        if item.slot==M.group(slot) then
+        if M.fits(slot,item) then
             local e=M.evaluate(p,slot,id); e.raw=M.itemScore(item,p)
             items[#items+1]=e
         end
