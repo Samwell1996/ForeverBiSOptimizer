@@ -1,9 +1,9 @@
 local NS={}
-for _,file in ipairs({"Core","Specs","Catalog","Items","Sets"}) do
+for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets"}) do
     assert(loadfile("ForeverBiSPlanner/"..file..".lua"))("ForeverBiSPlanner",NS)
 end
 for _,file in ipairs({"UI","Main"}) do assert(loadfile("ForeverBiSPlanner/"..file..".lua")) end
-local M,I=NS.Core,NS.Items
+local M,I,D,R=NS.Core,NS.Items,NS.Data,NS.Rank
 local function eq(got,expected,msg)
     assert(math.abs(got-expected)<0.00001,(msg or "Expected")..": "..expected..", got "..tostring(got))
 end
@@ -28,53 +28,89 @@ for class,list in pairs(NS.specs) do
     end
 end
 
--- New database.
-local db=M.init(nil,NS.catalog,NS.sets)
-local resto=db.profiles["spec-DRUID-Restoration"]
-eq(M.itemScore(resto.items[14553],resto),73.8)
-eq(M.itemScore(resto.items[18510],resto),50.6)
-eq(M.itemScore(resto.items[22334],resto),46.3)
-local p,key=M.active(db,"me","WARRIOR",2)
-assert(key=="spec-WARRIOR-Fury" and p.role=="MELEE")
-assert(select(2,M.active(db,"me","WARRIOR",3))=="spec-WARRIOR-Protection","follows talents")
-M.select(db,"me","spec-WARRIOR-Arms")
-assert(select(2,M.active(db,"me","WARRIOR",3))=="spec-WARRIOR-Arms","manual choice wins")
-assert(select(2,M.active(db,"alt","DRUID",3))=="spec-DRUID-Restoration","per character")
-eq(#M.visible(db,"WARRIOR"),3); eq(#M.visible(db,"DRUID"),4)
+-- New database: one ready profile, for druids only.
+local db=M.init(nil,NS.sets)
+D.setup("DRUID","Alliance",60)
+local resto,key=M.active(db,"me","DRUID")
+assert(key=="resto-druid" and resto.name=="Resto Druid" and #M.visible(db,"DRUID")==1)
+assert(M.active(db,"alt","WARRIOR")==nil and #M.visible(db,"WARRIOR")==0)
+local fury,furyKey=M.create(db,"alt",NS.specs.WARRIOR[2],"Fury","WARRIOR")
+assert(fury.role=="MELEE" and fury.weights.weaponDps==12.59 and M.active(db,"alt","WARRIOR")==fury)
+fury.weights.strength=99; assert(NS.specs.WARRIOR[2].weights.strength==2.2); fury.weights.strength=2.2
+assert(M.create(db,"alt",nil,"Empty","WARRIOR").weights.strength==0)
+assert(M.visible(db,"WARRIOR")[1]==furyKey and #M.visible(db,"DRUID")==1)
+M.remove(db,"resto-druid"); assert(not M.active(M.init(db,NS.sets),"me","DRUID"),"deleting is final")
+db=M.init(nil,NS.sets); resto=M.active(db,"me","DRUID")
 
--- Custom profiles are independent copies, and deleting falls back to a spec.
-local mine,mineKey=M.create(db,"me",p,"Mine","WARRIOR")
-mine.weights.strength=99
-assert(p.weights.strength~=99 and #M.visible(db,"WARRIOR")==4 and #M.visible(db,"MAGE")==3)
-assert(M.visible(db,"WARRIOR")[4]==mineKey)
-assert(not M.remove(db,"spec-WARRIOR-Arms") and M.remove(db,mineKey))
-assert(select(2,M.active(db,"me","WARRIOR",2))=="spec-WARRIOR-Fury")
+-- Built-in items: what the class can use, with average effects.
+eq(M.itemScore(D.get(278940),resto),104.2)
+eq(D.get(19288).effect.spirit,33.75); eq(M.itemScore(D.get(19288),resto),50.625)
+assert(D.get(280977).source:find("Onyxia") and not D.get(7922) and D.cannotUse(7922).name=="Steel Plate Helm")
+assert(not D.get(16921),"raids that are not in the game are left out")
+local total=0
+for class,specs in pairs(NS.specs) do
+    D.setup(class,"Horde",60); M.dualWield=D.dualWield(class); R.clear()
+    for _,spec in ipairs(specs) do
+        local p={weights=spec.weights,role=spec.role,adjustments={},setPoints={}}
+        for _,group in ipairs({"Head","Neck","Shoulders","Back","Chest","Wrists","Hands","Waist","Legs","Feet","Ring","Trinket","One-hand","Two-hand","Relic"}) do
+            local rows=R.list(p,group); total=total+#rows
+            assert(#rows>0 or class=="ROGUE" and group=="Two-hand",class..group)
+            for i=2,#rows do assert(rows[i-1].score>=rows[i].score) end
+        end
+    end
+end
+assert(total>10000)
+assert(D.dualWield("ROGUE") and not D.dualWield("DRUID"))
+D.setup("DRUID","Alliance",20); for _,item in ipairs(D.pool("Head")) do assert(item.level<=20) end
+D.setup("DRUID","Alliance",60); R.clear(); M.class="DRUID"
+
+-- Rank, upgrades and comparison.
+local worn={items={},plan={Head=280977,Shoulders=280976,Chest=280974}}
+for _,id in pairs(worn.plan) do worn.items[id]=D.get(id) end
+local q=M.view(resto,worn)
+local rate=R.rate(resto,D.get(280977))
+local list=R.list(resto,"Head")
+assert(rate.place>1 and rate.place<=rate.count and list[rate.place].item.id==280977 and rate.best==list[1] and rate.percent<100)
+eq(R.rate(resto,list[1].item).percent,100); eq(R.rate(resto,list[1].item).place,1)
+local ups=R.upgrades(resto,q,"Head")
+for i,u in ipairs(ups) do
+    assert(u.delta>0 and u.item.id~=280977 and (i==1 or ups[i-1].delta>=u.delta))
+end
+local change,slot=R.compare(q,D.get(278940)); assert(slot=="Head"); eq(change.delta,R.evaluate(q,"Head",D.get(278940)).delta)
+assert(R.compare(q,D.get(280977))==nil and select(2,R.compare(q,D.get(280977)))=="Head")
+local parts,all=R.parts(resto,D.get(280977),"Head"),0
+for _,part in ipairs(parts) do all=all+part[2] end
+assert(math.abs(all-M.itemScore(D.get(280977),resto))<1 and parts[1][1]=="Healing")
+assert(#D.search("blue dragon")>=1 and #D.search("no such item")==0)
 
 -- Set bonuses and points.
+local function view() return M.view(resto,{items={},plan={}}) end
+local function sum() return M.total(view()) end
 resto.plan={Head=280977,Shoulders=280976,Chest=280974,Hands=280965}
-eq(M.total(resto).bonus,41)
+eq(sum().bonus,41)
 resto.setPoints[GROVE]={[5]=60}
-local e=M.evaluate(resto,"Legs",280971)
+local e=M.evaluate(view(),"Legs",280971)
 eq(e.bonusDelta,60); assert(e.valid)
 resto.plan=e.plan
-eq(M.total(resto).bonus,101)
-eq(M.evaluate(resto,"Head",278318).bonusDelta,-60)
-resto.weights.spirit=2; eq(M.total(resto).bonus,106); resto.weights.spirit=1.5
+eq(sum().bonus,101)
+eq(M.evaluate(view(),"Head",278318).bonusDelta,-60)
+resto.weights.spirit=2; eq(sum().bonus,106); resto.weights.spirit=1.5
 resto.plan["Ring 1"]=275983
-assert(not M.evaluate(resto,"Ring 2",275979).valid)
+assert(not M.evaluate(view(),"Ring 2",275979).valid)
 
 -- Planned gear over equipped gear.
 local two={id=1,name="Two",slot="Main hand",twoHand=true,stats={healing=50}}
 local one={id=2,name="One",slot="Main hand",oneHand=true,dps=10,stats={healing=5}}
 local off={id=3,name="Off",slot="Off hand",stats={healing=7}}
 local equip={items={[2]=one,[3]=off},plan={["Main hand"]=2,["Off hand"]=3}}
-local r=M.create(db,"x",resto,"R","DRUID")
+local r=M.create(db,"x",NS.specs.DRUID[3],"R","DRUID")
 eq(M.total(M.view(r,equip)).total,12)
 M.choose(r,equip,"Main hand",two)
 eq(M.total(M.view(r,equip)).total,50); eq(M.total(M.view(r,equip,true)).total,12)
 M.choose(r,equip,"Main hand",one); assert(not next(r.plan))
-local fury=db.profiles["spec-WARRIOR-Fury"]
+M.choose(r,equip,"Head",D.get(278940)); assert(not r.items[278940] and M.view(r,equip).items[278940])
 eq(M.itemScore(one,fury,"Main hand"),125.9); eq(M.itemScore(one,fury,"Off hand"),26.6)
+M.dualWield=false; assert(not M.fits(one,"Off hand")); M.dualWield=true
 assert(M.fits(one,"Off hand") and not M.fits(two,"Off hand"))
 
 -- Tooltip parsing.
@@ -122,14 +158,26 @@ local old={version=1,active="tier-1",nextID=4,profiles={
 }}
 -- Seeds with user points on any set count as edited, so clear the custom one here.
 old.profiles["pre-raid"].sets["My Set"]=nil
-old=M.init(old,NS.catalog,NS.sets)
-assert(old.version==2 and old.profiles["pre-raid"].hidden and not old.profiles["tier-1"].hidden and not old.profiles["custom-3"].hidden)
+old=M.init(old,NS.sets)
+assert(old.version==3 and not old.profiles["pre-raid"] and old.profiles["tier-1"].class=="DRUID" and old.profiles["custom-3"])
 eq(old.profiles["tier-1"].weights.spirit,3); eq(old.profiles["tier-1"].setPoints[GROVE][5],75)
 eq(old.profiles["custom-3"].setPoints["My Set"][2],12); assert(old.sets["My Set"].members[9] and old.sets["My Set"].class=="MAGE")
-assert(old.profiles["spec-MAGE-Fire"].weights.spellDamage==1 and old.profiles["spec-MAGE-Fire"].name=="Fire")
-eq(old.profiles["spec-MAGE-Frost"].weights.frostDamage,4); eq(old.profiles["spec-MAGE-Frost"].weights.spellDamage,0)
-assert(old.profiles["spec-DRUID-Restoration"].items[7])
-assert(select(2,M.active(old,"me","DRUID",1))=="tier-1","keeps the active profile")
-local again=M.init(old,NS.catalog,NS.sets)
-eq(again.profiles["tier-1"].weights.spirit,3); assert(again.profiles["pre-raid"].hidden)
+assert(not old.profiles["spec-MAGE-Fire"]); eq(old.profiles["spec-MAGE-Frost"].weights.frostDamage,4)
+assert(old.profiles["spec-MAGE-Frost"].name=="Frost" and not old.profiles["spec-MAGE-Frost"].spec)
+eq(old.profiles["resto-druid"].weights.spirit,1.5)
+assert(select(2,M.active(old,"me","DRUID"))=="tier-1","keeps the active profile")
+
+-- Version 2 data: untouched spec profiles go, changed ones stay, edits to Restoration move to Resto Druid.
+local v2={version=2,nextID=2,sets={},chars={a={profile="spec-DRUID-Restoration",auto=true},b={profile="spec-MAGE-Fire",auto=true}},profiles={}}
+for class,list in pairs(NS.specs) do for i,spec in ipairs(list) do
+    v2.profiles["spec-"..class.."-"..spec.name]={name=spec.name,class=class,spec=spec.name,order=i,role=spec.role,
+        weights=M.copy(spec.weights),items={},plan={},adjustments={},setPoints={}}
+end end
+v2.profiles["spec-DRUID-Restoration"].weights.spirit=2; v2.profiles["spec-DRUID-Restoration"].adjustments[19288]=5
+v2.profiles["spec-DRUID-Bear"].setPoints[GROVE]={[2]=1}
+v2=M.init(v2,NS.sets)
+local count2=0; for _ in pairs(v2.profiles) do count2=count2+1 end; eq(count2,2)
+local kept,keptKey=M.active(v2,"a","DRUID")
+assert(keptKey=="resto-druid" and kept.name=="Resto Druid" and kept.adjustments[19288]==5); eq(kept.weights.spirit,2)
+assert(M.active(v2,"b","MAGE")==nil and v2.profiles["spec-DRUID-Bear"].name=="Bear")
 print("All core tests passed.")

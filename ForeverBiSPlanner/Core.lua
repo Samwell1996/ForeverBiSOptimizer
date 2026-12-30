@@ -51,18 +51,20 @@ local dpsWeight={["Off hand"]="offhandDps",Relic="rangedDps"}
 function M.itemScore(item,p,slot)
     if not item or not item.stats then return nil end
     local dps=(item.dps or 0)*(p.weights[dpsWeight[slot or item.slot] or "weaponDps"] or 0)
-    return M.score(item.stats,p)+dps+(p.adjustments[item.id] or 0)
+    return M.score(item.stats,p)+M.score(item.effect,p)+dps+(p.adjustments[item.id] or 0)
 end
 function M.group(slot)
     for _,s in ipairs(M.slots) do if s[1]==slot then return s[3] or s[1] end end
 end
 function M.fits(item,slot)
-    return item.slot==M.group(slot) or (slot=="Off hand" and item.oneHand) or false
+    return item.slot==M.group(slot) or (slot=="Off hand" and item.oneHand and M.dualWield) or false
 end
+-- The sets of the player's class.
 function M.eachSet(fn)
-    for key,set in pairs(M.builtin or {}) do fn(key,set) end
+    local function offer(key,set) if not M.class or not set.class or set.class==M.class then fn(key,set) end end
+    for key,set in pairs(M.builtin or {}) do offer(key,set) end
     for key,set in pairs(M.db and M.db.sets or {}) do
-        if not (M.builtin and M.builtin[key]) then fn(key,set) end
+        if not (M.builtin and M.builtin[key]) then offer(key,set) end
     end
 end
 -- Stat bonuses follow the weights; the user's points are added on top.
@@ -120,18 +122,19 @@ function M.evaluate(p,slot,id)
 end
 -- The profile's planned items laid over what is equipped.
 -- plan[slot]=item ID replaces the equipped item, plan[slot]=false empties the slot.
+local function find(p,equip,id) return equip.items[id] or NS.Data.get(id) or p.items[id] end
 function M.view(p,equip,ignorePlan)
     local plan=M.copy(equip.plan)
     if not ignorePlan then
         for slot,id in pairs(p.plan) do
-            if id==false then plan[slot]=nil elseif p.items[id] then plan[slot]=id end
+            if id==false then plan[slot]=nil elseif find(p,equip,id) then plan[slot]=id end
         end
     end
     return {weights=p.weights,role=p.role,adjustments=p.adjustments,setPoints=p.setPoints,plan=plan,
-        items=setmetatable({},{__index=function(_,id) return equip.items[id] or p.items[id] end})}
+        items=setmetatable({},{__index=function(_,id) return find(p,equip,id) end})}
 end
 function M.choose(p,equip,slot,item)
-    p.items[item.id]=item
+    if not NS.Data.get(item.id) then p.items[item.id]=item end
     if equip.plan[slot]==item.id then p.plan[slot]=nil else p.plan[slot]=item.id end
     if slot=="Main hand" then
         if item.twoHand and equip.plan["Off hand"] then p.plan["Off hand"]=false
@@ -190,92 +193,93 @@ local function migrate(db)
     end
     db.legacyActive=db.active; db.active=nil
 end
-function M.specKey(class,name) return "spec-"..class.."-"..name end
-function M.init(db,entries,sets)
+-- Version 2 had a profile for every specialization. Keep the ones that were changed as own profiles.
+local PRESET="resto-druid"
+local function template(class,name)
+    for _,spec in ipairs(NS.specs[class] or {}) do if spec.name==name then return spec end end
+end
+local function weightsChanged(p,spec)
+    local zero,same=true,true
+    for stat,w in pairs(p.weights) do
+        if w~=0 then zero=false end
+        if w~=(spec and spec.weights[stat] or 0) then same=false end
+    end
+    return not zero and not same
+end
+local function dropSpecs(db)
+    local keys={}
+    for key in pairs(db.profiles) do keys[#keys+1]=key end
+    for _,key in ipairs(keys) do
+        local p=fill(db.profiles[key])
+        if p.hidden then db.profiles[key]=nil
+        elseif seededPlans[key] then p.class=p.class or "DRUID"
+        elseif p.spec then
+            local spec=template(p.class,p.spec)
+            local changed=weightsChanged(p,spec)
+            local used=changed or not empty(p.adjustments) or not empty(p.setPoints) or not empty(p.plan)
+            local resto=p.class=="DRUID" and p.spec=="Restoration"
+            if used then
+                if not changed then p.weights=fill{weights=M.copy(spec.weights)}.weights end
+                p.name,p.role,p.spec,p.order=p.spec,spec and spec.role,nil,nil
+            end
+            db.profiles[key]=nil
+            if used then db.profiles[resto and PRESET or key]=p end
+        end
+    end
+    for _,saved in pairs(db.chars) do
+        if saved.profile=="spec-DRUID-Restoration" then saved.profile=PRESET end
+        saved.auto=nil
+    end
+end
+function M.init(db,sets)
     if type(db)~="table" then db={} end
     M.db,M.builtin=db,sets or {}
-    db.profiles=db.profiles or {}
-    local old=(db.version or 0)<2
-    if old then migrate(db) end
-    db.sets=db.sets or {}; db.chars=db.chars or {}; db.nextID=db.nextID or 1
-    for class,list in pairs(NS.specs) do
-        for i,spec in ipairs(list) do
-            local key=M.specKey(class,spec.name)
-            local p=db.profiles[key]
-            local blank=not p
-            if p and old then
-                blank=true
-                for _,w in pairs(p.weights) do if w~=0 then blank=false end end
-            end
-            p=p or {}; db.profiles[key]=p
-            p.name,p.class,p.spec,p.order,p.role=spec.name,class,spec.name,i,spec.role
-            if blank then p.weights=M.copy(spec.weights) end
-            fill(p)
-        end
+    db.profiles=db.profiles or {}; db.chars=db.chars or {}
+    if (db.version or 0)<2 then migrate(db) end
+    if (db.version or 0)<3 then
+        dropSpecs(db)
+        -- The one ready profile. It is only added once, so deleting it is final.
+        local spec=template("DRUID","Restoration")
+        local p=db.profiles[PRESET] or {class="DRUID",role=spec.role,weights=M.copy(spec.weights)}
+        p.name,p.order="Resto Druid",0
+        db.profiles[PRESET]=p
     end
-    local resto=db.profiles[M.specKey("DRUID","Restoration")]
-    if old then
-        for id,item in pairs(entries or {}) do resto.items[id]=resto.items[id] or M.copy(item) end
-        for key in pairs(seededPlans) do
-            local p=db.profiles[key]
-            if p and p.hidden then
-                for id,item in pairs(p.items) do resto.items[id]=resto.items[id] or item end
-            end
-        end
-    end
+    db.sets=db.sets or {}; db.nextID=db.nextID or 1
     for _,p in pairs(db.profiles) do fill(p) end
-    db.version=2
+    db.version=3
     return db
 end
+local function usable(p,class) return p~=nil and (p.class==class or not p.class) end
 function M.visible(db,class)
     local keys={}
-    for key,p in pairs(db.profiles) do
-        if not p.hidden and (p.class==class or not p.class) then keys[#keys+1]=key end
-    end
-    local function custom(key) return not db.profiles[key].spec end
+    for key,p in pairs(db.profiles) do if usable(p,class) then keys[#keys+1]=key end end
     table.sort(keys,function(a,b)
-        if custom(a)~=custom(b) then return custom(b) end
         local x,y=db.profiles[a].order or 0,db.profiles[b].order or 0
         if x~=y then return x<y end
         return a<b
     end)
     return keys
 end
--- The active profile is stored per character. It follows talents until the user picks one.
-function M.active(db,char,class,specIndex)
+-- The active profile is stored per character. Returns nil if the class has none.
+function M.active(db,char,class)
     local saved=db.chars[char]
     if not saved then
-        saved={auto=true}; db.chars[char]=saved
-        local legacy=db.legacyActive and db.profiles[db.legacyActive]
-        if legacy and not legacy.hidden and (legacy.class==class or not legacy.class) then
-            saved.profile,saved.auto=db.legacyActive,false
-        end
-        db.legacyActive=nil
+        saved={profile=db.legacyActive}; db.chars[char]=saved; db.legacyActive=nil
     end
-    local p=saved.profile and db.profiles[saved.profile]
-    local usable=p and not p.hidden and (p.class==class or not p.class)
-    if saved.auto or not usable then
-        local list=NS.specs[class]
-        local spec=list and (list[specIndex or 0] or (not usable and list[1]))
-        if spec then saved.profile=M.specKey(class,spec.name) end
-        if not usable then saved.auto=true end
-    end
+    if not usable(db.profiles[saved.profile or ""],class) then saved.profile=M.visible(db,class)[1] end
     return saved.profile and db.profiles[saved.profile],saved.profile
 end
-function M.select(db,char,key) db.chars[char]={profile=key,auto=false} end
-function M.create(db,char,source,name,class)
-    local p=fill({name=name,class=class,role=source.role,weights=M.copy(source.weights),
-        items=M.copy(source.items),adjustments=M.copy(source.adjustments),setPoints=M.copy(source.setPoints)})
+function M.select(db,char,key) db.chars[char]={profile=key} end
+-- spec is a starting point from NS.specs, or nil for an empty profile.
+function M.create(db,char,spec,name,class)
     while db.profiles["custom-"..db.nextID] do db.nextID=db.nextID+1 end
     local key="custom-"..db.nextID
-    p.order=db.nextID; db.nextID=db.nextID+1
+    local p=fill{name=name,class=class,role=spec and spec.role,weights=M.copy(spec and spec.weights),order=db.nextID}
+    db.nextID=db.nextID+1
     db.profiles[key]=p; M.select(db,char,key)
     return p,key
 end
 function M.remove(db,key)
-    local p=db.profiles[key]
-    if not p or p.spec then return false end
     db.profiles[key]=nil
-    for _,saved in pairs(db.chars) do if saved.profile==key then saved.profile,saved.auto=nil,true end end
-    return true
+    for _,saved in pairs(db.chars) do if saved.profile==key then saved.profile=nil end end
 end

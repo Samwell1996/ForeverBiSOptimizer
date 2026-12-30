@@ -1,0 +1,119 @@
+local _, NS = ...
+-- Places items among everything the class can wear, by the profile's weights.
+local M,D,R=NS.Core,NS.Data,{}
+NS.Rank=R
+local cache=setmetatable({},{__mode="k"})
+local TRY=40 -- items per slot that are checked with set bonuses
+
+-- Call after weights or points change.
+function R.clear() cache=setmetatable({},{__mode="k"}) end
+
+-- Two-handed weapons are ranked apart from one-handed ones.
+function R.group(item)
+    if item.slot=="Main hand" then return item.twoHand and "Two-hand" or "One-hand" end
+    return item.slot
+end
+local function slotOf(group)
+    if group=="Two-hand" or group=="One-hand" then return "Main hand" end
+    if group=="Ring" or group=="Trinket" then return group.." 1" end
+    return group
+end
+-- Sorted {item=,score=} rows, best first.
+function R.list(p,group)
+    local lists=cache[p]
+    if not lists then lists={}; cache[p]=lists end
+    if lists[group] then return lists[group] end
+    local rows,slot={},slotOf(group)
+    for _,item in ipairs(D.pool(slot)) do
+        if slot=="Off hand" or R.group(item)==group then rows[#rows+1]={item=item,score=M.itemScore(item,p,slot)} end
+    end
+    table.sort(rows,function(a,b)
+        if a.score~=b.score then return a.score>b.score end
+        return a.item.id<b.item.id
+    end)
+    lists[group]=rows
+    return rows
+end
+-- Place, count, best row and percent of the best score.
+function R.rate(p,item,slot)
+    local group=slot=="Off hand" and slot or R.group(item)
+    local rows=R.list(p,group)
+    local score=M.itemScore(item,p,slot or slotOf(group))
+    if not score then return end
+    local place=1
+    for _,row in ipairs(rows) do
+        if row.score<=score+0.001 or row.item.id==item.id then break end
+        place=place+1
+    end
+    local best=rows[1]
+    if best and best.score<score then best=nil end
+    return {group=group,score=score,place=place,count=#rows,best=best,
+        percent=best and best.score>0 and math.max(0,score/best.score*100) or 100}
+end
+local function with(q,item)
+    return setmetatable({items=setmetatable({[item.id]=item},{__index=q.items})},{__index=q})
+end
+function R.evaluate(q,slot,item) return M.evaluate(with(q,item),slot,item.id) end
+-- What would raise the total the most in a slot, set bonuses included.
+function R.upgrades(p,q,slot)
+    local out,seen={},{}
+    local counts=M.total(q).counts
+    local function try(row)
+        local item=row.item
+        if seen[item.id] or q.plan[slot]==item.id then return end
+        seen[item.id]=true
+        local e=R.evaluate(q,slot,item)
+        if e.valid and e.delta>0.05 then
+            out[#out+1]={item=item,score=row.score,delta=e.delta,bonusDelta=e.bonusDelta}
+        end
+    end
+    local groups=slot=="Main hand" and {"One-hand","Two-hand"} or {slot=="Off hand" and slot or M.group(slot)}
+    for _,group in ipairs(groups) do
+        local rows=R.list(p,group)
+        for i=1,math.min(TRY,#rows) do try(rows[i]) end
+        -- A weaker piece can still win by completing a set.
+        M.eachSet(function(key,set)
+            if (counts[key] or 0)>0 then
+                for i=TRY+1,#rows do if set.members[rows[i].item.id] then try(rows[i]) end end
+            end
+        end)
+    end
+    table.sort(out,function(a,b)
+        if a.delta~=b.delta then return a.delta>b.delta end
+        return a.item.id<b.item.id
+    end)
+    return out
+end
+-- The best change an item brings to the equipped gear, or nil if it cannot be compared.
+function R.compare(q,item)
+    local best,slot
+    for _,s in ipairs(M.slots) do
+        if q.plan[s[1]]==item.id then return nil,s[1] end
+    end
+    for _,s in ipairs(M.slots) do
+        if M.fits(item,s[1]) then
+            local e=R.evaluate(q,s[1],item)
+            if e.valid and (not best or e.delta>best.delta) then best,slot=e,s[1] end
+        end
+    end
+    return best,slot
+end
+-- What an item's score is made of, largest first: {label, points} rows.
+function R.parts(p,item,slot)
+    local labels={spellCrit="Crit %",meleeCrit="Crit %",rangedCrit="Crit %",spellHit="Hit %",meleeHit="Hit %",rangedHit="Hit %"}
+    for _,s in ipairs(M.stats) do labels[s[1]]=s[2] end
+    local out,rest={},M.itemScore(item,p,slot)
+    local function add(label,points)
+        rest=rest-points
+        if math.abs(points)>=0.5 then out[#out+1]={(label:gsub(" %%$","")),points} end
+    end
+    for key,n in pairs(item.stats) do add(labels[key] or key,M.score({[key]=n},p)) end
+    if item.effect then add("Effect",M.score(item.effect,p)) end
+    add("Your points",p.adjustments[item.id] or 0)
+    add("Weapon damage",rest)
+    table.sort(out,function(a,b)
+        if a[2]~=b[2] then return a[2]>b[2] end
+        return a[1]<b[1]
+    end)
+    return out
+end

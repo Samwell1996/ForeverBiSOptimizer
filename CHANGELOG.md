@@ -1,3 +1,14 @@
+## 0.3.0
+
+- New look for the whole window.
+- Built-in database of about 7,000 items of the live game. Click a slot to see which ones are better for you, by how much and where they come from. Search finds any item by name.
+- Item tooltips get a small card below them: rank for the slot, score, distance to the best item and difference to your equipped item. It replaces the Item Score line and the Shift comparison.
+- Use and proc effects that give stats are scored by their average value. Other effects are marked and wait for your points.
+- The total in Character Info moved under the lower trinket.
+- The ready-made specialization profiles are gone, except Resto Druid. "+" starts a profile from the weights of a specialization or from zero.
+
+Upgrading keeps your own profiles and every specialization profile you changed. Unchanged ones are removed.
+
 ## 0.2.0
 
 - New, simpler window: Gear, Weights and Sets, with a paper doll like Character Info and the total next to the trinkets.

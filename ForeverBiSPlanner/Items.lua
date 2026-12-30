@@ -120,12 +120,14 @@ local equipSlots={
     INVTYPE_SHIELD="Off hand",INVTYPE_RELIC="Relic",INVTYPE_RANGED="Relic",INVTYPE_RANGEDRIGHT="Relic"
 }
 function I.slot(link)
+    local known=NS.Data.get(I.id(link))
+    if known then return known.slot end
     if not (C_Item and C_Item.GetItemInfoInstant) then return end
     local _,_,_,equipLoc=C_Item.GetItemInfoInstant(link)
-    return equipSlots[equipLoc],equipLoc
+    return equipSlots[equipLoc]
 end
 -- Tooltip text can arrive late, so results are only reused briefly.
-local cache={}
+local cache,learned={},{}
 function I.read(value,data)
     local now=GetTime and GetTime()
     local hit=now and cache[value]
@@ -137,7 +139,10 @@ end
 function I.scan(value,data)
     local id=I.id(value)
     if not id then return nil,"Enter an item ID or item link." end
-    local known=NS.catalog[id]
+    if NS.Data.cannotUse(id) then return nil,"Your class cannot use this item." end
+    local known=NS.Data.get(id)
+    -- The database is complete except for random suffixes. The tooltip is still read once for its set.
+    if known and not known.suffix and (learned[id] or not data and not C_TooltipInfo) then return known end
     local link=type(value)=="string" and value:find("item:",1,true) and value or ("item:"..id)
     local name,equipLoc
     if C_Item and C_Item.GetItemInfo then
@@ -153,7 +158,7 @@ function I.scan(value,data)
         local ok,result=pcall(C_TooltipInfo.GetHyperlink,link)
         if ok then data=result end
     end
-    if not data and CreateFrame then
+    if not data and not C_TooltipInfo and CreateFrame then
         I.scanner=I.scanner or CreateFrame("GameTooltip","ForeverBiSPlannerScanTooltip",UIParent,"GameTooltipTemplate")
         local scan=I.scanner
         scan:SetOwner(UIParent,"ANCHOR_NONE"); scan:ClearLines()
@@ -169,32 +174,34 @@ function I.scan(value,data)
         scan:Hide()
     end
     local slot=equipSlots[equipLoc] or known and known.slot
-    if data and data.lines then I.discoverSet(id,data.lines) end
+    if data and data.lines then
+        I.discoverSet(id,data.lines)
+        if #data.lines>1 then learned[id]=true end
+    end
+    if known and not known.suffix then return known end
     local parsed,dps
     if data and data.lines then parsed,dps=I.parse(data.lines) end
     local row=known and NS.Core.copy(known) or {id=id,name=name or ("Item #"..id),slot=slot}
     row.name=name or row.name
-    row.slot=slot or row.slot
-    -- For unmodified seeded items, prefer verified base values where available.
-    -- For other items the tooltip snapshot is the source of truth.
     row.stats=parsed or row.stats
     local locale=GetLocale and GetLocale()
     -- A loaded item without passive stats, such as a proc trinket, is worth its extra points only.
     if not row.stats and name and (locale=="enUS" or locale=="enGB") then row.stats={} end
-    row.dps=dps
+    row.dps=dps or row.dps
     if equipLoc=="INVTYPE_WEAPON" then row.oneHand=true end
     if equipLoc=="INVTYPE_2HWEAPON" then row.twoHand=true end
     if data and data.lines then
         for _,line in ipairs(data.lines) do
             local t=line.leftText
             if type(t)=="string" and not (issecretvalue and issecretvalue(t)) then
+                if not known and (t:find("^%s*Use:") or t:find("[Cc]hance on ")) then row.unknown=true end
                 local group=t:match("Unique%-Equipped:%s*(.-)%s*%(%d+%)")
                 if group then row.uniqueGroup=group
                 elseif t=="Unique" or t=="Unique-Equipped" then row.unique=true end
             end
         end
     end
-    if not row.slot then return nil,"Item data not loaded or unsupported slot. Hover it in game and retry." end
-    if not row.stats then return nil,"No supported stats found. Hover the item in an English client and retry." end
+    if not row.slot then return nil,"Item data not loaded or unsupported slot. Hover it in game and try again." end
+    if not row.stats then return nil,"No supported stats found. Items missing from the database need an English client." end
     return row
 end

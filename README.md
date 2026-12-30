@@ -10,32 +10,37 @@ If the addon fails to load, enable script errors with `/console scriptErrors 1` 
 
 ## How to use
 
-The buttons at the top are profiles: one per specialization of your class, chosen from your talents until you pick one yourself. **+** copies the current profile under a name of your choice. Right-click your own profile to rename or delete it.
+A profile says what each stat is worth to you. Druids start with one ready profile, Resto Druid; everyone else presses **+**, enters a name and picks a specialization whose weights to start from. Profiles are the buttons at the top. Right-click one to rename or delete it.
 
-- **Gear**: a paper doll with your equipped items and the total next to the trinkets. Click a slot to see items from your bags and items you added by ID or link, then click one to plan it. *Extra points* gives an item a value for its proc or use effect.
+- **Gear**: a paper doll with your equipped items and the total ◆ under the lower trinket. Click a slot to see what your item's score is made of and which items in the game are better for you, with the gain, the score and where to get them. Click an item to try it on; *Back to equipped* undoes that. *Find any item* searches by name, ID or link.
 - **Weights**: the value of each stat, saved as you type. Crit, hit, haste, expertise, dodge, parry and block are per percentage point.
 - **Sets**: all T0, T0.5 and T1 sets of your class, plus other sets you have seen in tooltips. Click a set to see it on your character. The orange number is what a bonus is worth; *Your points* are added to it.
 
-Item tooltips show an orange **Item Score**. Hold Shift to compare with equipped gear. Character Info (C) shows the total of your equipped gear next to the lower trinket; an asterisk means an item could not be read.
+Hovering any item your class can use shows a small card under its tooltip: the rank for its slot, the score, how close it is to the best item, and the difference to what you wear. Character Info (C) shows the total of your equipped gear under the lower trinket; an asterisk means an item could not be read.
 
 ### Formula
 
 ```
-item  = sum(stat * weight) + weapon DPS * weight + extra points
+item  = sum(stat * weight) + average effect * weight + weapon DPS * weight + your points
 total = sum(items) + reached set bonuses (stats * weights + your points)
 ```
 
-An item's own score never includes set bonuses. Scores are only comparable within one profile.
+- A use effect counts as bonus × duration ÷ cooldown.
+- A "chance on ..." effect assumes one cast or hit every 2 seconds.
+- Effects that do not give stats, such as damage or absorbs, are marked and worth 0 until you enter points.
+
+An item's own score never includes set bonuses, but gains do. Scores are only comparable within one profile.
 
 ## Limits
 
 - Starting weights are estimates. Most come from wowsims/forever; Holy Paladin, Restoration Shaman, Restoration Druid, mages and warlocks have no published weights there and use rougher ones.
-- Item stats are read from English tooltips.
-- Use effects, procs and bonuses against certain enemies are worth 0 until you add points.
+- Enchants are not scored. Items with a random suffix are ranked without it.
+- The database holds the items of the live game. Newer items are read from their English tooltip.
 - The tests use a stand-in for the game client, so changes to the window still need a check in game.
 
 ## Data references
 
+- Item database: [wowsims/forever](https://github.com/wowsims/forever) (MIT)
 - Set members and bonuses: [wowsims/forever](https://github.com/wowsims/forever), [evergear](https://github.com/BurnEmDown/evergear), [DungeonQuestAtlas](https://github.com/Pirson-s-Addons/DungeonQuestAtlas), [iteminfo-forever](https://github.com/simsekahmett/iteminfo-forever), [SharpiesGearJudge](https://github.com/Supersharpie/SharpiesGearJudge) and [OneForAll](https://github.com/smoergi/OneForAll_Forever); thresholds checked against the client tables in [UA_Forever](https://github.com/sysrover/UA_Forever)
 - Starting weights: [wowsims/forever](https://github.com/wowsims/forever) (MIT)
 - [Forever item database](https://www.wowhead.com/forever/items)
@@ -44,6 +49,7 @@ An item's own score never includes set bonuses. Scores are only comparable withi
 - [Forever API reference](https://github.com/tjagithub/forever-addons/blob/main/docs/forever-reference.md)
 
 Item names and stat numbers are factual reference data; no other addon's implementation or UI assets are included.
+The [Manrope](https://github.com/sharanda/manrope) font is included under the SIL Open Font License.
 
 ## Development
 
@@ -51,6 +57,8 @@ Item names and stat numbers are factual reference data; no other addon's impleme
 lua tests/core_test.lua
 UI_TEST_CLASS=MAGE lua tests/ui_smoke_test.lua
 ```
+
+Update the item database with `python3 tools/build_items.py db.json common.proto`, using both files from wowsims/forever, and the window textures with `python3 tools/build_media.py` (needs Pillow).
 
 The core tests can also run via `python3 tests/run_lua.py` on Linux with liblua5.4 installed.
 

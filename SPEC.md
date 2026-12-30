@@ -1,22 +1,23 @@
 # ForeverBiSPlanner specification
 
 ## Item scoring
-- Score items from native game data and English tooltips. Never invent stats.
-- One line in the original item tooltip: an orange Item Score. Shift adds the comparison with equipped gear, including set bonus changes.
-- Users give points to procs, use effects and set bonuses.
+- Score items from the built-in database; items missing from it are read from English tooltips. Never invent stats.
+- Use and proc effects count by their average. Users give points to effects that do not translate into stats, and to set bonuses.
+- Never change the original item tooltip. A card below it shows rank, score, share of the best item and the difference to equipped gear.
 
 ## Native Character Info
-- The equipped total in orange next to the lower trinket, with a breakdown on hover.
+- The equipped total in orange with the ◆ symbol under the lower trinket, with a breakdown on hover.
 
 ## Addon UI
 - Minimal: three pages (Gear, Weights, Sets). Every profile is a button at the top; "+" adds one.
+- Only druids get a ready profile (Resto Druid). Without a profile, no scores are shown anywhere.
 - The paper doll stays on the left on every page, laid out like Character Info.
-- Gear: items for the selected slot. Weights: only stats the class can use. Sets: click a set to see it on the character, with points for each bonus.
-- Everything saves immediately. The profile follows class and talents until the user picks one.
+- Gear: the item in the selected slot, better items for it, and search. Weights: only stats the class can use. Sets: click a set to see it on the character, with points for each bonus.
+- Everything saves immediately.
 
 ## Data
 - Ship a complete verified set membership and bonus catalog for T0, T0.5 and T1 for every Forever class and applicable spec variant. Verify against Forever-specific sources, record provenance and identify gaps explicitly. Do not silently substitute Classic data. Do not claim completeness until audited.
-- Ordinary item stats should be discovered dynamically rather than manually maintained. Use actual game textures, not generic icon placeholders.
+- The item database is generated from wowsims/forever and holds only the items of the live game, without raids that are not in Forever. Use actual game textures, not generic icon placeholders.
 
 ## Validation
 - Verify client API compatibility on Forever 1.60.1 before selecting hooks or frame names. Preserve original tooltip behavior and avoid duplicate overlays.
