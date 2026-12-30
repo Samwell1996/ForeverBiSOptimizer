@@ -150,12 +150,15 @@ local function weights(panel,p)
             if not M.finite(n) then message("Invalid number for "..key); return end
             result[key]=n
         end
-        p.weights=result; U.refresh(); message("Weights saved for "..p.name.." / "..p.phase)
+        p.weights=result; U.refresh(); message("Weights saved for "..p.spec.." / "..p.name)
     end)
-    button(panel,"Reset defaults",165,389,150,32,function() p.weights=M.weights(); U.refresh(); message("Default Resto Druid weights restored.") end)
+    button(panel,"Clear weights",165,389,150,32,function()
+        for _,input in pairs(fields) do input:SetText("0") end
+        message("Weights cleared in editor. Save to apply.")
+    end)
 end
 local function sets(panel,p)
-    U.setClass=U.setClass or "Druid"; U.setTier=U.setTier or "T1"
+    U.setClass=U.setClass or M.className(p.class); U.setTier=U.setTier or "T1"
     local set,keys=currentSet(p)
     label(panel,"Set bonus rules",0,0,300,"GameFontNormalLarge")
     button(panel,"Class: "..U.setClass,330,0,180,25,function()
@@ -241,39 +244,77 @@ local function sets(panel,p)
     label(panel,"Description",335,398,260,"GameFontHighlightSmall")
     label(panel,"Blank points keep a built-in stat rule automatic.",0,432,740,"GameFontHighlightSmall"):SetTextColor(unpack(C.muted))
 end
-local function profileList(phase)
-    local list={}
-    for key,p in pairs(NS.db.profiles) do if p.phase==phase then list[#list+1]=key end end
-    table.sort(list); return list
+local function changedProfile()
+    U.selectedID=nil; U.setKey=nil; U.setClass=M.className(profile().class)
+    U.profilePage=nil
+    U.refresh()
 end
-local function plans(panel,p)
-    label(panel,"Saved plans",0,0,500,"GameFontNormalLarge")
-    label(panel,"Compare variants: each total uses that profile's own weights and set rules.",0,27,760):SetTextColor(unpack(C.muted))
-    label(panel,"Profile",8,63,330); label(panel,"Items",410,63,90); label(panel,"Sets",510,63,90); label(panel,"Total",610,63,90)
-    local ids=sortedKeys(NS.db.profiles)
-    local active={}
-    for _,id in ipairs(ids) do if NS.db.profiles[id].phase==p.phase then active[#active+1]=id end end
-    local maxPage=math.max(1,math.ceil(#active/9)); U.planPage=math.min(U.planPage or 1,maxPage)
-    for i=1,9 do
-        local id=active[(U.planPage-1)*9+i]
-        if id then
-            local plan=NS.db.profiles[id]; local t=M.total(plan); local y=91+(i-1)*34
-            local row=pooled("row",panel,function() return CreateFrame("Frame",nil,panel) end)
-            row:SetPoint("TOPLEFT",0,-y); row:SetSize(780,31); bg(row,C.panel)
-            button(row,plan.name,4,2,395,27,function() NS.db.active=id; U.page=1; U.setKey=nil; U.refresh() end)
-            label(row,fmt(t.raw),410,8,90); label(row,fmt(t.bonus),510,8,90)
-            label(row,(t.unknown>0 and "~" or "")..fmt(t.total),610,8,90):SetTextColor(unpack(C.accent))
-            label(row,id==NS.db.active and "Active" or "",710,8,65)
+local function profiles(panel,p)
+    label(panel,"Profiles",0,0,500,"GameFontNormalLarge")
+    label(panel,"Choose a class and talent tree.",0,27,760):SetTextColor(unpack(C.muted))
+    for i,class in ipairs(M.classes) do
+        local token=class
+        local col=(i-1)%5; local row=math.floor((i-1)/5)
+        local b=button(panel,M.className(token),col*155,49+row*30,150,26,function()
+            M.selectClass(NS.db,token); changedProfile()
+        end)
+        if p.class==token then b.text:SetTextColor(unpack(C.accent)) end
+    end
+    for i,spec in ipairs(M.specializations[p.class]) do
+        local tree=spec
+        local b=button(panel,tree,(i-1)*260,115,250,27,function()
+            M.selectSpec(NS.db,p.class,tree); changedProfile()
+        end)
+        if p.spec==tree then b.text:SetTextColor(unpack(C.accent)) end
+    end
+    label(panel,"Saved profiles",0,158,500,"GameFontNormal")
+    local ids=M.profileIDs(NS.db,p.class,p.spec)
+    local perPage=5
+    local maxPage=math.max(1,math.ceil(#ids/perPage))
+    if not U.profilePage then
+        U.profilePage=1
+        for i,id in ipairs(ids) do
+            if id==NS.db.active then U.profilePage=math.ceil(i/perPage); break end
         end
     end
-    button(panel,"Previous",560,416,107,28,function() U.planPage=math.max(1,U.planPage-1); U.refresh() end)
-    button(panel,"Next",673,416,107,28,function() U.planPage=math.min(maxPage,U.planPage+1); U.refresh() end)
-    label(panel,"Only compare totals directly if weights and bonus rules match.",0,423,550,"GameFontHighlightSmall")
+    U.profilePage=math.min(U.profilePage,maxPage)
+    for i=1,perPage do
+        local id=ids[(U.profilePage-1)*perPage+i]
+        if id then
+            local selected=id==NS.db.active
+            local b=button(panel,NS.db.profiles[id].name,0,180+(i-1)*30,605,27,function()
+                M.selectProfile(NS.db,id); changedProfile()
+            end)
+            b.text:ClearAllPoints(); b.text:SetPoint("LEFT",8,0); b.text:SetWidth(585); b.text:SetJustifyH("LEFT")
+            if selected then b.text:SetTextColor(unpack(C.accent)) end
+            label(panel,selected and "Active" or "",620,187+(i-1)*30,110,"GameFontHighlightSmall")
+        end
+    end
+    button(panel,"<",620,331,60,26,function() U.profilePage=math.max(1,U.profilePage-1); U.refresh() end)
+    button(panel,">",690,331,60,26,function() U.profilePage=math.min(maxPage,U.profilePage+1); U.refresh() end)
+    label(panel,U.profilePage.." / "..maxPage,535,338,80,"GameFontHighlightSmall")
+    label(panel,"Profile name",0,340,500)
+    local name=edit(panel,5,362,330,"")
+    local function apply(action)
+        local value=name:GetText()
+        local result
+        if action=="new" then result=M.createProfile(NS.db,p.class,p.spec,value)
+        elseif action=="copy" then result=M.duplicate(NS.db,value)
+        else result=M.renameProfile(NS.db,NS.db.active,value) end
+        if not result then message("Enter a unique profile name (1–80 bytes) for this spec."); return end
+        changedProfile(); message("Saved: "..result.name)
+    end
+    button(panel,"New",350,360,120,30,function() apply("new") end)
+    button(panel,"Duplicate",480,360,130,30,function() apply("copy") end)
+    button(panel,"Rename",620,360,130,30,function() apply("rename") end)
+    label(panel,"New starts with zero weights. Duplicate copies weights, item effects and set rules.",0,407,760,"GameFontHighlightSmall"):SetTextColor(unpack(C.muted))
 end
 function U.refresh()
     if not U.frame then return end
     local p=profile(); local q,missing=equipped(p); local total=M.total(q)
-    U.profileButton.text:SetText(p.name)
+    U.classButton.text:SetText(M.className(p.class))
+    U.specButton.text:SetText(p.spec.."  >")
+    U.profileButton.text:SetText(p.name.."  >")
     U.summary:SetText("ITEMS  "..fmt(total.raw).."     +     SETS  "..fmt(total.bonus).."     =     "..(total.unknown>0 and "~" or "")..fmt(total.total))
     U.summary:SetTextColor(unpack(#total.invalid>0 and C.danger or C.accent))
     for slot,b in pairs(U.slotButtons) do
@@ -288,7 +329,10 @@ function U.refresh()
     for tab,b in pairs(U.tabs) do b.text:SetTextColor(unpack(tab==U.tab and C.accent or C.white)) end
     if NS.refreshCharacter then NS.refreshCharacter() end
     local panel=clearPanel()
-    if U.tab=="Gear" then gear(panel,p,q) elseif U.tab=="Weights" then weights(panel,p) else sets(panel,p) end
+    if U.tab=="Gear" then gear(panel,p,q)
+    elseif U.tab=="Weights" then weights(panel,p)
+    elseif U.tab=="Profiles" then profiles(panel,p)
+    else sets(panel,p) end
     U.rendering=false
     if #total.invalid>0 then message(table.concat(total.invalid,"; "))
     elseif total.unknown>0 or missing>0 then message("Some equipped items have no score.") else message("") end
@@ -303,22 +347,26 @@ function U.open()
     local drag=CreateFrame("Frame",nil,f); drag:SetPoint("TOPLEFT",0,0); drag:SetSize(950,49)
     drag:EnableMouse(true); drag:RegisterForDrag("LeftButton"); drag:SetScript("OnDragStart",function() f:StartMoving() end); drag:SetScript("OnDragStop",function() f:StopMovingOrSizing() end)
     button(f,"×",963,13,30,30,function() f:Hide() end)
-    U.profileButton=button(f,"",20,56,470,32,function()
-        local list=sortedKeys(NS.db.profiles)
-        for i,key in ipairs(list) do
-            if key==NS.db.active then NS.db.active=list[i%#list+1]; break end
+    U.classButton=button(f,"",20,56,145,32,function() U.tab="Profiles"; U.refresh() end)
+    U.specButton=button(f,"",175,56,180,32,function()
+        local p=profile(); local trees=M.specializations[p.class]
+        for i,spec in ipairs(trees) do
+            if spec==p.spec then M.selectSpec(NS.db,p.class,trees[i%#trees+1]); break end
         end
-        U.setKey=nil; U.refresh()
+        changedProfile()
     end)
-    local custom=edit(f,507,58,209,"")
-    button(f,"Duplicate profile",728,56,152,32,function()
-        local name=custom:GetText():match("^%s*(.-)%s*$"); if name=="" then message("Enter profile name."); return end
-        M.duplicate(NS.db,name); custom:SetText(""); U.page=1; U.setKey=nil; U.refresh()
+    U.profileButton=button(f,"",365,56,470,32,function()
+        local p=profile(); local ids=M.profileIDs(NS.db,p.class,p.spec)
+        for i,id in ipairs(ids) do
+            if id==NS.db.active then M.selectProfile(NS.db,ids[i%#ids+1]); break end
+        end
+        changedProfile()
     end)
-    U.summary=label(f,"",375,107,615,"GameFontNormalLarge")
+    button(f,"Manage profiles",845,56,145,32,function() U.tab="Profiles"; U.refresh() end)
+    U.summary=label(f,"",490,107,500,"GameFontNormalLarge")
     U.slotButtons={}
     U.tabs={}
-    for i,tab in ipairs({"Gear","Weights","Set bonuses"}) do
+    for i,tab in ipairs({"Gear","Weights","Set bonuses","Profiles"}) do
         local key=tab=="Set bonuses" and "Sets" or tab
         U.tabs[key]=button(f,tab,20+(i-1)*115,99,110,30,function() U.tab=key; U.refresh() end)
     end

@@ -57,7 +57,7 @@ function I.discoverSet(id, lines)
             local title=t:match("^%s*(.-)%s*%(%d+/%d+%)%s*$")
             if title then name=title; bonuses={} end
             if name then
-                local count,description=t:match("^%s*%((%d+)%)%s*[Ss]et:%s*(.+)$")
+                local count,description=t:match("^%s*%((%d+)%)%s*[Ss]et%s*:%s*(.+)$")
                 if count then
                     local stats=I.parse({description})
                     bonuses[tonumber(count)]={label=description,stats=stats}
@@ -66,6 +66,15 @@ function I.discoverSet(id, lines)
         end
     end
     if not name or not next(bonuses) or not NS.db then return end
+    local raw=NS.db.discoveredSets[name]
+    if not raw then
+        raw={mode="cumulative",members={},bonuses={},discovered=true}
+        NS.db.discoveredSets[name]=raw
+    end
+    raw.members[id]=true
+    for threshold,rule in pairs(bonuses) do
+        if not raw.bonuses[threshold] then raw.bonuses[threshold]=NS.Core.copy(rule) end
+    end
     for _,p in pairs(NS.db.profiles) do
         local set=p.sets[name]
         if not set then
@@ -74,7 +83,7 @@ function I.discoverSet(id, lines)
         end
         set.members[id]=true
         for threshold,rule in pairs(bonuses) do
-            if not set.bonuses[threshold] then set.bonuses[threshold]=rule end
+            if not set.bonuses[threshold] then set.bonuses[threshold]=NS.Core.copy(rule) end
         end
     end
 end

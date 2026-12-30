@@ -49,7 +49,7 @@ local function addTooltip(owner,data)
         tip:ClearAllPoints()
         tip:SetPoint("TOPLEFT",owner,"BOTTOMLEFT",0,-3)
         tip:ClearLines()
-        tip:AddLine("ForeverBiSPlanner - "..p.name,0.9,0.75,0.35)
+        tip:AddLine("ForeverGearScore - "..p.spec.." / "..p.name,0.9,0.75,0.35)
         tip:AddDoubleLine("Item Score",string.format("%.1f",score),1,1,1,1,1,1)
         if missing==0 and before.unknown==0 and #before.invalid==0 then
             for _,slot in ipairs(M.slots) do
@@ -105,7 +105,7 @@ local function refreshCharacter()
             local q,missing=equipped(active)
             local total=M.total(q)
             GameTooltip:SetOwner(self,"ANCHOR_LEFT")
-            GameTooltip:AddLine("ForeverBiSPlanner")
+            GameTooltip:AddLine("ForeverGearScore - "..active.spec.." / "..active.name)
             GameTooltip:AddDoubleLine("Equipment",string.format("%.1f",total.raw))
             GameTooltip:AddDoubleLine("Set bonuses",string.format("%.1f",total.bonus))
             if missing>0 or total.unknown>0 or #total.invalid>0 then GameTooltip:AddLine("Incomplete score",1,0.5,0) end
@@ -175,6 +175,12 @@ f:SetScript("OnEvent",function(self,event,name)
         self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
         self:RegisterEvent("PLAYER_ENTERING_WORLD")
         if CharacterFrame then CharacterFrame:HookScript("OnShow",refreshCharacter) end
+    elseif event=="PLAYER_ENTERING_WORLD" then
+        local _,class=UnitClass("player")
+        local name,realm=UnitName("player")
+        realm=(realm and realm~="" and realm) or GetRealmName()
+        if name and realm then M.bindCharacter(NS.db,realm..":"..name,class) end
+        if NS.UI.frame and NS.UI.frame:IsShown() then NS.UI.refresh() end
     end
     createMinimapButton()
     refreshCharacter()
