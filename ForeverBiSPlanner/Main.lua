@@ -55,7 +55,12 @@ local function addTooltip(owner,data)
                     local result=M.evaluate(q,slot[1],id)
                     if result.valid and result.complete then
                         local d=result.delta
-                        local percent=before.total>0 and string.format(" (%+.1f%%)",100*d/before.total) or ""
+                        local oldID=q.plan[slot[1]]
+                        local baseline=oldID and M.itemScore(q.items[oldID],p) or 0
+                        if item.twoHand and slot[1]=="Main hand" and q.plan["Off hand"] then
+                            baseline=baseline+(M.itemScore(q.items[q.plan["Off hand"]],p) or 0)
+                        end
+                        local percent=baseline>0 and string.format(" (%+.1f%%)",100*d/baseline) or ""
                         local suffix=(item.slot=="Ring" or item.slot=="Trinket") and (" ["..slot[1].."]") or ""
                         tip:AddLine(string.format("%+.1f pts%s vs equipped%s",d,percent,suffix),d>0 and 0.2 or d<0 and 1 or 0.7,d>0 and 1 or d<0 and 0.25 or 0.7,d==0 and 0.7 or 0.2)
                         if IsShiftKeyDown and IsShiftKeyDown() then
