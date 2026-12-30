@@ -11,16 +11,21 @@ case "$GITHUB_REF_NAME" in
   *) fail "Expected v$version, v$version-alpha or v$version-beta" ;;
 esac
 [[ ${CF_PROJECT_ID:-} =~ ^[1-9][0-9]*$ ]] || fail "Set CF_PROJECT_ID"
-[[ ${CF_GAME_VERSION_ID:-} =~ ^[1-9][0-9]*$ ]] || fail "Set CF_GAME_VERSION_ID for Forever 1.60.1"
+[[ ${CF_GAME_VERSION_ID:-} =~ ^([1-9][0-9]*)?$ ]] || fail "Invalid CF_GAME_VERSION_ID"
 : "${CF_API_TOKEN:?Set the CF_API_TOKEN Actions secret}"
 
 api=https://wow.curseforge.com/api
 request() {
   curl --silent --show-error --fail --max-time 90 -H "X-Api-Token: $CF_API_TOKEN" "$@"
 }
-request "$api/game/versions" |
-  jq -e --argjson id "$CF_GAME_VERSION_ID" 'any(.[]; .id == $id and .name == "1.60.1")' >/dev/null ||
-  fail "Cannot verify WoW 1.60.1 on CurseForge. Check token and version ID."
+versions=$(request "$api/game/versions") || fail "Could not load CurseForge WoW versions"
+CF_GAME_VERSION_ID=$(jq -er --arg override "${CF_GAME_VERSION_ID:-}" '
+  [.[] | select(.name == "1.60.1") | .id
+   | select(type == "number" and . > 0)
+   | select($override == "" or tostring == $override)] | unique
+  | if length == 1 then .[0] else error("Missing or ambiguous WoW 1.60.1 ID") end
+' <<< "$versions") || fail "Cannot verify Forever 1.60.1. Check CF_GAME_VERSION_ID."
+echo "CurseForge WoW 1.60.1 ID: $CF_GAME_VERSION_ID"
 
 name="ForeverBiSPlanner-$GITHUB_REF_NAME"
 metadata=$(jq -cn --arg name "$name" --arg channel "$channel" \

@@ -63,7 +63,7 @@ Create the WoW project in CurseForge first. In GitHub Settings → Secrets and v
 
 - Repository secret `CF_API_TOKEN` with a CurseForge author upload token.
 - Repository variable `CF_PROJECT_ID` with the numeric project ID.
-- Repository variable `CF_GAME_VERSION_ID` with the numeric ID for Forever 1.60.1 from the CurseForge WoW game versions API. Verify the Forever game flavor first. The TOC interface number is not a CurseForge ID. If unsupported, leave unset.
+- Optional repository variable `CF_GAME_VERSION_ID` with the numeric ID for Forever 1.60.1 from the CurseForge WoW game versions API. Verify the Forever game flavor first. The TOC interface number is not a CurseForge ID. Without an override, publishing requires exactly one matching version ID. Unsupported versions block the upload.
 
 Update CHANGELOG.md and the TOC version on main before tagging. Restrict creation of v* tags to trusted maintainers.
 For the first alpha, run from the tested main commit:
