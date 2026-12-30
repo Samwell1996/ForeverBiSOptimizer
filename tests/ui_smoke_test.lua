@@ -124,6 +124,10 @@ local function dump(name) if UI_TEST_DUMP then UI_TEST_DUMP(name,U.frame,all) en
 local function plus() for _,b in ipairs(U.profiles) do if b.shown and b.label.text=="+" then return b end end end
 local function named(n) for _,b in ipairs(U.profiles) do if b.shown and b.label.text==n then return b end end end
 local function hover(i) GameTooltip:Show(); postCall(GameTooltip,{hyperlink=link(i)}); return NS.cards[GameTooltip] end
+local function choose(label)
+    for _,b in ipairs(U.prompt.grid) do if b.shown and b.label.text==label then return click(b) end end
+    error("no choice "..label)
+end
 SlashCmdList.FOREVERBISPLANNER()
 
 -- Only druids start with a profile. Everyone else sees no scores until they add one.
@@ -131,10 +135,12 @@ if class~="DRUID" then
     assert(not NS.profile() and U.start.shown and not U.doll.sum.shown and not U.pages.Gear.shown)
     assert(not hover(280977) and not (NS.characterSum and NS.characterSum.shown))
     dump("start")
-    click(U.start.create); assert(U.prompt.shown and U.prompt.spec==NS.specs[class][3],"spec from talents")
-    dump("prompt")
-    click(U.prompt.chips[1]); type_(U.prompt.input,"Mine"); click(U.prompt.save)
-    assert(NS.profile().name=="Mine" and NS.profile().role==NS.specs[class][1].role and not U.prompt.shown)
+    click(U.start.create); assert(U.prompt.shown and #U.prompt.grid==9); dump("class")
+    choose(class:sub(1,1)..class:sub(2):lower()); dump("spec")
+    click(U.prompt.back); choose(class:sub(1,1)..class:sub(2):lower()); choose(NS.specs[class][1].name)
+    assert(U.tab=="Weights" and U.pages.Weights.note.text:find("^Starting numbers from ") and NS.profile().name==NS.specs[class][1].name)
+    type_(U.pages.Weights.name,"Mine"); assert(named("Mine"))
+    assert( NS.profile().role==NS.specs[class][1].role and not U.prompt.shown)
 end
 
 -- Everyone: 3 pages render, every slot has upgrades or says why not, and the class's sets are listed.
@@ -200,12 +206,20 @@ fire("PLAYER_EQUIPMENT_CHANGED"); assert(bonus.points.text=="abc")
 click(U.tabs.Weights); type_(U.pages.Weights.fields.spirit,"0,5"); assert(p.weights.spirit==0.5)
 assert(number(U.doll.total.text)<sum+65)
 -- "+" adds a button on top; the new profile is active and can be renamed and deleted.
-click(plus()); type_(U.prompt.input,"My PvP"); click(U.prompt.save)
+click(plus()); choose("Druid"); choose("Restoration"); type_(U.pages.Weights.name,"My PvP")
 assert(NS.profile().name=="My PvP" and NS.profile().weights.spirit==1.5)
+fire("PLAYER_EQUIPMENT_CHANGED"); assert(U.pages.Weights.name.text=="My PvP")
 U.tab="Gear"; U.refresh(); dump("custom")
 click(named("My PvP"),"RightButton"); type_(U.prompt.input,"Raid"); click(U.prompt.save); assert(named("Raid"))
 click(named("Raid"),"RightButton"); click(U.prompt.delete); assert(named("Raid")); click(U.prompt.delete)
 assert(not named("Raid") and select(2,NS.profile())=="resto-druid")
-for i=1,12 do click(plus()); click(U.prompt.chips[#U.prompt.chips]); type_(U.prompt.input,"Profile number "..i); click(U.prompt.save) end
+-- A profile for another class brings that class's stats, sets and items.
+click(plus()); choose("Warrior"); choose("Fury")
+assert(U.pages.Weights.fields.offhandDps and not U.pages.Weights.fields.healing and U.pages.Weights.fields.strength.text=="2.2")
+click(U.tabs.Sets); assert(U.pages.Sets.list.rows[1].label.text=="Battlegear of Valor")
+assert(hover(7922).shown and hover(7922).profile.text=="Fury")
+click(U.tabs.Gear); assert(g.list.rows[1].shown)
+click(named("Resto Druid")); assert(NS.Core.class=="DRUID" and not hover(7922).shown)
+for i=1,12 do click(plus()); choose("Druid"); choose("Empty") end
 assert(U.frame.h>694 and NS.profile().weights.healing==0,"profile buttons wrap, empty profile")
 print("UI smoke test passed for "..class)

@@ -10,7 +10,7 @@ If the addon fails to load, enable script errors with `/console scriptErrors 1` 
 
 ## How to use
 
-A profile says what each stat is worth to you. Druids start with one ready profile, Resto Druid; everyone else presses **+**, enters a name and picks a specialization whose weights to start from. Profiles are the buttons at the top. Right-click one to rename or delete it.
+A profile says what each stat is worth to you. Druids start with one ready profile, Resto Druid; everyone else presses **+** and picks a class and a specialization. The Weights page opens with starting numbers and says where they come from; change any of them, and the name. A profile for another class shows that class's items and sets. Profiles are the buttons at the top. Right-click one to rename or delete it.
 
 - **Gear**: a paper doll with your equipped items and the total ◆ under the lower trinket. Click a slot to see what your item's score is made of and which items in the game are better for you, with the gain, the score and where to get them. Click an item to try it on; *Back to equipped* undoes that. *Find any item* searches by name, ID or link.
 - **Weights**: the value of each stat, saved as you type. Crit, hit, haste, expertise, dodge, parry and block are per percentage point.
@@ -33,7 +33,7 @@ An item's own score never includes set bonuses, but gains do. Scores are only co
 
 ## Limits
 
-- Starting weights are estimates. Most come from wowsims/forever; Holy Paladin, Restoration Shaman, Restoration Druid, mages and warlocks have no published weights there and use rougher ones.
+- Starting weights are estimates. Most come from wowsims/forever. Mages, warlocks, Holy Paladin and Restoration Shaman have no weights there and use results published by Swing Timer and BisBeard; their haste is partly an estimate. Restoration Druid uses the author's own numbers.
 - Enchants are not scored. Items with a random suffix are ranked without it.
 - The database holds the items of the live game. Newer items are read from their English tooltip.
 - The tests use a stand-in for the game client, so changes to the window still need a check in game.
@@ -42,7 +42,7 @@ An item's own score never includes set bonuses, but gains do. Scores are only co
 
 - Item database: [wowsims/forever](https://github.com/wowsims/forever) (MIT)
 - Set members and bonuses: [wowsims/forever](https://github.com/wowsims/forever), [evergear](https://github.com/BurnEmDown/evergear), [DungeonQuestAtlas](https://github.com/Pirson-s-Addons/DungeonQuestAtlas), [iteminfo-forever](https://github.com/simsekahmett/iteminfo-forever), [SharpiesGearJudge](https://github.com/Supersharpie/SharpiesGearJudge) and [OneForAll](https://github.com/smoergi/OneForAll_Forever); thresholds checked against the client tables in [UA_Forever](https://github.com/sysrover/UA_Forever)
-- Starting weights: [wowsims/forever](https://github.com/wowsims/forever) (MIT)
+- Starting weights: [wowsims/forever](https://github.com/wowsims/forever) (MIT), [Swing Timer](https://swingtimer.com/wow-forever/stat-weights/) and [BisBeard](https://forever.bisbeard.com/guides/stat-caps-and-weights)
 - [Forever item database](https://www.wowhead.com/forever/items)
 - [Grovekeeper Raiment](https://www.wowhead.com/forever/item-set=2112)
 - [Restoration pre-raid item candidates](https://www.neverff.com/wow-forever/bis/druid/restoration)

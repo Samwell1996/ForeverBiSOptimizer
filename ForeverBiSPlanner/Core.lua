@@ -241,7 +241,7 @@ function M.init(db,sets)
         -- The one ready profile. It is only added once, so deleting it is final.
         local spec=template("DRUID","Restoration")
         local p=db.profiles[PRESET] or {class="DRUID",role=spec.role,weights=M.copy(spec.weights)}
-        p.name,p.order="Resto Druid",0
+        p.name,p.order,p.source="Resto Druid",0,spec.source
         db.profiles[PRESET]=p
     end
     db.sets=db.sets or {}; db.nextID=db.nextID or 1
@@ -249,10 +249,11 @@ function M.init(db,sets)
     db.version=3
     return db
 end
-local function usable(p,class) return p~=nil and (p.class==class or not p.class) end
-function M.visible(db,class)
+-- A profile belongs to its class, and to the character that made it for another class.
+local function usable(p,class,char) return p~=nil and (p.class==class or not p.class or p.char~=nil and p.char==char) end
+function M.visible(db,class,char)
     local keys={}
-    for key,p in pairs(db.profiles) do if usable(p,class) then keys[#keys+1]=key end end
+    for key,p in pairs(db.profiles) do if usable(p,class,char) then keys[#keys+1]=key end end
     table.sort(keys,function(a,b)
         local x,y=db.profiles[a].order or 0,db.profiles[b].order or 0
         if x~=y then return x<y end
@@ -266,7 +267,7 @@ function M.active(db,char,class)
     if not saved then
         saved={profile=db.legacyActive}; db.chars[char]=saved; db.legacyActive=nil
     end
-    if not usable(db.profiles[saved.profile or ""],class) then saved.profile=M.visible(db,class)[1] end
+    if not usable(db.profiles[saved.profile or ""],class,char) then saved.profile=M.visible(db,class,char)[1] end
     return saved.profile and db.profiles[saved.profile],saved.profile
 end
 function M.select(db,char,key) db.chars[char]={profile=key} end
@@ -274,7 +275,8 @@ function M.select(db,char,key) db.chars[char]={profile=key} end
 function M.create(db,char,spec,name,class)
     while db.profiles["custom-"..db.nextID] do db.nextID=db.nextID+1 end
     local key="custom-"..db.nextID
-    local p=fill{name=name,class=class,role=spec and spec.role,weights=M.copy(spec and spec.weights),order=db.nextID}
+    local p=fill{name=name,class=class,char=char,role=spec and spec.role,
+        source=spec and (spec.source or "WoWSims Forever"),weights=M.copy(spec and spec.weights),order=db.nextID}
     db.nextID=db.nextID+1
     db.profiles[key]=p; M.select(db,char,key)
     return p,key

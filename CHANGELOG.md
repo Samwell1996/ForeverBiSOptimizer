@@ -5,7 +5,8 @@
 - Item tooltips get a small card below them: rank for the slot, score, distance to the best item and difference to your equipped item. It replaces the Item Score line and the Shift comparison.
 - Use and proc effects that give stats are scored by their average value. Other effects are marked and wait for your points.
 - The total in Character Info moved under the lower trinket.
-- The ready-made specialization profiles are gone, except Resto Druid. "+" starts a profile from the weights of a specialization or from zero.
+- The ready-made specialization profiles are gone, except Resto Druid. "+" asks for a class and a specialization and opens its starting weights, ready to change.
+- Newer starting weights for mages, warlocks, Holy Paladin and Restoration Shaman.
 
 Upgrading keeps your own profiles and every specialization profile you changed. Unchanged ones are removed.
 

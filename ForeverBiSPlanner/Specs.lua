@@ -1,7 +1,7 @@
 local _, NS = ...
 -- Starting weights per specialization; users edit them in the addon.
 -- Most are from the open-source simulator wowsims/forever (MIT), whose weights are per rating
--- point. Specs marked "estimate" have no published weights there.
+-- point. Specs with a source of their own have no weights there.
 -- Specs are in talent tree order. Extra entries after the third are never picked automatically.
 local perPercent={crit=14,hit=10,haste=10,expertise=10,dodge=12,parry=15,block=5}
 local function w(t)
@@ -16,9 +16,12 @@ end
 local function hunter(haste)
     return w{agility=1,intellect=0.81,spirit=0.21,attackPower=0.34,rangedAttackPower=0.34,hit=1.32,crit=0.87,haste=haste,mp5=0.66,rangedDps=2.63}
 end
--- Estimates for mages and warlocks, in line with the published caster specs.
-local function caster(schools)
-    local t=w{spellDamage=1,intellect=0.25,stamina=0.05,crit=0.7,hit=1.18,haste=1,mp5=0.05}
+-- Mages and warlocks: published results of the same simulator. Intellect, spirit and crit (per percent)
+-- are from Swing Timer, December 28, 2026; hit and haste (per rating point) from BisBeard, v1.0.56.
+local SIMS="WoWSims Forever results by Swing Timer and BisBeard"
+local function caster(int,spirit,critPercent,hit,haste,schools)
+    local t=w{spellDamage=1,intellect=int,spirit=spirit,stamina=0.05,hit=hit,haste=haste,mp5=0.05}
+    t.crit=critPercent
     for school,value in pairs(schools) do t[school]=value end
     return t
 end
@@ -29,8 +32,8 @@ NS.specs={
         {name="Protection",role="TANK",weights=w{stamina=1.15,strength=0.62,agility=0.56,attackPower=0.27,hit=0.04,crit=0.44,haste=0.27,expertise=2.16,defense=0.32,blockValue=0.74,dodge=0.09,parry=0.11,armor=0.07,weaponDps=1.39}}
     },
     PALADIN={
-        -- Estimate, based on the priest healer weights.
-        {name="Holy",role="HEALER",weights=w{healing=1,intellect=0.4,spirit=0.1,mp5=0.6,crit=0.5,haste=0.3}},
+        -- Haste is an estimate.
+        {name="Holy",role="HEALER",source="BisBeard and Swing Timer",weights=w{healing=1,intellect=1.79,spirit=0.48,mp5=2.61,crit=1.69,haste=0.5}},
         -- Published on a scale ten times larger.
         {name="Protection",role="TANK",weights=w{stamina=0.034,strength=0.141,spellDamage=0.425,holyDamage=0.425,agility=1.38,attackPower=0.046,hit=0.172,haste=0.402,crit=0.308,expertise=1.478,defense=3.034,block=0.577,blockValue=1.127,dodge=1.558,parry=1.29,armor=0.1,weaponDps=0.585}},
         {name="Retribution",role="MELEE",weights=w{strength=2.4,agility=1.79,intellect=1.11,spellDamage=1.46,holyDamage=1.46,attackPower=1,hit=6.726,crit=2.458,haste=2.067,expertise=5.341,mp5=0.03,weaponDps=14.25}}
@@ -53,24 +56,24 @@ NS.specs={
     SHAMAN={
         {name="Elemental",role="CASTER",weights=w{spellDamage=1,fireDamage=0.31,natureDamage=0.69,intellect=0.19,spirit=0.02,hit=1.18,crit=0.61,haste=1.23,mp5=0.04}},
         {name="Enhancement",role="MELEE",weights=w{strength=2.2,agility=1.54,intellect=2.21,spirit=0.28,attackPower=1,hit=7.7,crit=2.91,haste=2.52,expertise=5.02,spellDamage=1.38,fireDamage=0.69,natureDamage=0.69,weaponDps=14.44}},
-        -- Estimate, based on the priest healer weights.
-        {name="Restoration",role="HEALER",weights=w{healing=1,intellect=0.35,spirit=0.15,mp5=0.6,crit=0.3,haste=0.5}}
+        -- Haste is an estimate.
+        {name="Restoration",role="HEALER",source="BisBeard and Swing Timer",weights=w{healing=1,intellect=2.5,spirit=0.79,mp5=2.68,crit=1.16,haste=0.5}}
     },
     MAGE={
-        {name="Arcane",role="CASTER",weights=caster{arcaneDamage=1}},
-        {name="Fire",role="CASTER",weights=caster{fireDamage=1}},
-        {name="Frost",role="CASTER",weights=caster{frostDamage=1}}
+        {name="Arcane",role="CASTER",source=SIMS,weights=caster(1.15,0.28,12.1,1.87,1.08,{arcaneDamage=1})},
+        {name="Fire",role="CASTER",source=SIMS,weights=caster(0.38,0.02,12.8,1.74,0.84,{fireDamage=1})}, -- haste is an estimate
+        {name="Frost",role="CASTER",source=SIMS,weights=caster(0.2,0.02,10.1,1.77,1.03,{frostDamage=1})}
     },
     WARLOCK={
-        {name="Affliction",role="CASTER",weights=caster{shadowDamage=1}},
-        {name="Demonology",role="CASTER",weights=caster{shadowDamage=0.5,fireDamage=0.5}},
-        {name="Destruction",role="CASTER",weights=caster{shadowDamage=0.5,fireDamage=0.5}}
+        {name="Affliction",role="CASTER",source=SIMS,weights=caster(0.33,0.01,10.8,0.59,0.7,{shadowDamage=1})}, -- haste is an estimate
+        {name="Demonology",role="CASTER",source=SIMS,weights=caster(0.53,0.1,13.2,1.42,0.7,{shadowDamage=0.91,fireDamage=0.09})}, -- haste is an estimate
+        {name="Destruction",role="CASTER",source=SIMS,weights=caster(0.43,0.15,10.1,1.1,0.74,{shadowDamage=0.73,fireDamage=0.23})}
     },
     DRUID={
         {name="Balance",role="CASTER",weights=w{spellDamage=1,arcaneDamage=0.62,natureDamage=0.38,intellect=0.23,spirit=0.02,hit=1.15,crit=0.72,haste=1,mp5=0.08}},
         {name="Feral",role="MELEE",weights=w{strength=0.6,agility=0.68,intellect=0.05,spirit=0.02,attackPower=0.24,hit=0.58,crit=0.53,haste=0.21,expertise=0.55,mp5=0.07,weaponDps=2.17}},
-        -- Estimate: the weights this addon has always used, already per percent.
-        {name="Restoration",role="HEALER",weights={healing=1,spirit=1.5,mp5=2,intellect=0.7,stamina=0.2,crit=10,haste=7}},
+        -- The addon author's own numbers, already per percent.
+        {name="Restoration",role="HEALER",source="the addon's author",weights={healing=1,spirit=1.5,mp5=2,intellect=0.7,stamina=0.2,crit=10,haste=7}},
         {name="Bear",role="TANK",weights=w{strength=0.46,agility=0.44,stamina=1.11,attackPower=0.21,hit=0.73,crit=0.35,haste=0.15,expertise=2.15,defense=1.87,dodge=0.22,armor=0.2,weaponDps=2.92}}
     }
 }

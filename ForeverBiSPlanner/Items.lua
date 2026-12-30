@@ -128,6 +128,7 @@ function I.slot(link)
 end
 -- Tooltip text can arrive late, so results are only reused briefly.
 local cache,learned={},{}
+function I.clear() cache={} end
 function I.read(value,data)
     local now=GetTime and GetTime()
     local hit=now and cache[value]

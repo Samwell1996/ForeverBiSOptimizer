@@ -11,7 +11,7 @@ local EMPTY={Head="Head",Neck="Neck",Shoulders="Shoulder",Back="Chest",Chest="Ch
     Waist="Waist",Legs="Legs",Feet="Feet",["Ring 1"]="Finger",["Ring 2"]="Finger",["Trinket 1"]="Trinket",
     ["Trinket 2"]="Trinket",["Main hand"]="MainHand",["Off hand"]="SecondaryHand",Relic="Relic"}
 local RELIC={DRUID=true,PALADIN=true,SHAMAN=true}
-function U.slotName(slot) return slot=="Relic" and not RELIC[NS.class()] and "Ranged" or slot end
+function U.slotName(slot) return slot=="Relic" and not RELIC[M.class] and "Ranged" or slot end
 local slotName=U.slotName
 
 -- Look --------------------------------------------------------------------
@@ -421,21 +421,40 @@ local function drawGear(p,equip,q,full)
 end
 
 local function buildWeights(panel)
-    local w=CreateFrame("Frame",nil,panel); w:SetAllPoints(); w.fields={}
-    local stats=NS.usefulStats(NS.class())
-    local perColumn=math.max(11,math.ceil(#stats/2))
-    for i,stat in ipairs(stats) do
-        local row=CreateFrame("Frame",nil,w); row:SetSize(285,42)
-        row:SetPoint("TOPLEFT",math.floor((i-1)/perColumn)*297,-((i-1)%perColumn)*math.floor(BODY/perColumn))
-        shape(row,"Fill12",C.row)
-        local l=text(row,14); l:SetPoint("LEFT",14,0); l:SetText(stat[2])
-        local e=number(row,80,32,function(n) NS.profile().weights[stat[1]]=n end); e:SetPoint("RIGHT",-5,0)
-        w.fields[stat[1]]=e
-    end
+    local w=CreateFrame("Frame",nil,panel); w:SetAllPoints(); w.classes={}
+    w.name=edit(w,285,42); w.name:SetPoint("TOPLEFT"); w.name:SetMaxLetters(24)
+    w.name:SetScript("OnTextChanged",function(self,byUser)
+        local name=self:GetText():match("^%s*(.-)%s*$")
+        if byUser and name~="" then NS.profile().name=name; U.drawProfiles() end
+    end)
+    function w.name:SetValue(t) self:ClearFocus(); self:SetText(t); self:SetCursorPosition(0) end
+    w.note=text(w,12,C.muted,285); w.note:SetPoint("LEFT",w.name,"RIGHT",14,0)
     return w
 end
+-- One group of fields per class: a profile can be made for any class.
+local function weightFields(w)
+    local group=w.classes[M.class]
+    if group then return group end
+    group=CreateFrame("Frame",nil,w); group:SetAllPoints(); group.fields={}
+    for i,stat in ipairs(NS.usefulStats(M.class)) do
+        local row=CreateFrame("Frame",nil,group); row:SetSize(285,38)
+        row:SetPoint("TOPLEFT",math.floor((i-1)/11)*297,-56-((i-1)%11)*44)
+        shape(row,"Fill12",C.row)
+        local l=text(row,14); l:SetPoint("LEFT",14,0); l:SetText(stat[2])
+        local e=number(row,80,30,function(n) NS.profile().weights[stat[1]]=n end); e:SetPoint("RIGHT",-4,0)
+        group.fields[stat[1]]=e
+    end
+    w.classes[M.class]=group
+    return group
+end
 local function drawWeights(p)
-    for key,e in pairs(U.pages.Weights.fields) do e:SetValue(p.weights[key]) end
+    local w=U.pages.Weights
+    local group=weightFields(w)
+    for _,other in pairs(w.classes) do other:SetShown(other==group) end
+    w.name:SetValue(p.name)
+    w.note:SetText(p.source and "Starting numbers from "..p.source..". Change any of them." or "Set what each stat is worth to you.")
+    for key,e in pairs(group.fields) do e:SetValue(p.weights[key]) end
+    w.fields=group.fields
 end
 
 local function buildSets(panel)
@@ -515,61 +534,90 @@ end
 
 -- Profiles ----------------------------------------------------------------
 
-local function closePrompt() U.prompt:Hide(); U.prompt.key=nil end
-local function pick(spec)
-    U.prompt.spec=spec
-    for _,chip in ipairs(U.prompt.chips) do primary(chip,chip.spec==spec) end
+local CLASSES={"WARRIOR","PALADIN","HUNTER","ROGUE","PRIEST","SHAMAN","MAGE","WARLOCK","DRUID"}
+local function className(class)
+    return LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class] or class:sub(1,1)..class:sub(2):lower()
 end
-local function openPrompt(key)
+local function classColor(class)
+    local c=RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    return c and {c.r,c.g,c.b} or C.white
+end
+local function closePrompt() U.prompt:Hide(); U.prompt.key=nil end
+-- Fill the grid of the prompt with {label=,color=,on=,pick=} choices, three in a row.
+local function choices(d,rows)
+    for i=1,math.max(#rows,#d.grid) do
+        local b,row=d.grid[i],rows[i]
+        if not b then
+            b=button(d,133,48); b:SetPoint("TOPLEFT",22+((i-1)%3)*141,-88-math.floor((i-1)/3)*56); d.grid[i]=b
+        end
+        b:SetShown(row~=nil)
+        if row then
+            b.label:SetText(row.label); primary(b,row.on); if not row.on then b.label:SetTextColor(unpack(row.color or C.white)) end
+            b:SetScript("OnClick",row.pick)
+        end
+    end
+    d:SetHeight(88+math.ceil(#rows/3)*56+72)
+end
+local function promptMode(d,step,title,about)
+    d.step=step; d.title:SetText(title); d.about:SetText(about or "")
+    d.input:SetShown(step=="edit"); d.delete:SetShown(step=="edit"); d.save:SetShown(step=="edit"); d.back:SetShown(step=="spec")
+end
+-- "+" asks for a class, then a specialization, and opens the weights that came with it.
+local askClass
+local function askSpec(class)
     local d=U.prompt
-    d.key=key; d.sure=false
-    d.title:SetText(key and "Edit profile" or "New profile")
-    d.input:SetText(key and NS.db.profiles[key].name or "")
-    d.delete:SetShown(key~=nil); d.delete.label:SetText("Delete")
-    d.from:SetShown(key==nil)
-    for _,chip in ipairs(d.chips) do chip:SetShown(key==nil) end
-    d:SetHeight(key and 174 or d.tall)
-    d.save.label:SetText(key and "Save" or "Create")
-    pick((NS.specs[NS.class()] or {})[NS.specIndex or 1])
+    promptMode(d,"spec",className(class),"Choose a specialization")
+    local rows={}
+    local function add(spec,on)
+        rows[#rows+1]={label=spec and spec.name or "Empty",on=on,pick=function()
+            M.create(NS.db,NS.char(),spec,spec and spec.name or className(class),class)
+            closePrompt(); U.tab="Weights"; notice(); U.refresh()
+        end}
+    end
+    for i,spec in ipairs(NS.specs[class]) do add(spec,class==NS.class() and i==NS.specIndex) end
+    add(nil,false)
+    choices(d,rows)
+end
+function askClass()
+    promptMode(U.prompt,"class","New profile","Choose a class")
+    local rows={}
+    for i,class in ipairs(CLASSES) do
+        rows[i]={label=className(class),color=classColor(class),on=class==NS.class(),pick=function() askSpec(class) end}
+    end
+    choices(U.prompt,rows)
+    U.prompt:Show()
+end
+local function editProfile(key)
+    local d=U.prompt
+    promptMode(d,"edit","Edit profile")
+    choices(d,{}); d:SetHeight(174)
+    d.key=key; d.sure=false; d.delete.label:SetText("Delete")
+    d.input:SetText(NS.db.profiles[key].name)
     d:Show(); d.input:SetFocus()
 end
 local function buildPrompt(f)
     local shade=CreateFrame("Frame",nil,f); shade:SetAllPoints(); shade:SetFrameLevel(f:GetFrameLevel()+100); shade:EnableMouse(true)
     shape(shade,"Fill18",{0,0,0},nil,0.6)
-    local d=CreateFrame("Frame",nil,shade); d:SetWidth(460); d:SetPoint("TOP",0,-120); d:EnableMouse(true)
+    local d=CreateFrame("Frame",nil,shade); d:SetWidth(460); d:SetPoint("TOP",0,-120); d:EnableMouse(true); d.grid={}
     shape(d,"Fill18",C.window); shape(d,"Line18",C.line,"BORDER")
     -- The shade shows and hides together with the prompt.
     local show,hide=d.Show,d.Hide
     function d:Show() shade:Show(); show(self) end
     function d:Hide() hide(self); shade:Hide() end
     d.title=text(d,18,nil,nil,"LEFT",true); d.title:SetPoint("TOPLEFT",22,-20)
+    d.about=text(d,13,C.muted); d.about:SetPoint("TOPLEFT",22,-52)
     d.input=edit(d,416); d.input:SetPoint("TOPLEFT",22,-54); d.input:SetMaxLetters(24)
-    d.from=text(d,13,C.muted); d.from:SetPoint("TOPLEFT",22,-114); d.from:SetText("Start with the weights of")
-    d.chips={}
-    local specs={}
-    for _,spec in ipairs(NS.specs[NS.class()] or {}) do specs[#specs+1]=spec end
-    specs[#specs+1]=false
-    local x,y=22,138
-    for i,spec in ipairs(specs) do
-        local chip=button(d,60,36,spec and spec.name or "Empty",function(self) pick(self.spec) end)
-        chip.spec=spec or nil
-        local w=math.ceil(chip.label:GetStringWidth() or 60)+28
-        if x+w>438 then x,y=22,y+44 end
-        chip:SetWidth(w); chip:SetPoint("TOPLEFT",x,-y); x=x+w+8; d.chips[i]=chip
-    end
-    d.tall=y+36+76
     local function save()
         local name=d.input:GetText():match("^%s*(.-)%s*$")
-        if name=="" then name=not d.key and d.spec and d.spec.name or "" end
         if name=="" then d.input:SetFocus(); return end
-        if d.key then NS.db.profiles[d.key].name=name
-        else M.create(NS.db,NS.char(),d.spec,name,NS.class()) end
+        NS.db.profiles[d.key].name=name
         closePrompt(); U.refresh()
     end
     d.input:SetScript("OnEnterPressed",save)
     d.input:SetScript("OnEscapePressed",closePrompt)
-    d.save=button(d,100,40,"Save",save); d.save:SetPoint("BOTTOMRIGHT",-22,20); primary(d.save,true)
-    d.cancel=button(d,100,40,"Cancel",closePrompt); d.cancel:SetPoint("RIGHT",d.save,"LEFT",-8,0)
+    d.cancel=button(d,100,40,"Cancel",closePrompt); d.cancel:SetPoint("BOTTOMRIGHT",-22,20)
+    d.save=button(d,100,40,"Save",save); d.save:SetPoint("RIGHT",d.cancel,"LEFT",-8,0); primary(d.save,true)
+    d.back=button(d,100,40,"Back",function() askClass() end); d.back:SetPoint("BOTTOMLEFT",22,20)
     d.delete=button(d,130,40,"Delete",function(self)
         if not d.sure then d.sure=true; self.label:SetText("Really delete?"); return end
         M.remove(NS.db,d.key); closePrompt(); U.refresh()
@@ -577,8 +625,9 @@ local function buildPrompt(f)
     d.delete:SetPoint("BOTTOMLEFT",22,20); d.delete.label:SetTextColor(unpack(C.red))
     d:Hide(); return d
 end
-local function drawProfiles(active)
-    local keys=M.visible(NS.db,NS.class()); keys[#keys+1]="+"
+function U.drawProfiles()
+    local _,active=NS.profile()
+    local keys=M.visible(NS.db,NS.class(),NS.char()); keys[#keys+1]="+"
     local x,y=22,18
     for i,key in ipairs(keys) do
         local b=U.profiles[i]
@@ -597,8 +646,8 @@ local function drawProfiles(active)
         b:Show()
         b:SetScript("OnClick",function(_,mouse)
             hideTooltip()
-            if not p then openPrompt()
-            elseif mouse=="RightButton" then openPrompt(key)
+            if not p then askClass()
+            elseif mouse=="RightButton" then editProfile(key)
             else M.select(NS.db,NS.char(),key); notice(); U.refresh() end
         end)
         b:SetScript("OnEnter",function(self) hint(self,p and "Right-click to rename or delete" or "New profile") end)
@@ -640,8 +689,7 @@ function U.refreshScores() refreshScores(false) end
 -- Background refreshes must not overwrite a field while the user is typing in it.
 function U.refresh(background)
     if not U.frame then return end
-    local _,key=NS.profile()
-    drawProfiles(key)
+    U.drawProfiles()
     for name,b in pairs(U.tabs) do
         b.label:SetTextColor(unpack(name==U.tab and C.white or C.muted)); b.under:SetShown(name==U.tab)
     end
@@ -672,7 +720,7 @@ local function build()
     local title=text(U.start,24,nil,PANEL,"CENTER",true); title:SetPoint("TOP",0,-190); title:SetText("Create your profile")
     local about=text(U.start,14,C.muted,400,"CENTER"); about:SetPoint("TOP",0,-228)
     about:SetText("Say what each stat is worth to you, and every item in the game gets a score.")
-    local create=button(U.start,180,44,"New profile",function() openPrompt() end); create:SetPoint("TOP",0,-286); primary(create,true)
+    local create=button(U.start,180,44,"New profile",function() askClass() end); create:SetPoint("TOP",0,-286); primary(create,true)
     U.start.create=create
     U.tabs={}
     local x=26

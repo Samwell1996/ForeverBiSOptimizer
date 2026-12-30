@@ -1,6 +1,6 @@
 local addonName,NS=...
 local M,I,D,R=NS.Core,NS.Items,NS.Data,NS.Rank
-local char,class,ready
+local char,class,ready,level,equipCache
 
 function NS.score(n) return string.format("%.0f",n or 0) end
 
@@ -18,14 +18,22 @@ local function specIndex()
 end
 function NS.class() return class end
 function NS.char() return char end
+-- Items and sets follow the class of the active profile, which can be made for another class.
+local function useClass(wanted)
+    if M.class==wanted then return end
+    M.class,M.dualWield=wanted,D.dualWield(wanted)
+    D.setup(wanted,UnitFactionGroup and UnitFactionGroup("player"),level)
+    R.clear(); I.clear(); equipCache=nil
+end
 function NS.profile()
     if not ready then return end
-    return M.active(NS.db,char,class)
+    local p,key=M.active(NS.db,char,class)
+    useClass(p and p.class or class)
+    return p,key
 end
 
 -- Equipped gear -----------------------------------------------------------
 
-local equipCache
 function NS.equipped()
     if equipCache and GetTime()-equipCache.time<5 then return equipCache end
     local out={items={},plan={},missing=0,time=GetTime()}
@@ -223,10 +231,6 @@ local function refreshSoon()
         if NS.UI.frame and NS.UI.frame:IsShown() then NS.UI.refresh(true) end
     end)
 end
-local function loadItems(level)
-    D.setup(class,UnitFactionGroup and UnitFactionGroup("player"),level or UnitLevel and UnitLevel("player"))
-    R.clear()
-end
 local f=CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent",function(self,event,arg)
@@ -251,8 +255,8 @@ f:SetScript("OnEvent",function(self,event,arg)
         local _,token=UnitClass("player")
         class,char=token,UnitGUID("player")
         ready=class~=nil and char~=nil
-        M.class,M.dualWield=class,D.dualWield(class)
-        loadItems()
+        level=UnitLevel and UnitLevel("player")
+        M.class=nil
         NS.specIndex=specIndex()
         createMinimapButton()
         refreshSoon()
@@ -260,7 +264,7 @@ f:SetScript("OnEvent",function(self,event,arg)
         local open=NS.UI.frame and NS.UI.frame:IsShown()
         if open or (equipCache and equipCache.missing>0) then refreshSoon() end
     else
-        if event=="PLAYER_LEVEL_UP" then loadItems(arg)
+        if event=="PLAYER_LEVEL_UP" then level,M.class=arg,nil
         elseif event~="PLAYER_EQUIPMENT_CHANGED" then NS.specIndex=specIndex() end
         refreshSoon()
     end
