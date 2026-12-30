@@ -110,6 +110,46 @@ local function refreshCharacter()
     label.text:SetText(string.format("%.1f%s",total.total,(missing>0 or total.unknown>0 or #total.invalid>0) and "*" or ""))
 end
 NS.refreshCharacter=refreshCharacter
+local function createMinimapButton()
+    if not Minimap or NS.minimapButton then return end
+    local b=CreateFrame("Button","ForeverBiSPlannerMinimapButton",Minimap)
+    NS.minimapButton=b
+    b:SetSize(32,32)
+    b:SetFrameLevel(Minimap:GetFrameLevel()+8)
+    local icon=b:CreateTexture(nil,"ARTWORK")
+    icon:SetSize(20,20); icon:SetPoint("CENTER")
+    icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+    local border=b:CreateTexture(nil,"OVERLAY")
+    border:SetSize(54,54); border:SetPoint("TOPLEFT",0,0)
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+    local function position()
+        local a=math.rad(NS.db.minimapAngle or 225)
+        b:ClearAllPoints()
+        b:SetPoint("CENTER",Minimap,"CENTER",math.cos(a)*(Minimap:GetWidth()/2+5),math.sin(a)*(Minimap:GetHeight()/2+5))
+    end
+    b:RegisterForClicks("LeftButtonUp")
+    b:SetScript("OnClick",function() NS.UI.open() end)
+    b:RegisterForDrag("LeftButton")
+    b:SetScript("OnDragStart",function(self)
+        self:SetScript("OnUpdate",function()
+            local x,y=GetCursorPosition()
+            local scale=Minimap:GetEffectiveScale()
+            local cx,cy=Minimap:GetCenter()
+            NS.db.minimapAngle=math.deg(math.atan2(y/scale-cy,x/scale-cx))
+            position()
+        end)
+    end)
+    b:SetScript("OnDragStop",function(self) self:SetScript("OnUpdate",nil) end)
+    b:SetScript("OnEnter",function(self)
+        GameTooltip:SetOwner(self,"ANCHOR_LEFT")
+        GameTooltip:AddLine("ForeverBiSPlanner")
+        GameTooltip:AddLine("Click to open. Drag to move.",1,1,1)
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    position()
+end
 f:SetScript("OnEvent",function(self,event,name)
     if event=="ADDON_LOADED" then
         if name~=addonName then return end
@@ -128,5 +168,6 @@ f:SetScript("OnEvent",function(self,event,name)
         self:RegisterEvent("PLAYER_ENTERING_WORLD")
         if CharacterFrame then CharacterFrame:HookScript("OnShow",refreshCharacter) end
     end
+    createMinimapButton()
     refreshCharacter()
 end)
