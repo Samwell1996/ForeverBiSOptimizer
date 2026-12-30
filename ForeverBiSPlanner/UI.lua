@@ -57,9 +57,16 @@ local function sortedKeys(t)
     local keys={}; for k in pairs(t) do keys[#keys+1]=k end
     table.sort(keys,function(a,b) return tostring(a)<tostring(b) end); return keys
 end
+local classes={"Warrior","Paladin","Hunter","Rogue","Priest","Shaman","Mage","Warlock","Druid"}
+local tiers={"T0","T0.5","T1"}
 local function currentSet(p)
-    local keys=sortedKeys(p.sets)
-    if not U.setKey or not p.sets[U.setKey] then U.setKey=keys[1] end
+    local keys={}
+    for _,key in ipairs(sortedKeys(p.sets)) do
+        local set=p.sets[key]
+        if (not set.class or set.class==U.setClass) and (not set.tier or set.tier==U.setTier) then keys[#keys+1]=key end
+    end
+    local found=false; for _,key in ipairs(keys) do if key==U.setKey then found=true end end
+    if not found then U.setKey=keys[1] end
     return U.setKey and p.sets[U.setKey],keys
 end
 local function itemIcon(button,id)
@@ -178,14 +185,23 @@ local function weights(panel,p)
     button(panel,"Reset defaults",165,389,150,32,function() p.weights=M.weights(); U.refresh(); message("Default Resto Druid weights restored.") end)
 end
 local function sets(panel,p)
+    U.setClass=U.setClass or "Druid"; U.setTier=U.setTier or "T1"
     local set,keys=currentSet(p)
-    label(panel,"Set bonus rules",0,0,400,"GameFontNormalLarge")
+    label(panel,"Set bonus rules",0,0,300,"GameFontNormalLarge")
+    button(panel,"Class: "..U.setClass,330,0,180,25,function()
+        for i,v in ipairs(classes) do if v==U.setClass then U.setClass=classes[i%#classes+1]; break end end
+        U.setKey=nil; U.refresh()
+    end)
+    for i,tier in ipairs(tiers) do
+        local b=button(panel,tier,520+(i-1)*80,0,75,25,function() U.setTier=tier; U.setKey=nil; U.refresh() end)
+        if tier==U.setTier then b.text:SetTextColor(unpack(C.accent)) end
+    end
     label(panel,"Points apply once per unlocked threshold, not per item.",0,26,750):SetTextColor(unpack(C.muted))
     local name=edit(panel,5,57,300,U.setKey or "")
     button(panel,"Create / select",320,56,145,28,function()
         local key=name:GetText():match("^%s*(.-)%s*$")
         if key=="" then message("Enter a set name."); return end
-        p.sets[key]=p.sets[key] or {members={},bonuses={},mode="cumulative"}
+        p.sets[key]=p.sets[key] or {members={},bonuses={},mode="cumulative",class=U.setClass,tier=U.setTier}
         U.setKey=key; U.refresh()
     end)
     button(panel,"Next set",470,56,110,28,function()
@@ -193,7 +209,7 @@ local function sets(panel,p)
         local i=1; for n,k in ipairs(keys) do if k==U.setKey then i=n; break end end
         U.setKey=keys[i%#keys+1]; U.refresh()
     end)
-    if not set then label(panel,"Create a set to assign item IDs and bonus values.",0,110,740); return end
+    if not set then label(panel,"No verified sets loaded for this class and tier. Add a custom set above.",0,110,740); return end
     local totals=M.total(p)
     local members=sortedKeys(set.members)
     label(panel,(U.setKey or "").."   •   "..(totals.counts[U.setKey] or 0).." / "..#members.." pieces selected",0,101,520)
