@@ -47,6 +47,37 @@ function I.parse(lines)
     end
     return recognized and s or nil
 end
+-- Discover set membership and bonus descriptions from English item tooltips.
+function I.discoverSet(id, lines)
+    local name, bonuses
+    for _,line in ipairs(lines or {}) do
+        local t=type(line)=="table" and line.leftText or line
+        if type(t)=="string" and not (issecretvalue and issecretvalue(t)) then
+            t=clean(t)
+            local title=t:match("^%s*(.-)%s*%(%d+/%d+%)%s*$")
+            if title then name=title; bonuses={} end
+            if name then
+                local count,description=t:match("^%s*%((%d+)%)%s*[Ss]et:%s*(.+)$")
+                if count then
+                    local stats=I.parse({description})
+                    bonuses[tonumber(count)]={label=description,stats=stats}
+                end
+            end
+        end
+    end
+    if not name or not next(bonuses) or not NS.db then return end
+    for _,p in pairs(NS.db.profiles) do
+        local set=p.sets[name]
+        if not set then
+            set={mode="cumulative",members={},bonuses={},discovered=true}
+            p.sets[name]=set
+        end
+        set.members[id]=true
+        for threshold,rule in pairs(bonuses) do
+            if not set.bonuses[threshold] then set.bonuses[threshold]=rule end
+        end
+    end
+end
 local equipSlots={
     INVTYPE_HEAD="Head",INVTYPE_NECK="Neck",INVTYPE_SHOULDER="Shoulders",INVTYPE_CLOAK="Back",
     INVTYPE_CHEST="Chest",INVTYPE_ROBE="Chest",INVTYPE_WRIST="Wrists",INVTYPE_HAND="Hands",
@@ -89,7 +120,8 @@ function I.read(value,data)
         scan:Hide()
     end
     local slot=equipSlots[equipLoc] or known and known.slot
-        local parsed=data and data.lines and I.parse(data.lines)
+        if data and data.lines then I.discoverSet(id,data.lines) end
+    local parsed=data and data.lines and I.parse(data.lines)
     local row=known and NS.Core.copy(known) or {id=id,name=name or ("Item #"..id),slot=slot}
     row.name=name or row.name
     row.slot=slot or row.slot
