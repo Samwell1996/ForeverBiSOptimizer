@@ -29,6 +29,7 @@ local function button(f,txt,x,y,w,h,fn)
     b.text=b.text or b:CreateFontString(nil,"ARTWORK","GameFontNormal"); b.text:ClearAllPoints(); b.text:SetWidth(w-8); b.text:SetJustifyH("CENTER"); b.text:SetPoint("CENTER"); b.text:SetText(txt); b.text:SetTextColor(unpack(C.white))
     b:SetScript("OnEnter",function() fill:SetColorTexture(0.17,0.22,0.29,1) end)
     b:SetScript("OnLeave",function() fill:SetColorTexture(unpack(C.panel)) end)
+    if b.itemIcon then b.itemIcon:Hide() end
     b:SetScript("OnClick",fn); return b
 end
 local function edit(f,x,y,w,text)
@@ -60,6 +61,15 @@ local function currentSet(p)
     local keys=sortedKeys(p.sets)
     if not U.setKey or not p.sets[U.setKey] then U.setKey=keys[1] end
     return U.setKey and p.sets[U.setKey],keys
+end
+local function itemIcon(button,id)
+    if not id then if button.itemIcon then button.itemIcon:Hide() end; return end
+    local texture
+    if C_Item and C_Item.GetItemIconByID then texture=C_Item.GetItemIconByID(id) end
+    if not texture and GetItemIcon then texture=GetItemIcon(id) end
+    if not texture then if button.itemIcon then button.itemIcon:Hide() end; return end
+    local icon=button.itemIcon or button:CreateTexture(nil,"ARTWORK")
+    button.itemIcon=icon; icon:SetSize(22,22); icon:ClearAllPoints(); icon:SetPoint("LEFT",3,0); icon:SetTexture(texture); icon:Show()
 end
 local function hover(button,item)
     if not GameTooltip then return end
@@ -125,7 +135,8 @@ local function gear(panel,p)
                 if not row.valid then message(table.concat(row.result.invalid,"; ")); return end
                 p.plan=row.plan; U.refresh(); message("Planned "..row.item.name)
             end)
-            itemButton.text:ClearAllPoints(); itemButton.text:SetPoint("LEFT",8,0); itemButton.text:SetWidth(390); itemButton.text:SetJustifyH("LEFT")
+            itemButton.text:ClearAllPoints(); itemButton.text:SetPoint("LEFT",30,0); itemButton.text:SetWidth(380); itemButton.text:SetJustifyH("LEFT")
+            itemIcon(itemButton,row.item.id)
             hover(itemButton,row.item)
             local raw=label(line,row.raw and fmt(row.raw) or "?",430,8,66)
             local bonus=label(line,row.complete and signed(row.bonusDelta) or "?",505,8,70)
@@ -187,27 +198,32 @@ local function sets(panel,p)
     local members=sortedKeys(set.members)
     label(panel,(U.setKey or "").."   •   "..(totals.counts[U.setKey] or 0).." / "..#members.." pieces selected",0,101,520)
     button(panel,"Mode: "..set.mode,535,94,245,30,function() set.mode=set.mode=="highest" and "cumulative" or "highest"; U.refresh() end)
-    local input=edit(panel,5,132,400,table.concat(members,", "))
-    button(panel,"Save item IDs",420,131,145,28,function()
+    for i,id in ipairs(members) do
+        if i>12 then break end
+        local iconButton=button(panel,"",5+(i-1)*32,132,30,28,function() end)
+        itemIcon(iconButton,id); hover(iconButton,{id=id})
+    end
+    local input=edit(panel,5,163,400,table.concat(members,", "))
+    button(panel,"Save item IDs",420,162,145,28,function()
         local updated={}
         local raw=input:GetText()
         if raw:find("[^%d%s,]") then message("Use comma-separated numeric item IDs."); return end
         for id in raw:gmatch("%d+") do updated[tonumber(id)]=true end
         set.members=updated; U.refresh(); message("Set membership saved.")
     end)
-    label(panel,"Threshold",0,173,100); label(panel,"Rule / description",115,173,390); label(panel,"Points",515,173,100)
+    label(panel,"Threshold",0,200,100); label(panel,"Rule / description",115,200,390); label(panel,"Points",515,200,100)
     local thresholds=sortedKeys(set.bonuses); table.sort(thresholds)
     local ruleFields={}
     for i,n in ipairs(thresholds) do
         if i>5 then break end
-        local rule=set.bonuses[n]; local y=197+(i-1)*32
+        local rule=set.bonuses[n]; local y=222+(i-1)*28
         label(panel,n.." pieces",0,y+6,110)
         label(panel,rule.label or (rule.stats and "Weighted stats" or "Custom bonus"),115,y+6,375,"GameFontHighlightSmall")
         local field=edit(panel,515,y,95,rule.points~=nil and tostring(rule.points) or "")
         if rule.points==nil then label(panel,"Auto "..fmt(M.setValue(rule,p.weights)),620,y+6,145,"GameFontHighlightSmall") end
         ruleFields[n]=field
     end
-    button(panel,"Save values",0,370,135,28,function()
+    button(panel,"Save values",0,373,135,28,function()
         local values={}
         for threshold,field in pairs(ruleFields) do
             local text=field:GetText()
@@ -275,11 +291,16 @@ function U.refresh()
     U.summary:SetText("ITEMS  "..fmt(total.raw).."     +     SETS  "..fmt(total.bonus).."     =     "..(total.unknown>0 and "~" or "")..fmt(total.total))
     U.summary:SetTextColor(unpack(#total.invalid>0 and C.danger or C.accent))
     for slot,b in pairs(U.slotButtons) do
-        b.text:SetText((p.plan[slot] and "•  " or "    ")..slot)
+        b.text:SetText(slot..(p.plan[slot] and ("  "..fmt(M.itemScore(p.items[p.plan[slot]],p))) or ""))
+        b.text:ClearAllPoints(); b.text:SetPoint("LEFT",28,0); b.text:SetWidth(120); b.text:SetJustifyH("LEFT")
+        itemIcon(b,p.plan[slot])
+        local selected=p.plan[slot] and p.items[p.plan[slot]]
+        if selected then hover(b,selected) else b:SetScript("OnEnter",nil); b:SetScript("OnLeave",nil) end
         b.text:SetTextColor(unpack(U.slot==slot and C.accent or C.white))
         b:SetShown(U.tab=="Gear")
     end
     for tab,b in pairs(U.tabs) do b.text:SetTextColor(unpack(tab==U.tab and C.accent or C.white)) end
+    if NS.refreshCharacter then NS.refreshCharacter() end
     local panel=clearPanel()
     if U.tab=="Gear" then gear(panel,p) elseif U.tab=="Weights" then weights(panel,p) elseif U.tab=="Sets" then sets(panel,p) else plans(panel,p) end
     U.rendering=false
