@@ -93,8 +93,9 @@ function M.group(slot)
     for _,s in ipairs(M.slots) do if s[1]==slot then return s[3] or s[1] end end
 end
 function M.setValue(rule,weights)
-    if M.finite(rule.points) then return rule.points end
-    return M.score(rule.stats or {},weights)
+    local statScore = M.score(rule.stats or {}, weights)
+    local effectScore = M.finite(rule.points) and rule.points or 0
+    return statScore + effectScore
 end
 function M.total(p,plan)
     local out={raw=0,bonus=0,total=0,unknown=0,counts={},active={},invalid={}}
