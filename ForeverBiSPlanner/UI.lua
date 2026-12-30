@@ -144,6 +144,14 @@ local function gear(panel,p)
             end)
             itemButton.text:ClearAllPoints(); itemButton.text:SetPoint("LEFT",30,0); itemButton.text:SetWidth(380); itemButton.text:SetJustifyH("LEFT")
             itemIcon(itemButton,row.item.id)
+            local quality
+            if C_Item and C_Item.GetItemInfo then
+                local _,_,q=C_Item.GetItemInfo(row.item.id); quality=q
+            elseif GetItemInfo then
+                local _,_,q=GetItemInfo(row.item.id); quality=q
+            end
+            local color=quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+            if color then itemButton.text:SetTextColor(color.r,color.g,color.b) end
             hover(itemButton,row.item)
             local raw=label(line,row.raw and fmt(row.raw) or "?",430,8,66)
             local bonus=label(line,row.complete and signed(row.bonusDelta) or "?",505,8,70)
