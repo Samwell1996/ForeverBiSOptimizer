@@ -3,49 +3,130 @@ local M,I=NS.Core,NS.Items
 local f=CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")
 local function current() return NS.db and NS.db.profiles[NS.db.active] end
-local seen=setmetatable({},{__mode="k"})
-local function addTooltip(tooltip,data)
-    local p=current(); if not p or not tooltip or not tooltip.AddLine then return end
+local function equipped(p)
+    local q=M.copy(p)
+    q.plan={}
+    local missing=0
+    for _,slot in ipairs(M.slots) do
+        local link=GetInventoryItemLink("player",slot[2])
+        if link then
+            local id=I.id(link)
+            local item=id and (I.read(link) or q.items[id])
+            if item then q.items[id]=item; q.plan[slot[1]]=id
+            else missing=missing+1 end
+        end
+    end
+    return q,missing
+end
+local overlays=setmetatable({},{__mode="k"})
+local function overlay(owner)
+    if overlays[owner] then return overlays[owner] end
+    local tip=CreateFrame("GameTooltip",nil,UIParent,"GameTooltipTemplate")
+    tip:SetFrameStrata("TOOLTIP")
+    owner:HookScript("OnHide",function() tip:Hide() end)
+    overlays[owner]=tip
+    return tip
+end
+local function addTooltip(owner,data)
+    local p=current()
+    if not p or not owner or not owner.GetItem then return end
     local ok=pcall(function()
-        local id=data and data.id
-        if id and issecretvalue and issecretvalue(id) then return end
-        if not id and tooltip.GetItem then local _,link=tooltip:GetItem(); id=I.id(link) end
-        if not id then return end
-        -- TooltipData is a new table for each tooltip rebuild.
-        if data and seen[tooltip]==data then return end
-        local item=I.read(id,data) or p.items[id]
-        if not item or not item.stats then return end
+        local tip=overlay(owner)
+        tip:Hide()
+        local _,link=owner:GetItem()
+        local id=I.id(link) or (data and data.id)
+        if not id or (issecretvalue and issecretvalue(id)) then return end
+        local item=I.read(link or id,data) or p.items[id]
+        if not item then return end
         local score=M.itemScore(item,p)
         if not score then return end
-        if data then seen[tooltip]=data end
-        tooltip:AddLine("Forever BiS Planner • "..p.phase.." / "..p.name,0.36,0.85,0.72,true)
-        tooltip:AddLine(string.format("Item score: %.1f",score),0.92,0.94,0.98)
-        -- Evaluate a temporary candidate without modifying the saved profile.
-        local candidate=p.items[id]
-        if candidate then
+        local q,missing=equipped(p)
+        local before=M.total(q)
+        q.items[id]=item
+        tip:SetOwner(owner,"ANCHOR_NONE")
+        tip:ClearAllPoints()
+        tip:SetPoint("TOPLEFT",owner,"BOTTOMLEFT",0,-3)
+        tip:ClearLines()
+        tip:AddLine("ForeverBiSPlanner - "..p.name,0.9,0.75,0.35)
+        tip:AddDoubleLine("Item Score",string.format("%.1f",score),1,1,1,1,1,1)
+        if missing==0 and before.unknown==0 and #before.invalid==0 then
             for _,slot in ipairs(M.slots) do
                 if M.group(slot[1])==item.slot then
-                    local result=M.evaluate(p,slot[1],id)
+                    local result=M.evaluate(q,slot[1],id)
                     if result.valid and result.complete then
-                        tooltip:AddLine(string.format("%s plan: %+.1f  (set %+.1f)",slot[1],result.delta,result.bonusDelta),
-                            result.delta>=0 and 0.36 or 1,result.delta>=0 and 0.85 or 0.47,0.72)
+                        local d=result.delta
+                        local percent=before.total>0 and string.format(" (%+.1f%%)",100*d/before.total) or ""
+                        local suffix=(item.slot=="Ring" or item.slot=="Trinket") and (" ["..slot[1].."]") or ""
+                        tip:AddLine(string.format("%+.1f pts%s vs equipped%s",d,percent,suffix),d>0 and 0.2 or d<0 and 1 or 0.7,d>0 and 1 or d<0 and 0.25 or 0.7,d==0 and 0.7 or 0.2)
+                        if IsShiftKeyDown and IsShiftKeyDown() then
+                            tip:AddLine(string.format("Set bonus change: %+.1f",result.bonusDelta),0.8,0.8,0.8)
+                        end
                     end
                 end
             end
+        else
+            tip:AddLine("Equipped score incomplete",0.7,0.7,0.7)
         end
+        if IsShiftKeyDown and IsShiftKeyDown() then
+            for _,stat in ipairs(M.stats) do
+                local value=item.stats[stat[1]]
+                if value and value~=0 then
+                    tip:AddDoubleLine(stat[2],string.format("%.1f",value*(p.weights[stat[1]] or 0)),0.8,0.8,0.8,1,1,1)
+                end
+            end
+        end
+        tip:Show()
     end)
-    -- Avoid propagating a client/API compatibility error into another tooltip.
-    if not ok then return end
+    if not ok and overlays[owner] then overlays[owner]:Hide() end
 end
-f:SetScript("OnEvent",function(self,event,name)
-    if name~=addonName then return end
-    ForeverBiSPlannerDB=M.init(ForeverBiSPlannerDB,NS.catalog,NS.sets)
-    NS.db=ForeverBiSPlannerDB
-    SLASH_FOREVERBISPLANNER1="/fbp"
-    SLASH_FOREVERBISPLANNER2="/foreverbisplanner"
-    SlashCmdList.FOREVERBISPLANNER=function() NS.UI.open() end
-    if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
-        TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item,addTooltip)
+local label
+local function refreshCharacter()
+    local p=current()
+    local anchor=_G.CharacterTrinket1Slot
+    anchor=_G.CharacterTrinket2Slot or anchor
+    if not p or not anchor then return end
+    if not label then
+        label=CreateFrame("Button",nil,anchor)
+        label:SetSize(64,18)
+        label:SetPoint("RIGHT",anchor,"LEFT",-3,0)
+        label.text=label:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+        label.text:SetPoint("RIGHT")
+        label:SetScript("OnEnter",function(self)
+            local active=current()
+            if not active then return end
+            local q,missing=equipped(active)
+            local total=M.total(q)
+            GameTooltip:SetOwner(self,"ANCHOR_LEFT")
+            GameTooltip:AddLine("ForeverBiSPlanner")
+            GameTooltip:AddDoubleLine("Equipment",string.format("%.1f",total.raw))
+            GameTooltip:AddDoubleLine("Set bonuses",string.format("%.1f",total.bonus))
+            if missing>0 or total.unknown>0 or #total.invalid>0 then GameTooltip:AddLine("Incomplete score",1,0.5,0) end
+            GameTooltip:Show()
+        end)
+        label:SetScript("OnLeave",function() GameTooltip:Hide() end)
     end
-    self:UnregisterEvent("ADDON_LOADED")
+    local q,missing=equipped(p)
+    local total=M.total(q)
+    label.text:SetText(string.format("%.1f%s",total.total,(missing>0 or total.unknown>0 or #total.invalid>0) and "*" or ""))
+end
+NS.refreshCharacter=refreshCharacter
+f:SetScript("OnEvent",function(self,event,name)
+    if event=="ADDON_LOADED" then
+        if name~=addonName then return end
+        ForeverBiSPlannerDB=M.init(ForeverBiSPlannerDB,NS.catalog,NS.sets)
+        NS.db=ForeverBiSPlannerDB
+        SLASH_FOREVERBISPLANNER1="/fbp"
+        SLASH_FOREVERBISPLANNER2="/foreverbisplanner"
+        SlashCmdList.FOREVERBISPLANNER=function() NS.UI.open() end
+        if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+            TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item,addTooltip)
+        elseif GameTooltip then
+            GameTooltip:HookScript("OnTooltipSetItem",function(t) addTooltip(t) end)
+        end
+        self:UnregisterEvent("ADDON_LOADED")
+        self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+        self:RegisterEvent("PLAYER_ENTERING_WORLD")
+        if CharacterFrame then CharacterFrame:HookScript("OnShow",refreshCharacter) end
+    end
+    refreshCharacter()
 end)
