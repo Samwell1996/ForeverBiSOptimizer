@@ -70,6 +70,11 @@ function M.init(db, entries, sets)
             if not M.finite(p.weights[s[1]]) then p.weights[s[1]]=s[3] end
         end
         p.items=p.items or {}; p.sets=p.sets or {}; p.plan=p.plan or {}; p.adjustments=p.adjustments or {}
+        for key,rule in pairs(sets or {}) do
+            if not p.sets[key] then p.sets[key]=M.copy(rule) end
+            p.sets[key].class=rule.class or p.sets[key].class
+            p.sets[key].tier=rule.tier or p.sets[key].tier
+        end
     end
     if not db.profiles[db.active] then db.active=next(db.profiles) end
     db.version=1; db.nextID=db.nextID or 1
