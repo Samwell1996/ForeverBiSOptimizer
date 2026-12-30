@@ -29,7 +29,9 @@ local function overlay(owner)
 end
 local function addTooltip(owner,data)
     local p=current()
-    if not p or not owner or not owner.GetItem then return end
+    if not p or not owner or owner==I.scanner or not owner.GetItem then return end
+    if NS.scoringTooltip then return end
+    NS.scoringTooltip=true
     local ok=pcall(function()
         local tip=overlay(owner)
         tip:Hide()
@@ -82,6 +84,7 @@ local function addTooltip(owner,data)
         end
         tip:Show()
     end)
+    NS.scoringTooltip=false
     if not ok and overlays[owner] then overlays[owner]:Hide() end
 end
 local label
