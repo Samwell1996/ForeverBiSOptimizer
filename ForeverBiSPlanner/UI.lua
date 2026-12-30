@@ -48,7 +48,7 @@ local function clearPanel()
     for _,list in pairs(U.pool or {}) do for _,obj in ipairs(list) do obj:Hide() end end
     U.used={}
     if not U.panel then
-        U.panel=CreateFrame("Frame",nil,U.frame); U.panel:SetPoint("TOPLEFT",190,-153); U.panel:SetSize(790,463)
+        U.panel=CreateFrame("Frame",nil,U.frame); U.panel:SetPoint("TOPLEFT",110,-153); U.panel:SetSize(790,463)
     end
     U.rendering=true
     return U.panel
@@ -86,90 +86,52 @@ local function hover(button,item)
     end)
     button:SetScript("OnLeave",function() GameTooltip:Hide() end)
 end
-local function planFromCharacter()
-    local p=profile()
-    local missing=0; local nextPlan={}
-    for _,s in ipairs(M.slots) do
-        local link=GetInventoryItemLink and GetInventoryItemLink("player",s[2])
+local function equipped(p)
+    local q=M.copy(p); q.plan={}; q.items={}
+    local missing=0
+    for _,slot in ipairs(M.slots) do
+        local link=GetInventoryItemLink("player",slot[2])
         if link then
             local item=NS.Items.read(link)
-            if item then
-                item.phase=p.phase
-                -- Retain the equipped snapshot; avoid losing saved rules.
-                p.items[item.id]=item; nextPlan[s[1]]=item.id
+            if item then q.items[item.id]=item; q.plan[slot[1]]=item.id
             else missing=missing+1 end
         end
     end
-    p.plan=nextPlan; U.refresh()
-    message(missing>0 and (missing.." equipped items could not be read.") or "Equipped gear imported into this plan.")
+    q.sets=p.sets
+    return q,missing
 end
-local function gear(panel,p)
-    local total=M.total(p)
-    local id=p.plan[U.slot]; local current=id and p.items[id]
-    label(panel,U.slot,0,0,340,"GameFontNormalLarge")
-    label(panel,"Planned: "..(current and current.name or "None"),0,27,500)
-    button(panel,"Import equipped",535,0,125,28,planFromCharacter)
-    button(panel,"Clear slot",665,0,115,28,function() p.plan[U.slot]=nil; U.refresh() end)
-    local input=edit(panel,5,57,480,"")
-    local function add()
-        local item,err=NS.Items.read(input:GetText())
-        if not item then message(err); return end
-        if item.slot~=group(U.slot) then message("Item belongs to "..tostring(item.slot)..". Select that slot."); return end
-        item.phase=p.phase; p.items[item.id]=item; input:ClearFocus(); U.page=1; U.refresh(); message("Added "..item.name)
+local function gear(panel,p,q)
+    label(panel,"Equipped gear",0,0,350,"GameFontNormalLarge")
+    label(panel,"Hover an item for its tooltip. Select an item to edit effect points.",0,27,760)
+    for i,slot in ipairs(M.slots) do
+        local col=math.floor((i-1)/9); local row=(i-1)%9
+        local x,y=col*390,62+row*36
+        local id=q.plan[slot[1]]; local item=id and q.items[id]
+        local link=GetInventoryItemLink("player",slot[2])
+        local btn=button(panel,item and item.name or slot[1].." - Empty / unavailable",x,y,300,32,function()
+            U.selectedID=id; U.refresh()
+        end)
+        btn.text:ClearAllPoints(); btn.text:SetPoint("LEFT",30,0); btn.text:SetWidth(265); btn.text:SetJustifyH("LEFT")
+        itemIcon(btn,id)
+        if item then
+            local getter=(C_Item and C_Item.GetItemInfo) or GetItemInfo
+            local _,_,quality=getter(link)
+            local color=quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
+            if color then btn.text:SetTextColor(color.r,color.g,color.b) end
+            btn:SetScript("OnEnter",function(self) GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:SetHyperlink(link); GameTooltip:Show() end)
+            btn:SetScript("OnLeave",function() GameTooltip:Hide() end)
+        end
+        label(panel,item and fmt(M.itemScore(item,p)) or "-",x+310,y+8,75):SetTextColor(unpack(C.accent))
     end
-    input:SetScript("OnEnterPressed",add)
-    button(panel,"Add item",500,56,110,28,add)
-    local hint=label(panel,"Item ID or link",5,83,400,"GameFontHighlightSmall"); hint:SetTextColor(unpack(C.muted))
-    if current then
-        local adjustment=edit(panel,620,56,70,tostring(p.adjustments[current.id] or 0))
-        button(panel,"Effect +",695,56,85,28,function()
-            local value=tonumber(adjustment:GetText())
-            if not M.finite(value) then message("Enter a numeric effect value."); return end
-            p.adjustments[current.id]=value; U.refresh(); message("Custom effect points saved.")
+    if U.selectedID and q.items[U.selectedID] then
+        local id=U.selectedID
+        label(panel,q.items[id].name,0,404,420)
+        local field=edit(panel,430,398,100,tostring(p.adjustments[id] or 0))
+        button(panel,"Save effect points",545,398,220,28,function()
+            local n=tonumber(field:GetText())
+            if M.finite(n) then p.adjustments[id]=n; U.refresh() else message("Invalid points") end
         end)
     end
-    label(panel,"Candidate",8,111,330)
-    label(panel,"Raw",430,111,67); label(panel,"Set Δ",505,111,66); label(panel,"Plan Δ",585,111,80)
-    local rows=M.rank(p,U.slot)
-    local pageCount=math.max(1,math.ceil(#rows/8)); U.page=math.min(U.page,pageCount)
-    for i=1,8 do
-        local row=rows[(U.page-1)*8+i]
-        if row then
-            local y=133+(i-1)*34
-            local line=pooled("row",panel,function() return CreateFrame("Frame",nil,panel) end); line:SetPoint("TOPLEFT",0,-y); line:SetSize(780,31); bg(line,C.panel)
-            local number=(U.page-1)*8+i
-            local itemButton=button(line,number..". "..row.item.name,3,2,415,27,function()
-                if not row.valid then message(table.concat(row.result.invalid,"; ")); return end
-                p.plan=row.plan; U.refresh(); message("Planned "..row.item.name)
-            end)
-            itemButton.text:ClearAllPoints(); itemButton.text:SetPoint("LEFT",30,0); itemButton.text:SetWidth(380); itemButton.text:SetJustifyH("LEFT")
-            itemIcon(itemButton,row.item.id)
-            local quality
-            if C_Item and C_Item.GetItemInfo then
-                local _,_,q=C_Item.GetItemInfo(row.item.id); quality=q
-            elseif GetItemInfo then
-                local _,_,q=GetItemInfo(row.item.id); quality=q
-            end
-            local color=quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality]
-            if color then itemButton.text:SetTextColor(color.r,color.g,color.b) end
-            hover(itemButton,row.item)
-            local raw=label(line,row.raw and fmt(row.raw) or "?",430,8,66)
-            local bonus=label(line,row.complete and signed(row.bonusDelta) or "?",505,8,70)
-            local delta=label(line,row.complete and signed(row.delta) or "?",585,8,70)
-            delta:SetTextColor(unpack(row.delta>=0 and C.accent or C.danger))
-            local action=button(line,p.plan[U.slot]==row.item.id and "Selected" or "Choose",665,2,108,27,function()
-                if not row.valid then message(table.concat(row.result.invalid,"; ")); return end
-                p.plan=row.plan; U.refresh()
-            end)
-            if not row.valid then action.text:SetText("Conflict"); action.text:SetTextColor(unpack(C.danger)) end
-        end
-    end
-    if #rows==0 then
-        local t=label(panel,"No candidates yet. Add an item ID or link above.",8,155,720); t:SetTextColor(unpack(C.muted))
-    end
-    label(panel,string.format("%d items   •   Page %d / %d",#rows,U.page,pageCount),0,423,420)
-    button(panel,"Previous",560,416,107,28,function() U.page=math.max(1,U.page-1); U.refresh() end)
-    button(panel,"Next",673,416,107,28,function() U.page=math.min(pageCount,U.page+1); U.refresh() end)
 end
 local function weights(panel,p)
     label(panel,"Stat weights",0,0,500,"GameFontNormalLarge")
@@ -218,7 +180,7 @@ local function sets(panel,p)
         U.setKey=keys[i%#keys+1]; U.refresh()
     end)
     if not set then label(panel,"No verified sets loaded for this class and tier. Add a custom set above.",0,110,740); return end
-    local totals=M.total(p)
+    local totals=M.total(equipped(p))
     local members=sortedKeys(set.members)
     label(panel,(U.setKey or "").."   •   "..(totals.counts[U.setKey] or 0).." / "..#members.." pieces selected",0,101,520)
     button(panel,"Mode: "..set.mode,535,94,245,30,function() set.mode=set.mode=="highest" and "cumulative" or "highest"; U.refresh() end)
@@ -310,8 +272,8 @@ local function plans(panel,p)
 end
 function U.refresh()
     if not U.frame then return end
-    local p=profile(); local total=M.total(p)
-    U.profileButton.text:SetText(p.phase.."  /  "..p.name)
+    local p=profile(); local q,missing=equipped(p); local total=M.total(q)
+    U.profileButton.text:SetText(p.name)
     U.summary:SetText("ITEMS  "..fmt(total.raw).."     +     SETS  "..fmt(total.bonus).."     =     "..(total.unknown>0 and "~" or "")..fmt(total.total))
     U.summary:SetTextColor(unpack(#total.invalid>0 and C.danger or C.accent))
     for slot,b in pairs(U.slotButtons) do
@@ -326,10 +288,10 @@ function U.refresh()
     for tab,b in pairs(U.tabs) do b.text:SetTextColor(unpack(tab==U.tab and C.accent or C.white)) end
     if NS.refreshCharacter then NS.refreshCharacter() end
     local panel=clearPanel()
-    if U.tab=="Gear" then gear(panel,p) elseif U.tab=="Weights" then weights(panel,p) elseif U.tab=="Sets" then sets(panel,p) else plans(panel,p) end
+    if U.tab=="Gear" then gear(panel,p,q) elseif U.tab=="Weights" then weights(panel,p) else sets(panel,p) end
     U.rendering=false
     if #total.invalid>0 then message(table.concat(total.invalid,"; "))
-    elseif total.unknown>0 then message("Some planned items have no score.") else message("") end
+    elseif total.unknown>0 or missing>0 then message("Some equipped items have no score.") else message("") end
 end
 function U.open()
     if U.frame then U.frame:SetShown(not U.frame:IsShown()); if U.frame:IsShown() then U.refresh() end; return end
@@ -337,16 +299,16 @@ function U.open()
     U.frame=f; f:SetSize(1010,690); f:SetPoint("CENTER"); f:SetFrameStrata("DIALOG")
     f:SetScale(math.min(1,UIParent:GetWidth()/1040,UIParent:GetHeight()/720))
     f:SetMovable(true); f:EnableMouse(true); f:SetClampedToScreen(true); bg(f,C.bg)
-    local title=label(f,"Forever BiS Planner",22,19,450,"GameFontNormalLarge"); title:SetTextColor(unpack(C.accent))
+    local title=label(f,"ForeverGearScore  |  Alpha",22,19,450,"GameFontNormalLarge"); title:SetTextColor(unpack(C.accent))
     local drag=CreateFrame("Frame",nil,f); drag:SetPoint("TOPLEFT",0,0); drag:SetSize(950,49)
     drag:EnableMouse(true); drag:RegisterForDrag("LeftButton"); drag:SetScript("OnDragStart",function() f:StartMoving() end); drag:SetScript("OnDragStop",function() f:StopMovingOrSizing() end)
     button(f,"×",963,13,30,30,function() f:Hide() end)
-    button(f,"Pre-Raid",20,56,106,32,function() NS.db.active=profileList("Pre-Raid")[1]; U.page=1; U.setKey=nil; U.refresh() end)
-    button(f,"Tier 1",130,56,90,32,function() NS.db.active=profileList("Tier 1")[1]; U.page=1; U.setKey=nil; U.refresh() end)
-    U.profileButton=button(f,"",230,56,260,32,function()
-        local list=profileList(profile().phase); for i,key in ipairs(list) do
-            if key==NS.db.active then NS.db.active=list[i%#list+1]; break end end
-        U.page=1; U.setKey=nil; U.refresh()
+    U.profileButton=button(f,"",20,56,470,32,function()
+        local list=sortedKeys(NS.db.profiles)
+        for i,key in ipairs(list) do
+            if key==NS.db.active then NS.db.active=list[i%#list+1]; break end
+        end
+        U.setKey=nil; U.refresh()
     end)
     local custom=edit(f,507,58,209,"")
     button(f,"Duplicate profile",728,56,152,32,function()
@@ -355,16 +317,10 @@ function U.open()
     end)
     U.summary=label(f,"",375,107,615,"GameFontNormalLarge")
     U.slotButtons={}
-    for i,slot in ipairs(M.slots) do
-        local name=slot[1]
-        local b=button(f,name,20,149+(i-1)*27,152,25,function() U.slot=name; U.page=1; U.refresh() end)
-        b.text:ClearAllPoints(); b.text:SetPoint("LEFT",6,0)
-        U.slotButtons[name]=b
-    end
     U.tabs={}
-    for i,tab in ipairs({"Gear","Weights","Set bonuses","Plans"}) do
+    for i,tab in ipairs({"Gear","Weights","Set bonuses"}) do
         local key=tab=="Set bonuses" and "Sets" or tab
-        U.tabs[key]=button(f,tab,20+(i-1)*85,99,80,30,function() U.tab=key; U.refresh() end)
+        U.tabs[key]=button(f,tab,20+(i-1)*115,99,110,30,function() U.tab=key; U.refresh() end)
     end
     U.notice=label(f,"",20,655,960,"GameFontHighlightSmall"); U.notice:SetTextColor(unpack(C.muted))
     if UISpecialFrames then table.insert(UISpecialFrames,"ForeverBiSPlannerFrame") end
