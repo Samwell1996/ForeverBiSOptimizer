@@ -65,9 +65,28 @@ function I.read(value,data)
         local ok,n,_,_,_,_,_,_,_,loc=pcall(C_Item.GetItemInfo,link)
         if ok then name,equipLoc=n,loc end
     end
+    if not name and GetItemInfo then
+        local n,_,_,_,_,_,_,_,loc=GetItemInfo(link)
+        name,equipLoc=n,loc
+    end
     if not data and C_TooltipInfo and C_TooltipInfo.GetHyperlink then
         local ok,result=pcall(C_TooltipInfo.GetHyperlink,link)
         if ok then data=result end
+    end
+    if not data and CreateFrame then
+        I.scanner=I.scanner or CreateFrame("GameTooltip","ForeverBiSPlannerScanTooltip",UIParent,"GameTooltipTemplate")
+        local scan=I.scanner
+        scan:SetOwner(UIParent,"ANCHOR_NONE"); scan:ClearLines()
+        local ok=pcall(scan.SetHyperlink,scan,link)
+        if ok then
+            local lines={}
+            for i=1,scan:NumLines() do
+                local font=_G["ForeverBiSPlannerScanTooltipTextLeft"..i]
+                if font then lines[#lines+1]={leftText=font:GetText()} end
+            end
+            if #lines>1 then data={lines=lines} end
+        end
+        scan:Hide()
     end
     local slot=equipSlots[equipLoc] or known and known.slot
         local parsed=data and data.lines and I.parse(data.lines)
