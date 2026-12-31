@@ -116,11 +116,19 @@ for item in sorted(db["items"], key=lambda i: i["id"]):
         hand, kind = item.get("handType", 0), f"W{item.get('weaponType', 0)}"
         slot = "Off hand" if hand == 3 else "Main hand"
         flags += {2: "1", 4: "2"}.get(hand, "")
+    # PvP gear belongs to one faction, which the database does not say.
+    side = item.get("factionRestriction")
+    title = " ".join((item["name"], item.get("setName", "")))
+    if not side and (title.startswith("Premier ") or any("pvp" in s for s in item.get("sources", []))):
+        if re.search(r"(Marshal|Lieutenant Commander|Knight-[A-Z][a-z]+)'s", title):
+            side = 1
+        elif re.search(r"(Warlord|General|Champion|Centurion|Legionnaire|Blood Guard|Stone Guard)'s", title):
+            side = 2
     if item.get("unique"):
         flags += "u"
     if item.get("randomSuffixOptions"):
         flags += "s"
-    flags += {1: "a", 2: "h"}.get(item.get("factionRestriction"), "")
+    flags += {1: "a", 2: "h"}.get(side, "")
     average, valued = effects.average(item, SECONDS_PER_TRIGGER)
     unknown = False
     for effect in item.get("itemEffects", []):

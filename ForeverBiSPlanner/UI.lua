@@ -103,16 +103,23 @@ local function number(parent,w,h,save)
     e:SetJustifyH("RIGHT")
     e:SetScript("OnTextChanged",function(self,byUser)
         if not byUser then return end
-        local raw=self:GetText():gsub(",","."):gsub("%s","")
+        local raw=self:GetText():gsub(",","."):gsub("[%s%?]","")
         local n=raw=="" and 0 or tonumber(raw)
         if M.finite(n) then self:SetTextColor(unpack(C.white)); save(n,raw==""); R.clear(); U.refreshScores()
         else self:SetTextColor(unpack(C.red)) end
     end)
-    -- blank: an empty field asks for a value, and an entered 0 is an answer.
-    function e:SetValue(n,blank)
-        self:ClearFocus(); self:SetTextColor(unpack(C.white))
-        self:SetText(blank and not n and "" or string.format("%.10g",n or 0)); self:SetCursorPosition(0)
+    -- Without a value of the user the field shows the calculated one in orange, or "?" if there is none.
+    -- Clearing the field brings that back.
+    function e:SetValue(n,auto)
+        self.auto=auto and NS.score(auto) or "?"
+        self:ClearFocus(); self:SetTextColor(unpack(n and C.white or C.score))
+        self:SetText(n and string.format("%.10g",n) or self.auto); self:SetCursorPosition(0)
     end
+    e:SetScript("OnEditFocusGained",function(self) tint(self.line,C.accent); self:HighlightText() end)
+    e:SetScript("OnEditFocusLost",function(self)
+        tint(self.line,C.line); self:HighlightText(0,0)
+        if self.auto and self:GetText()=="" then self:SetTextColor(unpack(C.score)); self:SetText(self.auto) end
+    end)
     return e
 end
 local function notice(t) U.notice:SetText(t or "") end
@@ -349,7 +356,7 @@ local function buildGear(panel)
     end)
     card.points:SetTextInsets(8,10,0,0); card.points:SetPoint("BOTTOMRIGHT",-12,38)
     card.pointsLabel=text(card,12,C.muted,nil,"RIGHT"); card.pointsLabel:SetPoint("RIGHT",card.points,"LEFT",-8,0)
-    card.pointsLabel:SetText("Your points")
+    card.pointsLabel:SetText("Effect points")
     g.card=card
     g.head=text(g,15,C.soft,nil,"LEFT",true); g.head:SetPoint("TOPLEFT",0,-166)
     g.empty=text(g,14,C.muted,PANEL); g.empty:SetPoint("TOPLEFT",0,-196)
@@ -401,7 +408,7 @@ local function drawCard(p,equip,q,full)
     -- Effects that cannot be turned into stats need the user's own value.
     local ask=item and (item.unknown or p.adjustments[id] or M.group(U.slot)=="Trinket") and true or false
     card.points:SetShown(ask); card.pointsLabel:SetShown(ask)
-    if full and ask then card.points:SetValue(p.adjustments[id],item.unknown) end
+    if full and ask then card.points:SetValue(p.adjustments[id],not item.unknown and M.score(item.effect,p) or nil) end
     card.parts:SetWidth(ask and 285 or 430)
     card.gap:SetShown(rate~=nil)
     if not item then card.square.item=nil; return end
@@ -527,13 +534,13 @@ local function drawWeights(p)
     for _,other in pairs(w.classes) do other:SetShown(other==group) end
     w.name:SetValue(p.name)
     w.note:SetText(p.source and "Starting numbers from "..p.source..". Change any of them." or "Set what each stat is worth to you.")
-    for key,e in pairs(group.fields) do e:SetValue(p.weights[key]) end
+    for key,e in pairs(group.fields) do e:SetValue(p.weights[key] or 0) end
     w.fields=group.fields
 end
 
 local function buildSets(panel)
     local s=CreateFrame("Frame",nil,panel); s:SetAllPoints(); s.bonuses={}
-    s.list=list(s,"sets",6,43,function(parent)
+    s.list=list(s,"sets",5,43,function(parent)
         local row=button(parent,PANEL,38)
         row.line=shape(row,"Line12",C.accent,"BORDER"); row.press=nil
         row.tier=text(row,12,C.muted,nil,"LEFT",true); row.tier:SetPoint("LEFT",14,0)
@@ -543,14 +550,13 @@ local function buildSets(panel)
     end)
     s.list:SetPoint("TOPLEFT",0,0)
     s.title=text(s,18,nil,nil,"LEFT",true); s.title:SetPoint("TOPLEFT",0,-270)
-    s.head=text(s,12,C.muted,nil,"RIGHT"); s.head:SetPoint("TOPRIGHT",0,-276); s.head:SetText("Your points")
+    s.head=text(s,12,C.muted,nil,"RIGHT"); s.head:SetPoint("TOPRIGHT",0,-276); s.head:SetText("Points")
     for i=1,6 do
         local row=CreateFrame("Frame",nil,s); row:SetSize(PANEL,42)
         local badge=CreateFrame("Frame",nil,row); badge:SetSize(26,26); badge:SetPoint("LEFT")
         row.badge=shape(badge,"Fill12",C.slot)
         row.need=text(badge,13,nil,nil,"CENTER",true); row.need:SetPoint("CENTER")
-        row.label=text(row,13,nil,400); row.label:SetPoint("LEFT",38,0)
-        row.auto=text(row,15,C.score,50,"RIGHT",true); row.auto:SetPoint("RIGHT",-80,0)
+        row.label=text(row,13,nil,450); row.label:SetPoint("LEFT",38,0)
         row.points=number(row,68,36,function(n,cleared)
             local p=NS.profile()
             p.setPoints[U.setKey]=p.setPoints[U.setKey] or {}
@@ -565,8 +571,10 @@ local function drawSets(p,total,full)
     local s=U.pages.Sets
     local keys={}
     -- Only sets made for the profile's role, plus any whose bonus is already part of the total.
+    -- Sets that were learned from tooltips can be anyone's, so they are listed while a piece is worn.
     M.eachSet(function(key,set)
-        if M.setSuits(p,set) or (total.counts[key] or 0)>=2 then keys[#keys+1]=key end
+        local worn=total.counts[key] or 0
+        if set.shown and M.setSuits(p,set) or worn>=(set.shown and 2 or 1) then keys[#keys+1]=key end
     end)
     local function get(key) return NS.sets[key] or NS.db.sets[key] end
     table.sort(keys,function(a,b)
@@ -588,7 +596,7 @@ local function drawSets(p,total,full)
     end)
     local set=selectedSet()
     -- The bonuses follow right under the list.
-    local top=math.min(6,#keys)*43+12
+    local top=math.min(5,#keys)*43+12
     s.title:SetPoint("TOPLEFT",0,-top); s.head:SetPoint("TOPRIGHT",0,-top-6)
     s.title:SetText(U.setKey or ""); s.head:SetShown(set~=nil)
     local thresholds={}
@@ -605,9 +613,7 @@ local function drawSets(p,total,full)
             row.need:SetText(n); row.need:SetTextColor(unpack(on and C.green or C.muted)); tint(row.badge,on and C.darkGreen or C.slot)
             row.label:SetText(rule.label or ""); row.label:SetTextColor(unpack(on and C.white or C.soft))
             local open=M.needsPoints(p,U.setKey,n,rule)
-            row.auto:SetText(open and "?" or NS.score(M.bonusValue(p,U.setKey,n,rule)))
-            row.auto:SetTextColor(unpack(open and C.orange or C.score))
-            if full then row.points:SetValue(p.setPoints[U.setKey] and p.setPoints[U.setKey][n],open) end
+            if full then row.points:SetValue(p.setPoints[U.setKey] and p.setPoints[U.setKey][n],not open and M.bonusScore(p,rule) or nil) end
             local h=math.max(42,(row.label:GetStringHeight() or 16)+8)
             row:SetHeight(h); row:ClearAllPoints(); row:SetPoint("TOPLEFT",0,-y); y=y+h+4
         end
@@ -648,11 +654,11 @@ local function askSpec(class)
     local rows={}
     local function add(spec,on)
         rows[#rows+1]={label=spec and spec.name or "Empty",color=spec and classColor(class),on=on,pick=function()
-            M.create(NS.db,NS.char(),spec,spec and spec.name or className(class),class)
+            M.create(NS.db,NS.char(),spec,spec and spec.name or className(class),class,NS.group())
             closePrompt(); U.tab="Weights"; notice(); U.refresh()
         end}
     end
-    for i,spec in ipairs(NS.specs[class]) do add(spec,class==NS.class() and i==NS.specIndex) end
+    for i,spec in ipairs(NS.specs[class]) do add(spec,class==NS.class() and i==(NS.trees or {})[NS.group()]) end
     add(nil,false)
     choices(d,rows)
 end
@@ -704,6 +710,27 @@ local function buildPrompt(f)
     d.delete:SetPoint("BOTTOMLEFT",22,20); primary(d.delete,false,C.red)
     d:Hide(); return d
 end
+-- The secondary talents are left out for characters that have none.
+local function drawTalents()
+    local points=NS.points or {}
+    local function spent(group) local t=points[group] or {}; return (t[1] or 0)+(t[2] or 0)+(t[3] or 0) end
+    local single=spent(1)>0 and spent(2)==0 and NS.activeGroup~=2
+    local x=22
+    for group=2,1,-1 do
+        local b=U.talents[group]
+        local p=M.active(NS.db,NS.char(),NS.class(),group)
+        b:SetShown(p~=nil and not (single and group==2))
+        if p and b:IsShown() then
+            b.label:SetText((group==1 and "Primary" or "Secondary").." · "..p.name)
+            local active=group==(NS.activeGroup or 1)
+            b.dot:SetShown(active); b.label:ClearAllPoints(); b.label:SetPoint("CENTER",active and 7 or 0,0)
+            local w=math.ceil(b.label:GetStringWidth() or 60)+(active and 40 or 26)
+            b:SetWidth(w); b:ClearAllPoints(); b:SetPoint("TOPRIGHT",-x,-6); x=x+w+8
+            local on=group==NS.group()
+            paint(b,on and mix(C.slot,C.accent,0.28) or C.slot,on and C.white or C.muted); tint(b.edge,C.accent,0.8)
+        end
+    end
+end
 function U.drawProfiles()
     local profile,active=NS.profile()
     local accent=classColor(profile and profile.class or NS.class())
@@ -728,7 +755,7 @@ function U.drawProfiles()
             hideTooltip()
             if not p then askClass()
             elseif mouse=="RightButton" then editProfile(key)
-            else M.select(NS.db,NS.char(),key); notice(); U.refresh() end
+            else M.select(NS.db,NS.char(),key,NS.group()); notice(); U.refresh() end
         end)
         b:SetScript("OnEnter",function(self) hint(self,not p and "New profile"
                 or M.canRemove(NS.db,key,NS.class()) and "Right-click to rename or delete" or "Right-click to rename") end)
@@ -738,6 +765,7 @@ function U.drawProfiles()
     U.tabBar:ClearAllPoints(); U.tabBar:SetPoint("TOPLEFT",0,-top)
     U.body:ClearAllPoints(); U.body:SetPoint("TOPLEFT",22,-top-65)
     U.frame:SetHeight(top+65+BODY+22)
+    drawTalents()
 end
 
 -- Refresh -----------------------------------------------------------------
@@ -817,6 +845,20 @@ local function build()
         b:SetScript("OnLeave",function(self) self.label:SetTextColor(unpack(U.tab==name and C.white or C.muted)) end)
         U.tabs[name]=b
     end
+    -- Which profile goes with the primary and the secondary talents.
+    U.talents={}
+    for group=1,2 do
+        local b=button(U.tabBar,60,32,"",function() NS.viewed=group; notice(); U.refresh() end)
+        b.dot=shape(b,"Fill12",C.green); b.dot:ClearAllPoints(); b.dot:SetSize(8,8); b.dot:SetPoint("LEFT",12,0)
+        b.label:SetFont(MEDIA.."Manrope-SemiBold.ttf",12,""); b.press=nil
+        b:SetScript("OnEnter",function(self)
+            local points=(NS.points or {})[group]
+            hint(self,(group==1 and "Primary" or "Secondary").." talents"..(points and " "..table.concat(points,"/") or "")
+                ..(group==(NS.activeGroup or 1) and ", active now" or "")..".\nClick, then choose the profile above that scores your gear with them.")
+        end)
+        b:SetScript("OnLeave",hideTooltip); U.talents[group]=b
+    end
+    f:SetScript("OnHide",function() NS.viewed=nil end)
     U.notice=text(f,12,C.red,PANEL,"RIGHT"); U.notice:SetPoint("BOTTOMRIGHT",-22,4)
     U.prompt=buildPrompt(f)
     if UISpecialFrames then table.insert(UISpecialFrames,"ForeverBiSPlannerFrame") end
@@ -825,5 +867,5 @@ function U.open()
     if not NS.class() then return end
     if not U.frame then build()
     elseif U.frame:IsShown() then U.frame:Hide(); return end
-    U.frame:Show(); U.refresh()
+    NS.viewed=nil; NS.followTalents(); U.frame:Show(); U.refresh()
 end

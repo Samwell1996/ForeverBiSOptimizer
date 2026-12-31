@@ -10,5 +10,6 @@ Data.lua
 Rank.lua
 Items.lua
 Sets.lua
+PvpSets.lua
 UI.lua
 Main.lua

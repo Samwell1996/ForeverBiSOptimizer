@@ -6,15 +6,27 @@ function NS.score(n) return string.format("%.0f",n or 0) end
 
 -- Class and profile -------------------------------------------------------
 
-local function specIndex()
-    local info=C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo
-    if not info then return end
-    local best,most
-    for i=1,3 do
-        local ok,_,_,_,_,_,_,points=pcall(info,i)
-        if ok and type(points)=="number" and points>(most or 0) then best,most=i,points end
+-- For the primary and the secondary talents: the tree with the most points, and the points of each tree.
+-- Also returns which of the two is active. The game answers for the primary ones unless told otherwise.
+local function readTalents()
+    local api=C_SpecializationInfo
+    local trees,points={},{{0,0,0},{0,0,0}}
+    if not api or not api.GetSpecializationInfo then return trees,points,1 end
+    local known,active=pcall(api.GetActiveSpecGroup or GetActiveTalentGroup or function() end)
+    active=known and active==2 and 2 or 1
+    for group=1,2 do
+        local most=0
+        for i=1,3 do
+            local ok,_,_,_,_,_,_,spent=pcall(api.GetSpecializationInfo,i,false,false,nil,nil,group)
+            if ok and type(spent)=="number" then points[group][i]=spent end
+            if points[group][i]>most then trees[group],most=i,points[group][i] end
+        end
     end
-    return best
+    if not trees[active] and api.GetSpecialization then
+        local ok,index=pcall(api.GetSpecialization,false,false,active)
+        if ok and type(index)=="number" and index>=1 and index<=3 then trees[active]=index end
+    end
+    return trees,points,active
 end
 function NS.class() return class end
 function NS.char() return char end
@@ -25,9 +37,11 @@ local function useClass(wanted)
     D.setup(wanted,UnitFactionGroup and UnitFactionGroup("player"),level)
     R.clear(); I.clear(); equipCache=nil
 end
+-- The window can show the profile of the other talents (NS.viewed); everything else uses the active ones.
+function NS.group() return NS.viewed or NS.activeGroup or 1 end
 function NS.profile()
     if not ready then return end
-    local p,key=M.active(NS.db,char,class)
+    local p,key=M.active(NS.db,char,class,NS.group())
     useClass(p and p.class or class)
     return p,key
 end
@@ -165,8 +179,18 @@ NS.cards=cards
 -- Character Info ----------------------------------------------------------
 
 local sum
+-- Always for the talents that are active in the game, whatever the window shows.
+local function wornTotal(equip)
+    NS.profile()
+    local p=M.active(NS.db,char,class)
+    local shown,dual=M.class,M.dualWield
+    M.class=p and p.class or class; M.dualWield=D.dualWield(M.class)
+    local total=p and M.total(M.view(p,equip,true))
+    M.class,M.dualWield=shown,dual
+    return total,p
+end
 local function refreshCharacter()
-    local p=NS.profile()
+    local p=ready and M.active(NS.db,char,class)
     -- The game numbers trinkets from zero, so this is the lower one.
     local anchor=_G.CharacterTrinket1Slot
     if not anchor then return end
@@ -180,10 +204,9 @@ local function refreshCharacter()
         U.diamond(sum,16):SetPoint("RIGHT",sum.text,"LEFT",-4,0)
         sum:EnableMouse(true)
         sum:SetScript("OnEnter",function(self)
-            local active=NS.profile()
-            if not active then return end
             local equip=NS.equipped()
-            local total=M.total(M.view(active,equip,true))
+            local total,active=wornTotal(equip)
+            if not active then return end
             GameTooltip:SetOwner(self,"ANCHOR_LEFT")
             GameTooltip:AddLine(active.name)
             GameTooltip:AddDoubleLine("Items",NS.score(total.raw),1,1,1,1,0.5,0)
@@ -194,7 +217,7 @@ local function refreshCharacter()
         sum:SetScript("OnLeave",function() GameTooltip:Hide() end)
     end
     local equip=NS.equipped()
-    sum.text:SetText(NS.score(M.total(M.view(p,equip,true)).total)..(equip.missing>0 and "*" or ""))
+    sum.text:SetText(NS.score(wornTotal(equip).total)..(equip.missing>0 and "*" or ""))
     sum:Show()
 end
 NS.refreshCharacter=refreshCharacter
@@ -244,14 +267,19 @@ end
 
 -- Events ------------------------------------------------------------------
 
+local function followTalents()
+    if not ready then return end
+    NS.trees,NS.points,NS.activeGroup=readTalents()
+    if M.follow(NS.db,char,class,NS.trees,NS.activeGroup) then NS.viewed=nil end
+end
+NS.followTalents=followTalents
 local pending=false
 local function refreshSoon()
     if pending or not ready then return end
     pending=true
     C_Timer.After(0.3,function()
         pending=false; equipCache=nil
-        NS.specIndex=specIndex()
-        M.follow(NS.db,char,class,NS.specIndex)
+        followTalents()
         refreshCharacter()
         if NS.UI.frame and NS.UI.frame:IsShown() then NS.UI.refresh(true) end
     end)
@@ -266,7 +294,16 @@ f:SetScript("OnEvent",function(self,event,arg)
         NS.db=ForeverBiSPlannerDB
         SLASH_FOREVERBISPLANNER1="/fbp"
         SLASH_FOREVERBISPLANNER2="/foreverbisplanner"
-        SlashCmdList.FOREVERBISPLANNER=function() NS.UI.open() end
+        SlashCmdList.FOREVERBISPLANNER=function(text)
+            if text~="talents" then NS.UI.open(); return end
+            -- For bug reports: what the game says about the talents.
+            local _,points,active=readTalents()
+            for group=1,2 do
+                local p=M.active(NS.db,char,class,group)
+                print("ForeverBiSPlanner: talents "..group..(group==active and " (active)" or "")..", points "
+                    ..table.concat(points[group],"/")..", profile "..tostring(p and p.name))
+            end
+        end
         if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
             TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item,onItem)
         elseif GameTooltip then
@@ -276,7 +313,7 @@ f:SetScript("OnEvent",function(self,event,arg)
             "ACTIVE_TALENT_GROUP_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CHARACTER_POINTS_CHANGED","GET_ITEM_INFO_RECEIVED","PLAYER_LEVEL_UP"}) do
             pcall(self.RegisterEvent,self,name)
         end
-        if CharacterFrame then CharacterFrame:HookScript("OnShow",refreshCharacter) end
+        if CharacterFrame then CharacterFrame:HookScript("OnShow",function() followTalents(); refreshCharacter() end) end
     elseif event=="PLAYER_ENTERING_WORLD" then
         local _,token=UnitClass("player")
         class,char=token,UnitGUID("player")
@@ -298,5 +335,7 @@ f:SetScript("OnEvent",function(self,event,arg)
     else
         if event=="PLAYER_LEVEL_UP" then level,M.class=arg,nil end
         refreshSoon()
+        -- The points can arrive after the event.
+        if event~="PLAYER_EQUIPMENT_CHANGED" then C_Timer.After(2,refreshSoon) end
     end
 end)

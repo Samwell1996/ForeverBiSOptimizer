@@ -1,5 +1,5 @@
 local NS={}
-for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets"}) do
+for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets","PvpSets"}) do
     assert(loadfile("ForeverBiSPlanner/"..file..".lua"))("ForeverBiSPlanner",NS)
 end
 for _,file in ipairs({"UI","Main"}) do assert(loadfile("ForeverBiSPlanner/"..file..".lua")) end
@@ -13,14 +13,14 @@ local GROVE="Grovekeeper Raiment"
 local tiers,owner,count={},{},0
 for name,set in pairs(NS.sets) do
     count=count+1
-    tiers[set.class]=tiers[set.class] or {}; tiers[set.class][set.tier]=true
+    for class in pairs(set.classes or {[set.class]=true}) do tiers[class]=tiers[class] or {}; tiers[class][set.tier]=true end
     assert(next(set.bonuses) and next(set.shown),name)
     for id in pairs(set.members) do assert(not owner[id],name.." shares "..id); owner[id]=name end
     for _,pieces in pairs(set.shown) do for _,id in pairs(pieces) do assert(set.members[id],name) end end
 end
-eq(count,36)
+eq(count,109)
 for class,list in pairs(NS.specs) do
-    for _,tier in ipairs({"T0","T0.5","T1"}) do assert(tiers[class][tier],class..tier) end
+    for _,tier in ipairs({"T0","T0.5","T1","PvP","AB"}) do assert(tiers[class][tier],class..tier) end
     for _,spec in ipairs(list) do
         local known={}; for _,s in ipairs(M.stats) do known[s[1]]=true end
         for key in pairs(spec.weights) do assert(known[key],key) end
@@ -28,12 +28,40 @@ for class,list in pairs(NS.specs) do
     end
 end
 
+-- Every number of the database is read, whatever the stat is called.
+do
+    local n=0
+    D.any(0)
+    for line in NS.itemData:gmatch("[^\n]+") do
+        local id=tonumber(line:match("^%d+"))
+        local passive,effect=line:match("\t([^\t]*)\t([^\t]*)\t[^\t]*$")
+        for text,stats in pairs({[passive.." "]=D.any(id).stats,[" "..effect]=D.any(id).effect}) do
+            for key,value in text:gmatch("([%w]+)=([^,%s]+)") do n=n+1; assert(stats[key]==tonumber(value),id.." "..key) end
+        end
+    end
+    assert(n>10000,n)
+end
+
 -- Every specialization sees the sets of its role only: one per tier.
 for class,list in pairs(NS.specs) do for _,spec in ipairs(list) do
     local seen={T0=0,["T0.5"]=0,T1=0}
-    for _,set in pairs(NS.sets) do if set.class==class and M.setSuits(spec,set) then seen[set.tier]=seen[set.tier]+1 end end
+    for _,set in pairs(NS.sets) do if set.class==class and set.tier:find("^T") and M.setSuits(spec,set) then seen[set.tier]=seen[set.tier]+1 end end
     for tier,n in pairs(seen) do assert(n==1,class.." "..spec.name.." "..tier..": "..n) end
 end end
+
+-- PvP: a rare and an epic set for every specialization and faction, all six pieces in their slots.
+for _,side in ipairs({"a","h"}) do for class,list in pairs(NS.specs) do for _,spec in ipairs(list) do
+    local n=0
+    for name,set in pairs(NS.sets) do if set.tier=="PvP" and set.side==side and set.classes[class] and M.setSuits(spec,set) then
+        n=n+1
+        local _,pieces=next(set.shown)
+        local seen=0
+        for slot,id in pairs(pieces) do seen=seen+1; assert(D.any(id).slot==slot and D.any(id).side==side,name.." "..slot) end
+        assert(seen==6 and D.any(pieces.Head).classes,name)
+    end end
+    assert(n==2,side.." "..class.." "..spec.name..": "..n)
+end end end
+eq(M.bonusValue(NS.specs.DRUID[3].weights and {weights=NS.specs.DRUID[3].weights,role="HEALER",setPoints={}},"x",2,NS.sets["Lieutenant Commander's Refuge"].bonuses[2]),44)
 
 -- New database: one ready profile, for druids only.
 local db=M.init(nil,NS.sets)
@@ -106,16 +134,22 @@ while R.prepare() do end
 -- Every specialization of the class has a profile, and talents choose the active one.
 do
     local t=M.init(nil,NS.sets)
-    local function active() return M.active(t,"d","DRUID").name end
+    local function active(group) return M.active(t,"d","DRUID",group).name end
+    local function follow(tree) return M.follow(t,"d","DRUID",{tree},1) end
     M.seed(t,"DRUID"); M.seed(t,"MAGE")
     local names={}
     for _,k in ipairs(M.visible(t,"DRUID","d")) do names[#names+1]=t.profiles[k].name end
     assert(table.concat(names,",")=="Balance,Feral,Resto Druid,Bear",table.concat(names,","))
-    assert(M.follow(t,"d","DRUID",2) and active()=="Feral" and not M.follow(t,"d","DRUID",2))
-    M.follow(t,"d","DRUID",3); assert(active()=="Resto Druid")
-    M.select(t,"d","spec-DRUID-Balance"); assert(not M.follow(t,"d","DRUID",3) and active()=="Balance","the user's pick stays")
-    M.follow(t,"d","DRUID",2); M.select(t,"d","spec-DRUID-Bear")
-    M.follow(t,"d","DRUID",nil); M.follow(t,"d","DRUID",3); M.follow(t,"d","DRUID",2); assert(active()=="Bear","back to the last one")
+    follow(2); assert(active()=="Feral")
+    follow(3); assert(active()=="Resto Druid")
+    M.select(t,"d","spec-DRUID-Balance"); follow(3); assert(active()=="Balance","the user's pick stays")
+    follow(2); M.select(t,"d","spec-DRUID-Bear")
+    follow(nil); follow(3); follow(2); assert(active()=="Bear","back to the last one")
+    -- Primary and secondary talents have a profile each, and the user can change either.
+    assert(M.follow(t,"d","DRUID",{3,2},2) and active()=="Bear" and active(1)=="Resto Druid")
+    M.select(t,"d","spec-DRUID-Feral",2); M.select(t,"d","spec-DRUID-Balance",1); M.follow(t,"d","DRUID",{3,2},2); assert(active()=="Feral")
+    assert(M.follow(t,"d","DRUID",{3,2},1) and active()=="Balance" and active(2)=="Feral" and not M.follow(t,"d","DRUID",{3,2},1))
+    M.follow(t,"d","DRUID",{1,3},1); assert(active()=="Balance" and active(2)=="Resto Druid",active(2))
     -- A specialization keeps at least one profile, whichever it is.
     local cat="spec-DRUID-Feral"
     for _,k in ipairs(M.visible(t,"DRUID","d")) do assert(not M.canRemove(t,k,"DRUID")) end
@@ -140,6 +174,19 @@ resto.plan=e.plan
 eq(sum().bonus,101)
 e=M.evaluate(view(),"Head",278318)
 eq(e.bonusDelta,-60); assert(#e.lost==1 and e.lost[1]==5 and not e.lost.open and not e.gained)
+-- The user's number replaces the calculated one; without it the weights decide again.
+resto.setPoints[GROVE][4]=30; eq(M.bonusValue(resto,GROVE,4,NS.sets[GROVE].bonuses[4]),30)
+resto.setPoints[GROVE][4]=nil; eq(M.bonusValue(resto,GROVE,4,NS.sets[GROVE].bonuses[4]),26)
+do
+    local robe=D.any(18371)
+    eq(M.effectScore(robe,resto),14.88*2-17.14*0.7)
+    local before=M.itemScore(robe,resto); resto.adjustments[18371]=5
+    eq(M.itemScore(robe,resto),before-(14.88*2-17.14*0.7)+5); resto.adjustments[18371]=nil
+    -- Points from version 3 were added on top, so the total stays the same.
+    local t=M.init(nil,NS.sets); local p=t.profiles["resto-druid"]
+    t.version=3; p.setPoints[GROVE]={[2]=0,[4]=4,[5]=60}; M.init(t,NS.sets)
+    assert(p.setPoints[GROVE][2]==nil and p.setPoints[GROVE][4]==30 and p.setPoints[GROVE][5]==60)
+end
 -- Breaking a bonus that has no points yet is still reported.
 resto.setPoints={}
 e=M.evaluate(view(),"Head",278318)
@@ -220,7 +267,7 @@ local old={version=1,active="tier-1",nextID=4,profiles={
 -- Seeds with user points on any set count as edited, so clear the custom one here.
 old.profiles["pre-raid"].sets["My Set"]=nil
 old=M.init(old,NS.sets)
-assert(old.version==3 and not old.profiles["pre-raid"] and old.profiles["tier-1"].class=="DRUID" and old.profiles["custom-3"])
+assert(old.version==4 and not old.profiles["pre-raid"] and old.profiles["tier-1"].class=="DRUID" and old.profiles["custom-3"])
 eq(old.profiles["tier-1"].weights.spirit,3); eq(old.profiles["tier-1"].setPoints[GROVE][5],75)
 eq(old.profiles["custom-3"].setPoints["My Set"][2],12); assert(old.sets["My Set"].members[9] and old.sets["My Set"].class=="MAGE")
 assert(not old.profiles["spec-MAGE-Fire"]); eq(old.profiles["spec-MAGE-Frost"].weights.frostDamage,4)
@@ -239,6 +286,6 @@ v2.profiles["spec-DRUID-Bear"].setPoints[GROVE]={[2]=1}
 v2=M.init(v2,NS.sets)
 local count2=0; for _ in pairs(v2.profiles) do count2=count2+1 end; eq(count2,2)
 local kept,keptKey=M.active(v2,"a","DRUID")
-assert(keptKey=="resto-druid" and kept.name=="Resto Druid" and kept.adjustments[19288]==5); eq(kept.weights.spirit,2)
+assert(keptKey=="resto-druid" and kept.name=="Resto Druid" and math.abs(kept.adjustments[19288]-5-M.score(D.any(19288).effect,kept))<0.001); eq(kept.weights.spirit,2)
 assert(M.active(v2,"b","MAGE")==nil and v2.profiles["spec-DRUID-Bear"].name=="Bear")
 print("All core tests passed.")

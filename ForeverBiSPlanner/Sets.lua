@@ -32,7 +32,9 @@ local function add(name,class,tier,setID,ids,texts,shown)
         set.shown[role]=bySlot
     end
     NS.sets[name]=set
+    return set
 end
+NS.addSet=add
 add("Dreadmist Raiment","WARLOCK","T0",183,{16698,16699,16700,16701,16702,16703,16704,16705},{
     [2]={"+8 All Resistances."},
     [3]={"Increases damage and healing done by magical spells and effects by up to 18."},

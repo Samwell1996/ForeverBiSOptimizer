@@ -111,10 +111,8 @@ function R.parts(p,item,slot)
         local name,percent=(labels[key] or key):gsub(" %%$","")
         add(string.format("%.4g",n)..(percent>0 and "% " or " ")..name,M.score({[key]=n},p))
     end
-    local effect=item.effect and M.score(item.effect,p) or 0
-    add(string.format("Effect worth %.0f",effect),effect)
-    local own=p.adjustments[item.id] or 0
-    add(string.format("Your points %.0f",own),own)
+    local effect=M.effectScore(item,p)
+    add(string.format(p.adjustments[item.id] and "Effect worth %.0f (yours)" or "Effect worth %.0f",effect),effect)
     add(string.format("%.4g DPS",item.dps or 0),rest)
     table.sort(out,function(a,b)
         if a[2]~=b[2] then return a[2]>b[2] end

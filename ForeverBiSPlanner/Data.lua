@@ -22,7 +22,7 @@ end
 local function stats(text)
     if text=="" then return end
     local out={}
-    for key,n in text:gmatch("(%a+)=([%-%d%.]+)") do out[key]=tonumber(n) end
+    for key,n in text:gmatch("(%w+)=([%-%d%.]+)") do out[key]=tonumber(n) end
     return out
 end
 local field="([^\t]*)"

@@ -5,7 +5,7 @@ local methods={}
 for name in ([[SetTexture SetColorTexture SetTextColor SetJustifyH SetAutoFocus SetMaxLetters SetCursorPosition
     SetFrameStrata SetMovable SetClampedToScreen EnableMouse EnableMouseWheel RegisterForDrag RegisterForClicks StartMoving
     StopMovingOrSizing SetHighlightTexture SetAlpha SetScale SetUnit Undress TryOn SetHyperlink
-    SetTextureSliceMargins SetTextureSliceMode SetFont SetShadowOffset SetWordWrap SetTextInsets SetDrawLayer AddMaskTexture SetTexCoord]]):gmatch("%S+") do methods[name]=function() end end
+    SetTextureSliceMargins SetTextureSliceMode SetFont SetShadowOffset SetWordWrap SetTextInsets SetDrawLayer AddMaskTexture SetTexCoord HighlightText]]):gmatch("%S+") do methods[name]=function() end end
 local all={}
 local focus
 local function widget(kind,parent)
@@ -90,8 +90,10 @@ function UnitFactionGroup() return "Alliance" end
 function UnitLevel() return 60 end
 function UnitGUID() return "Player-1" end
 C_Timer={After=function(_,fn) fn() end,NewTicker=function(_,fn) local t={}; function t:Cancel() self.done=true end; for _=1,3 do fn(t) end; return t end}
-local tree=3
-C_SpecializationInfo={GetSpecializationInfo=function(i) return i,"n","d",1,"r",1,i==tree and 31 or 5 end}
+-- Two talent groups. Like the game, it answers for the first one unless the active one is passed.
+local groups,active={3,2},1
+C_SpecializationInfo={GetActiveSpecGroup=function() return active end,
+    GetSpecializationInfo=function(i,_,_,_,_,group) return i,"n","d",1,"r",1,i==groups[group or 1] and 31 or 5 end}
 local postCall
 Enum={TooltipDataType={Item=0}}
 TooltipDataProcessor={AddTooltipPostCall=function(_,fn) postCall=fn end}
@@ -116,7 +118,7 @@ C_TooltipInfo={GetHyperlink=function(v)
 end}
 
 local NS={}
-for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets","UI","Main"}) do
+for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets","PvpSets","UI","Main"}) do
     assert(loadfile("ForeverBiSPlanner/"..file..".lua"))("ForeverBiSPlanner",NS)
 end
 local events
@@ -161,8 +163,8 @@ end
 click(U.doll.slots["Trinket 2"]); dump("trinket")
 click(U.tabs.Sets)
 for _,row in ipairs(U.pages.Sets.list.rows) do if row.shown then
-    click(row); assert(not NS.sets[U.setKey] or U.pages.Sets.bonuses[4].shown and U.doll.slots.Head.item,U.setKey)
-    if U.setKey:find("Raiment") then dump("sets2") end
+    click(row); assert(not NS.sets[U.setKey] or U.pages.Sets.bonuses[2].shown and (U.doll.slots.Head.item or U.doll.slots.Waist.item),U.setKey)
+    if U.setKey:find("^Lieutenant") then dump("sets2") end
 end end
 click(U.doll.slots.Head); assert(U.tab=="Gear" and U.slot=="Head","a slot leads back to Gear")
 if class~="DRUID" then
@@ -181,7 +183,7 @@ assert(key=="resto-druid" and p.name=="Resto Druid" and named("Resto Druid") and
 local sum=number(U.doll.total.text)
 assert(number(NS.characterSum.text.text)==sum,"the same sum in Character Info")
 -- New talents change the total by themselves, and changing back restores it.
-tree=2; fire("PLAYER_TALENT_UPDATE"); assert(number(NS.characterSum.text.text)~=sum,"follows talents")
+active=2; fire("ACTIVE_TALENT_GROUP_CHANGED"); assert(NS.profile().name=="Feral"); assert(number(NS.characterSum.text.text)~=sum,"follows talents")
 NS.characterSum.scripts.OnEnter(NS.characterSum); assert(GameTooltip.lines[1]=="Feral")
 -- After the change of talents, healer gear is worth little and feral gear raises the total.
 do
@@ -201,9 +203,16 @@ do
     if UI_TEST_DUMP then print("feral total",inHealerGear,inFeralGear) end
     for slot in pairs(worn) do worn[slot]=before[slot] end
 end
-tree=3; fire("PLAYER_TALENT_UPDATE"); assert(NS.specIndex==3 and number(NS.characterSum.text.text)==sum)
+active=1; fire("ACTIVE_TALENT_GROUP_CHANGED"); assert(NS.trees[1]==3 and number(NS.characterSum.text.text)==sum)
+-- The secondary talents can be looked at and given a profile without touching the active ones.
+assert(U.talents[1].label.text=="Primary · Resto Druid" and U.talents[2].label.text=="Secondary · Feral" and U.talents[1].dot.shown and not U.talents[2].dot.shown)
+dump("talents")
+click(U.talents[2]); assert(NS.profile().name=="Feral" and number(NS.characterSum.text.text)==sum,"Character Info keeps to the active talents")
+click(named("Bear")); assert(U.talents[2].label.text=="Secondary · Bear" and U.talents[1].label.text=="Primary · Resto Druid" and number(NS.characterSum.text.text)==sum)
+active=2; fire("ACTIVE_TALENT_GROUP_CHANGED"); assert(NS.profile().name=="Bear" and U.talents[2].dot.shown and number(NS.characterSum.text.text)~=sum)
+click(named("Feral")); active=1; fire("ACTIVE_TALENT_GROUP_CHANGED"); assert(NS.profile().name=="Resto Druid" and number(NS.characterSum.text.text)==sum)
 -- The card of the worn item, and better ones below it.
-assert(g.card.best.text:find("^Best: Living Crown") and g.card.share.text=="71%",g.card.share.text)
+assert(g.card.best.text:find("^Best: Living Crown") and g.card.share.text=="80%",g.card.share.text)
 assert(g.card.name.text=="Grovekeeper Cover" and g.card.sub.text:find("Onyxia"))
 assert(g.list.rows[1].delta.text:find("^%+%d"))
 assert(g.list.rows[1].name.text~="Living Crown" or g.list.rows[1].stats.text=="73 Healing · 14 Spirit · 18 Intellect")
@@ -233,23 +242,25 @@ click(g.list.rows[2]); assert(U.slot:find("^Trinket") and g.search.text=="" and 
 type_(g.search,"278940"); assert(g.list.rows[1].name.text=="Circlet of Preserved Moments" and not g.list.rows[2].shown); type_(g.search,"")
 -- The user's points on a trinket and on a set bonus count immediately.
 click(U.doll.slots["Trinket 2"]); type_(g.card.points,"25")
-assert(p.adjustments[19288]==25 and number(U.doll.total.text)==sum+25)
+assert(p.adjustments[19288]==25 and math.abs(number(U.doll.total.text)-(sum-51+25))<=1,"replaces the calculated value")
 click(U.tabs.Sets)
 for _,row in ipairs(U.pages.Sets.list.rows) do if row.shown and row.label.text=="Grovekeeper Raiment" then click(row) end end
 for _,row in ipairs(U.pages.Sets.list.rows) do
     for _,other in ipairs({"Rage","Eclipse","Ferocity"}) do assert(not row.shown or row.label.text~="Grovekeeper "..other,"sets of other roles") end
 end
 local bonus=U.pages.Sets.bonuses[2]
-assert(bonus.points.text=="" and bonus.auto.text=="?")
-type_(bonus.points,"0"); assert(p.setPoints["Grovekeeper Raiment"][3]==0 and bonus.auto.text=="0","0 is an answer")
+assert(bonus.points.text=="?","asks for a value")
+type_(bonus.points,"0"); assert(p.setPoints["Grovekeeper Raiment"][3]==0,"0 is an answer")
 type_(bonus.points,"40"); assert(p.setPoints["Grovekeeper Raiment"][3]==40)
-assert(number(U.doll.total.text)==sum+65)
+local withPoints=number(U.doll.total.text); assert(math.abs(withPoints-(sum-51+25+40))<=1)
+type_(bonus.points,""); assert(p.setPoints["Grovekeeper Raiment"][3]==nil); bonus.points.scripts.OnEditFocusLost(bonus.points)
+assert(bonus.points.text=="?","clearing brings the calculated value back"); type_(bonus.points,"40")
 type_(bonus.points,"abc"); assert(p.setPoints["Grovekeeper Raiment"][3]==40)
 -- A background refresh keeps the text being typed.
 fire("PLAYER_EQUIPMENT_CHANGED"); assert(bonus.points.text=="abc")
 -- Weights save while typing and re-rank everything.
 click(U.tabs.Weights); type_(U.pages.Weights.fields.spirit,"0,5"); assert(p.weights.spirit==0.5)
-assert(number(U.doll.total.text)<sum+65)
+assert(number(U.doll.total.text)<withPoints)
 -- "+" adds a button on top; the new profile is active and can be renamed and deleted.
 click(plus()); choose("Druid"); choose("Restoration"); type_(U.pages.Weights.name,"My PvP")
 assert(NS.profile().name=="My PvP" and NS.profile().weights.spirit==1.5)

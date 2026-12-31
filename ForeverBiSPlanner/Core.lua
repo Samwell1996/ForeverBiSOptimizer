@@ -51,10 +51,12 @@ function M.score(stats,p)
     return total
 end
 local dpsWeight={["Off hand"]="offhandDps",Relic="rangedDps"}
+-- The user's number for an effect replaces the calculated one.
+function M.effectScore(item,p) return p.adjustments[item.id] or M.score(item.effect,p) end
 function M.itemScore(item,p,slot)
     if not item or not item.stats then return nil end
     local dps=(item.dps or 0)*(p.weights[dpsWeight[slot or item.slot] or "weaponDps"] or 0)
-    return M.score(item.stats,p)+M.score(item.effect,p)+dps+(p.adjustments[item.id] or 0)
+    return M.score(item.stats,p)+M.effectScore(item,p)+dps
 end
 function M.group(slot)
     for _,s in ipairs(M.slots) do if s[1]==slot then return s[3] or s[1] end end
@@ -64,20 +66,30 @@ function M.fits(item,slot)
 end
 -- The sets of the player's class.
 function M.eachSet(fn)
-    local function offer(key,set) if not M.class or not set.class or set.class==M.class then fn(key,set) end end
+    local side=NS.Data and NS.Data.faction
+    local function offer(key,set)
+        if (not M.class or (not set.class or set.class==M.class) and (not set.classes or set.classes[M.class]))
+            and (not side or not set.side or set.side==side) then fn(key,set) end
+    end
     for key,set in pairs(M.builtin or {}) do offer(key,set) end
     for key,set in pairs(M.db and M.db.sets or {}) do
         if not (M.builtin and M.builtin[key]) then offer(key,set) end
     end
 end
+-- A set learned from one tooltip gets all its members from the database.
+function M.complete(name,set)
+    for _,id in ipairs(NS.setMembers and NS.setMembers[name] or {}) do set.members[id]=true end
+end
 -- Whether a set was made for the profile's role. Sets learned from tooltips have no known role.
 function M.setSuits(p,set)
     return not p.role or not set.shown or set.shown.ANY~=nil or set.shown[p.role]~=nil
 end
--- Stat bonuses follow the weights; the user's points are added on top.
+-- What the weights say a set bonus is worth.
+function M.bonusScore(p,rule) return M.score(rule.stats,p)+M.score(rule.effect,p) end
+-- The user's number for a set bonus replaces the calculated one.
 function M.bonusValue(p,key,threshold,rule)
     local points=p.setPoints[key] and p.setPoints[key][threshold]
-    return M.score(rule.stats,p)+M.score(rule.effect,p)+(M.finite(points) and points or 0)
+    return M.finite(points) and points or M.bonusScore(p,rule)
 end
 -- A bonus that no stat describes, such as a shorter cooldown, is worth nothing until the user gives it points.
 function M.needsPoints(p,key,threshold,rule)
@@ -262,6 +274,22 @@ local function dropSpecs(db)
         saved.auto=nil
     end
 end
+-- Before version 4 the user's points were added to the calculated value. Keep the same totals.
+local function pointsToValues(db)
+    local function convert(own,key,auto)
+        if own[key]==0 and auto~=0 then own[key]=nil elseif own[key] then own[key]=own[key]+auto end
+    end
+    for _,p in pairs(db.profiles) do
+        for name,points in pairs(p.setPoints) do
+            local set=M.builtin[name] or db.sets[name]
+            for n,rule in pairs(set and set.bonuses or {}) do convert(points,n,M.bonusScore(p,rule)) end
+        end
+        for id in pairs(M.copy(p.adjustments)) do
+            local item=NS.Data.any(id) or p.items[id]
+            convert(p.adjustments,id,item and M.score(item.effect,p) or 0)
+        end
+    end
+end
 function M.init(db,sets)
     if type(db)~="table" then db={} end
     M.db,M.builtin=db,sets or {}
@@ -276,8 +304,15 @@ function M.init(db,sets)
         db.profiles[PRESET]=p
     end
     db.sets=db.sets or {}; db.nextID=db.nextID or 1
+    for name,set in pairs(db.sets) do M.complete(name,set) end
     for _,p in pairs(db.profiles) do fill(p) end
-    db.version=3
+    if (db.version or 0)<4 then
+        pointsToValues(db)
+        for _,saved in pairs(db.chars) do
+            saved.groups=saved.groups or {{profile=saved.profile}}; saved.profile=nil
+        end
+    end
+    db.version=4
     return db
 end
 -- Whether another profile was made for the same specialization.
@@ -327,43 +362,53 @@ local function profileFor(db,char,class,tree)
         if madeFor(db.profiles[k],class,tree) then return k end
     end
 end
--- The active profile is stored per character. Returns nil if the class has none.
-function M.active(db,char,class)
+-- Each character has a profile for its primary (1) and one for its secondary (2) talents:
+-- groups[n]={profile=key,tree=talent tree with the most points}, and group is the active one.
+local function talents(db,char,group)
     local saved=db.chars[char]
     if not saved then
-        saved={profile=db.legacyActive}; db.chars[char]=saved; db.legacyActive=nil
+        saved={groups={{profile=db.legacyActive}}}; db.chars[char]=saved; db.legacyActive=nil
     end
-    if not usable(db.profiles[saved.profile or ""],class,char) then
-        saved.profile=saved.spec and profileFor(db,char,class,saved.spec) or M.visible(db,class,char)[1]
+    saved.groups=saved.groups or {}
+    group=group or saved.group or 1
+    saved.groups[group]=saved.groups[group] or {}
+    return saved.groups[group],saved
+end
+-- The profile of a talent group, the active one by default. Returns nil if the class has none.
+function M.active(db,char,class,group)
+    local own=talents(db,char,group)
+    if not usable(db.profiles[own.profile or ""],class,char) then
+        own.profile=own.tree and profileFor(db,char,class,own.tree) or M.visible(db,class,char)[1]
     end
-    return saved.profile and db.profiles[saved.profile],saved.profile
+    return own.profile and db.profiles[own.profile],own.profile
 end
--- What the user picks stays until the talents change to another specialization.
-function M.select(db,char,key)
-    local saved=db.chars[char] or {}
-    db.chars[char]=saved
-    saved.profile=key
-    if saved.spec then saved.last=saved.last or {}; saved.last[saved.spec]=key end
+-- What the user picks for a talent group stays until its talents change to another specialization.
+function M.select(db,char,key,group)
+    local own,saved=talents(db,char,group)
+    own.profile=key
+    if own.tree then saved.last=saved.last or {}; saved.last[own.tree]=key end
 end
--- Call with the talent tree that has the most points. Switches to a profile for it, if there is one.
--- Returns true if the tree changed.
-function M.follow(db,char,class,tree)
-    if not tree then return false end
-    local p=M.active(db,char,class)
-    local saved=db.chars[char]
-    if saved.spec==tree then return false end
-    local first=saved.spec==nil
-    saved.spec=tree
-    -- A profile without a specialization was chosen on purpose before talents were followed.
-    if first and p and (not p.base or p.class~=class) then return true end
-    if madeFor(p,class,tree) then return true end
-    local key=profileFor(db,char,class,tree)
-    if key then saved.profile=key
-    elseif p and p.class~=class then saved.profile=nil end
-    return true
+-- Call with the talent tree of each group and the active group. A group whose tree changed gets a profile
+-- made for it. Returns true if the active group changed.
+function M.follow(db,char,class,trees,active)
+    for group=1,2 do
+        local tree=trees[group]
+        local own=talents(db,char,group)
+        if tree and own.tree~=tree then
+            local first,p=own.tree==nil,db.profiles[own.profile or ""]
+            own.tree=tree
+            -- A profile without a specialization was chosen on purpose before talents were followed.
+            local keep=first and p and (not p.base or p.class~=class)
+            if not keep and not madeFor(p,class,tree) then own.profile=profileFor(db,char,class,tree) end
+        end
+    end
+    local _,saved=talents(db,char,1)
+    local changed=(saved.group or 1)~=active
+    saved.group=active
+    return changed
 end
 -- spec is a starting point from NS.specs, or nil for an empty profile.
-function M.create(db,char,spec,name,class)
+function M.create(db,char,spec,name,class,group)
     while db.profiles["custom-"..db.nextID] do db.nextID=db.nextID+1 end
     local key="custom-"..db.nextID
     local taken,plain,n={},name,1
@@ -372,7 +417,7 @@ function M.create(db,char,spec,name,class)
     local p=fill{name=name,class=class,char=char,base=spec and spec.name,role=spec and spec.role,
         source=spec and (spec.source or "WoWSims Forever"),weights=M.copy(spec and spec.weights),order=db.nextID}
     db.nextID=db.nextID+1
-    db.profiles[key]=p; M.select(db,char,key)
+    db.profiles[key]=p; M.select(db,char,key,group)
     return p,key
 end
 -- The last profile of a specialization stays.
@@ -382,5 +427,7 @@ function M.canRemove(db,key,class)
 end
 function M.remove(db,key)
     db.profiles[key]=nil
-    for _,saved in pairs(db.chars) do if saved.profile==key then saved.profile=nil end end
+    for _,saved in pairs(db.chars) do
+        for _,own in pairs(saved.groups or {}) do if own.profile==key then own.profile=nil end end
+    end
 end

@@ -104,7 +104,7 @@ function I.discoverSet(id,lines)
     end
     if not name or not next(bonuses) or not NS.db or NS.sets[name] then return end
     local set=NS.db.sets[name] or {members={},bonuses={}}
-    NS.db.sets[name]=set; set.members[id]=true
+    NS.db.sets[name]=set; set.members[id]=true; NS.Core.complete(name,set)
     for threshold,texts in pairs(bonuses) do
         if not set.bonuses[threshold] then
             set.bonuses[threshold]={label=table.concat(texts,"\n"),stats=I.parse(texts)}

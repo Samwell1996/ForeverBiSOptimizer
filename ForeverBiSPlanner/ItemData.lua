@@ -505,17 +505,17 @@ NS.itemData=[[
 7533	Cabalist Cloak	2	Back		s	39				armor=29		World Drop
 7534	Cabalist Bracers	2	Wrists	A2	s	40				armor=53		World Drop
 7535	Cabalist Belt	2	Waist	A2	s	41				armor=70		World Drop
-7536	Champion's Wall Shield	2	Off hand	W7	s	43				armor=1493,blockValue=23		PvP
+7536	Champion's Wall Shield	2	Off hand	W7	sh	43				armor=1493,blockValue=23		PvP
 7537	Gothic Shield	2	Off hand	W7	s	44				armor=1521,blockValue=23		World Drop
-7538	Champion's Armor	2	Chest	A3	s	43				armor=263		PvP
-7539	Champion's Leggings	2	Legs	A3	s	43				armor=230		PvP
-7540	Champion's Helmet	2	Head	A3	s	42				armor=210		PvP
-7541	Champion's Gauntlets	2	Hands	A3	s	41				armor=158		PvP
-7542	Champion's Greaves	2	Feet	A3	s	41				armor=174		Stone Keeper - Uldaman
-7543	Champion's Pauldrons	2	Shoulders	A3	s	42				armor=194		PvP
-7544	Champion's Cape	2	Back		s	39				armor=29		PvP
-7545	Champion's Bracers	2	Wrists	A3	s	40				armor=109		PvP
-7546	Champion's Girdle	2	Waist	A3	s	41				armor=143		PvP
+7538	Champion's Armor	2	Chest	A3	sh	43				armor=263		PvP
+7539	Champion's Leggings	2	Legs	A3	sh	43				armor=230		PvP
+7540	Champion's Helmet	2	Head	A3	sh	42				armor=210		PvP
+7541	Champion's Gauntlets	2	Hands	A3	sh	41				armor=158		PvP
+7542	Champion's Greaves	2	Feet	A3	sh	41				armor=174		Stone Keeper - Uldaman
+7543	Champion's Pauldrons	2	Shoulders	A3	sh	42				armor=194		PvP
+7544	Champion's Cape	2	Back		sh	39				armor=29		PvP
+7545	Champion's Bracers	2	Wrists	A3	sh	40				armor=109		PvP
+7546	Champion's Girdle	2	Waist	A3	sh	41				armor=143		PvP
 7552	Falcon's Hook	2	Ring			39				agility=9,strength=3		World Drop
 7553	Band of the Unicorn	2	Ring			43				healing=13,spellDamage=13		World Drop
 7555	Regal Star	2	Off hand	W5	s	40						World Drop
@@ -2755,7 +2755,7 @@ NS.itemData=[[
 15235	Crescent Edge	2	Main hand	W1	1s	43			28.57			World Drop
 15236	Moon Cleaver	2	Main hand	W1	1s	47			30.91			World Drop
 15237	Corpse Harvester	2	Main hand	W1	1s	50			32.69			World Drop
-15238	Warlord's Axe	2	Main hand	W1	1s	53			34.57			PvP
+15238	Warlord's Axe	2	Main hand	W1	1sh	53			34.57			PvP
 15239	Felstone Reaver	2	Main hand	W1	1s	56			36.5			World Drop
 15240	Demon's Claw	2	Main hand	W1	1s	59			38.26			World Drop
 15244	Razor Blade	2	Main hand	W2	1s	37			23.82			World Drop
@@ -3056,108 +3056,108 @@ NS.itemData=[[
 16337	Sergeant Major's Cape	3	Back		u	55				agility=8,armor=43,intellect=8,spirit=8,stamina=8,strength=8		PvP
 16341	Sergeant's Cloak	3	Back		u	45				armor=96,stamina=14		PvP
 16342	Sergeant's Cape	3	Back		u	58				armor=115,stamina=17		PvP
-16367	Knight-Captain's Silk Sash	3	Waist	A1	u	55	8			armor=48,intellect=17,spirit=10,stamina=10		PvP
-16369	Knight-Lieutenant's Silk Boots	3	Feet	A1	u	58	8			armor=61,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
-16370	Knight-Captain's Silk Cuffs	3	Wrists	A1	u	55	8			armor=37,intellect=7,spirit=3,stamina=15		PvP
-16391	Knight-Lieutenant's Silk Gloves	3	Hands	A1	u?	58	8			armor=56,healing=21,spellDamage=21,stamina=11		PvP
-16392	Knight-Lieutenant's Leather Boots	3	Feet	A2	u?	58	4			agility=11,armor=121,stamina=18		PvP
-16393	Knight-Lieutenant's Dragonhide Footwraps	3	Feet	A2	u	58	11			agility=5,armor=121,healing=14,intellect=5,spellDamage=14,spirit=5,stamina=12,strength=12		PvP
-16394	Knight-Captain's Leather Bracers	3	Wrists	A2	u	55	4			agility=15,armor=74,stamina=9		PvP
-16395	Knight-Captain's Dragonhide Armsplints	3	Wrists	A2	u	55	11			armor=74,intellect=10,stamina=14		PvP
-16396	Knight-Lieutenant's Leather Gauntlets	3	Hands	A2	u	58	4			agility=10,armor=110,attackPower=32,stamina=15		PvP
-16397	Knight-Lieutenant's Dragonhide Gloves	3	Hands	A2	u?	58	11			agility=12,armor=110,stamina=12,strength=12		PvP
-16398	Knight-Captain's Leather Belt	3	Waist	A2	u	55	4			agility=15,armor=95,stamina=14,strength=9		PvP
-16399	Knight-Captain's Dragonhide Girdle	3	Waist	A2	u	55	11			armor=95,intellect=15,spirit=8,stamina=10,strength=5		PvP
-16400	Knight-Captain's Chain Girdle	3	Waist	A3	u	55	3			agility=14,armor=199,intellect=9,stamina=15		PvP
-16401	Knight-Lieutenant's Chain Boots	3	Feet	A3	u	58	3			agility=10,armor=255,dodge=1,stamina=17		PvP
-16402	Knight-Captain's Chain Armguards	3	Wrists	A3	u	55	3			agility=17,armor=155,strength=5		PvP
-16403	Knight-Lieutenant's Chain Gauntlets	3	Hands	A3	u?	58	3			agility=11,armor=231,stamina=18		PvP
-16405	Knight-Lieutenant's Plate Boots	3	Feet	A4	u	58	1			agility=5,armor=452,stamina=23,strength=8		PvP
-16406	Knight-Lieutenant's Plate Gauntlets	3	Hands	A4	u?	58	1			armor=410,stamina=15,strength=16		PvP
-16409	Knight-Lieutenant's Lamellar Sabatons	3	Feet	A4	u	58	2			agility=6,armor=452,intellect=7,stamina=16,strength=15		PvP
-16410	Knight-Lieutenant's Lamellar Gauntlets	3	Hands	A4	u?	58	2			armor=410,stamina=16,strength=15		PvP
-16411	Knight-Captain's Lamellar Cinch	3	Waist	A4	u	55	2			armor=353,intellect=10,spirit=9,stamina=15,strength=9		PvP
-16412	Knight-Captain's Lamellar Armsplints	3	Wrists	A4	u	55	2			armor=274,intellect=7,stamina=13,strength=7		PvP
-16413	Knight-Captain's Silk Raiment	3	Chest	A1	u	58	8			armor=89,crit=1,intellect=20,stamina=20		PvP
-16414	Knight-Captain's Silk Leggings	3	Legs	A1	u	58	8			armor=78,healing=19,intellect=13,spellDamage=19,spirit=16,stamina=16		PvP
-16415	Lieutenant Commander's Silk Spaulders	3	Shoulders	A1	u	58	8			armor=67,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
-16416	Lieutenant Commander's Crown	3	Head	A1	u	58	8			armor=73,crit=1,intellect=16,spirit=16,stamina=16		PvP
-16417	Knight-Captain's Leather Armor	3	Chest	A2	u	58	4			agility=13,armor=176,crit=1,stamina=25		PvP
-16418	Lieutenant Commander's Leather Veil	3	Head	A2	u	58	4			armor=143,attackPower=12,dodge=1,hit=1,stamina=26		PvP
-16419	Knight-Captain's Leather Legguards	3	Legs	A2	u	58	4			armor=154,crit=2,stamina=13,strength=7		PvP
-16420	Lieutenant Commander's Leather Spaulders	3	Shoulders	A2	u	58	4			agility=7,armor=132,attackPower=12,stamina=23		PvP
-16421	Knight-Captain's Dragonhide Tunic	3	Chest	A2	u	58	11			agility=9,armor=176,crit=1,healing=16,intellect=8,spellDamage=16,stamina=14,strength=13		PvP
-16422	Knight-Captain's Dragonhide Leggings	3	Legs	A2	u	58	11			agility=12,armor=154,attackPower=18,dodge=1,intellect=9,spirit=12,stamina=12,strength=12		PvP
-16423	Lieutenant Commander's Dragonhide Epaulets	3	Shoulders	A2	u	58	11			agility=10,armor=132,healing=8,intellect=6,spellDamage=8,spirit=10,stamina=10,strength=10		PvP
-16424	Lieutenant Commander's Dragonhide Shroud	3	Head	A2	u	58	11			agility=11,armor=143,attackPower=16,healing=13,intellect=11,spellDamage=13,spirit=9,stamina=16,strength=11		PvP
-16425	Knight-Captain's Chain Hauberk	3	Chest	A3	u	58	3			agility=16,armor=370,attackPower=26,crit=1,stamina=18		PvP
-16426	Knight-Captain's Chain Leggings	3	Legs	A3	u	58	3			agility=18,armor=324,crit=1,dodge=1,stamina=17		PvP
-16427	Lieutenant Commander's Chain Pauldrons	3	Shoulders	A3	u	58	3			agility=10,armor=278,attackPower=12,stamina=20		PvP
-16428	Lieutenant Commander's Chain Helmet	3	Head	A3	u	58	3			agility=15,armor=301,attackPower=12,intellect=10,stamina=24		PvP
-16429	Lieutenant Commander's Plate Helm	3	Head	A4	u	58	1			agility=8,armor=534,stamina=31,strength=9		PvP
-16430	Knight-Captain's Plate Chestguard	3	Chest	A4	u	58	1			agility=6,armor=657,crit=1,stamina=25,strength=9		PvP
-16431	Knight-Captain's Plate Leggings	3	Legs	A4	u	58	1			armor=575,crit=2,stamina=13,strength=7		PvP
-16432	Lieutenant Commander's Plate Pauldrons	3	Shoulders	A4	u	58	1			agility=6,armor=493,stamina=23,strength=7		PvP
-16433	Knight-Captain's Lamellar Breastplate	3	Chest	A4	u	58	2			agility=8,armor=657,crit=1,stamina=25,strength=9		PvP
-16434	Lieutenant Commander's Lamellar Headguard	3	Head	A4	u	58	2			agility=8,armor=534,stamina=31,strength=9		PvP
-16435	Knight-Captain's Lamellar Leggings	3	Legs	A4	u	58	2			armor=575,crit=2,stamina=13,strength=7		PvP
-16436	Lieutenant Commander's Lamellar Shoulders	3	Shoulders	A4	u	58	2			agility=12,armor=493,intellect=7,spirit=5,stamina=12,strength=12		PvP
-16438	Marshal's Silk Bracers	4	Wrists	A1	u	60	8			armor=44,intellect=19,spirit=10,stamina=10		PvP
-16439	Marshal's Silk Sash	4	Waist	A1	u	60	8			armor=56,intellect=23,spirit=15,stamina=15		PvP
-16445	Marshal's Dragonhide Bracers	4	Wrists	A2	u	60	11			armor=86,intellect=19,spirit=10,stamina=10		PvP
-16447	Marshal's Dragonhide Waistguard	4	Waist	A2	u	60	11			armor=111,intellect=25,spirit=10,stamina=18		PvP
-16458	Marshal's Leather Cinch	4	Waist	A2	u	60	4			agility=15,armor=111,stamina=11,strength=26		PvP
-16460	Marshal's Leather Armsplints	4	Wrists	A2	u	60	4			agility=19,armor=86,stamina=10,strength=10		PvP
-16461	Marshal's Chain Bracers	4	Wrists	A3	u	60	3			agility=20,armor=182,intellect=7,stamina=10		PvP
-16464	Marshal's Chain Girdle	4	Waist	A3	u	60	3			agility=18,armor=234,intellect=18,stamina=18,strength=5		PvP
-16469	Marshal's Lamellar Armguards	4	Wrists	A4	u	60	2			armor=323,intellect=4,stamina=19,strength=14		PvP
-16470	Marshal's Lamellar Belt	4	Waist	A4	u	60	2			agility=8,armor=415,intellect=16,spirit=16,stamina=16,strength=8		PvP
-16481	Marshal's Plate Bracers	4	Wrists	A4	u	60	1			agility=7,armor=323,stamina=17,strength=17		PvP
-16482	Marshal's Plate Girdle	4	Waist	A4	u	60	1			agility=12,armor=415,stamina=15,strength=25		PvP
+16367	Knight-Captain's Silk Sash	3	Waist	A1	ua	55	8			armor=48,intellect=17,spirit=10,stamina=10		PvP
+16369	Knight-Lieutenant's Silk Boots	3	Feet	A1	ua	58	8			armor=61,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
+16370	Knight-Captain's Silk Cuffs	3	Wrists	A1	ua	55	8			armor=37,intellect=7,spirit=3,stamina=15		PvP
+16391	Knight-Lieutenant's Silk Gloves	3	Hands	A1	ua?	58	8			armor=56,healing=21,spellDamage=21,stamina=11		PvP
+16392	Knight-Lieutenant's Leather Boots	3	Feet	A2	ua?	58	4			agility=11,armor=121,stamina=18		PvP
+16393	Knight-Lieutenant's Dragonhide Footwraps	3	Feet	A2	ua	58	11			agility=5,armor=121,healing=14,intellect=5,spellDamage=14,spirit=5,stamina=12,strength=12		PvP
+16394	Knight-Captain's Leather Bracers	3	Wrists	A2	ua	55	4			agility=15,armor=74,stamina=9		PvP
+16395	Knight-Captain's Dragonhide Armsplints	3	Wrists	A2	ua	55	11			armor=74,intellect=10,stamina=14		PvP
+16396	Knight-Lieutenant's Leather Gauntlets	3	Hands	A2	ua	58	4			agility=10,armor=110,attackPower=32,stamina=15		PvP
+16397	Knight-Lieutenant's Dragonhide Gloves	3	Hands	A2	ua?	58	11			agility=12,armor=110,stamina=12,strength=12		PvP
+16398	Knight-Captain's Leather Belt	3	Waist	A2	ua	55	4			agility=15,armor=95,stamina=14,strength=9		PvP
+16399	Knight-Captain's Dragonhide Girdle	3	Waist	A2	ua	55	11			armor=95,intellect=15,spirit=8,stamina=10,strength=5		PvP
+16400	Knight-Captain's Chain Girdle	3	Waist	A3	ua	55	3			agility=14,armor=199,intellect=9,stamina=15		PvP
+16401	Knight-Lieutenant's Chain Boots	3	Feet	A3	ua	58	3			agility=10,armor=255,dodge=1,stamina=17		PvP
+16402	Knight-Captain's Chain Armguards	3	Wrists	A3	ua	55	3			agility=17,armor=155,strength=5		PvP
+16403	Knight-Lieutenant's Chain Gauntlets	3	Hands	A3	ua?	58	3			agility=11,armor=231,stamina=18		PvP
+16405	Knight-Lieutenant's Plate Boots	3	Feet	A4	ua	58	1			agility=5,armor=452,stamina=23,strength=8		PvP
+16406	Knight-Lieutenant's Plate Gauntlets	3	Hands	A4	ua?	58	1			armor=410,stamina=15,strength=16		PvP
+16409	Knight-Lieutenant's Lamellar Sabatons	3	Feet	A4	ua	58	2			agility=6,armor=452,intellect=7,stamina=16,strength=15		PvP
+16410	Knight-Lieutenant's Lamellar Gauntlets	3	Hands	A4	ua?	58	2			armor=410,stamina=16,strength=15		PvP
+16411	Knight-Captain's Lamellar Cinch	3	Waist	A4	ua	55	2			armor=353,intellect=10,spirit=9,stamina=15,strength=9		PvP
+16412	Knight-Captain's Lamellar Armsplints	3	Wrists	A4	ua	55	2			armor=274,intellect=7,stamina=13,strength=7		PvP
+16413	Knight-Captain's Silk Raiment	3	Chest	A1	ua	58	8			armor=89,crit=1,intellect=20,stamina=20		PvP
+16414	Knight-Captain's Silk Leggings	3	Legs	A1	ua	58	8			armor=78,healing=19,intellect=13,spellDamage=19,spirit=16,stamina=16		PvP
+16415	Lieutenant Commander's Silk Spaulders	3	Shoulders	A1	ua	58	8			armor=67,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
+16416	Lieutenant Commander's Crown	3	Head	A1	ua	58	8			armor=73,crit=1,intellect=16,spirit=16,stamina=16		PvP
+16417	Knight-Captain's Leather Armor	3	Chest	A2	ua	58	4			agility=13,armor=176,crit=1,stamina=25		PvP
+16418	Lieutenant Commander's Leather Veil	3	Head	A2	ua	58	4			armor=143,attackPower=12,dodge=1,hit=1,stamina=26		PvP
+16419	Knight-Captain's Leather Legguards	3	Legs	A2	ua	58	4			armor=154,crit=2,stamina=13,strength=7		PvP
+16420	Lieutenant Commander's Leather Spaulders	3	Shoulders	A2	ua	58	4			agility=7,armor=132,attackPower=12,stamina=23		PvP
+16421	Knight-Captain's Dragonhide Tunic	3	Chest	A2	ua	58	11			agility=9,armor=176,crit=1,healing=16,intellect=8,spellDamage=16,stamina=14,strength=13		PvP
+16422	Knight-Captain's Dragonhide Leggings	3	Legs	A2	ua	58	11			agility=12,armor=154,attackPower=18,dodge=1,intellect=9,spirit=12,stamina=12,strength=12		PvP
+16423	Lieutenant Commander's Dragonhide Epaulets	3	Shoulders	A2	ua	58	11			agility=10,armor=132,healing=8,intellect=6,spellDamage=8,spirit=10,stamina=10,strength=10		PvP
+16424	Lieutenant Commander's Dragonhide Shroud	3	Head	A2	ua	58	11			agility=11,armor=143,attackPower=16,healing=13,intellect=11,spellDamage=13,spirit=9,stamina=16,strength=11		PvP
+16425	Knight-Captain's Chain Hauberk	3	Chest	A3	ua	58	3			agility=16,armor=370,attackPower=26,crit=1,stamina=18		PvP
+16426	Knight-Captain's Chain Leggings	3	Legs	A3	ua	58	3			agility=18,armor=324,crit=1,dodge=1,stamina=17		PvP
+16427	Lieutenant Commander's Chain Pauldrons	3	Shoulders	A3	ua	58	3			agility=10,armor=278,attackPower=12,stamina=20		PvP
+16428	Lieutenant Commander's Chain Helmet	3	Head	A3	ua	58	3			agility=15,armor=301,attackPower=12,intellect=10,stamina=24		PvP
+16429	Lieutenant Commander's Plate Helm	3	Head	A4	ua	58	1			agility=8,armor=534,stamina=31,strength=9		PvP
+16430	Knight-Captain's Plate Chestguard	3	Chest	A4	ua	58	1			agility=6,armor=657,crit=1,stamina=25,strength=9		PvP
+16431	Knight-Captain's Plate Leggings	3	Legs	A4	ua	58	1			armor=575,crit=2,stamina=13,strength=7		PvP
+16432	Lieutenant Commander's Plate Pauldrons	3	Shoulders	A4	ua	58	1			agility=6,armor=493,stamina=23,strength=7		PvP
+16433	Knight-Captain's Lamellar Breastplate	3	Chest	A4	ua	58	2			agility=8,armor=657,crit=1,stamina=25,strength=9		PvP
+16434	Lieutenant Commander's Lamellar Headguard	3	Head	A4	ua	58	2			agility=8,armor=534,stamina=31,strength=9		PvP
+16435	Knight-Captain's Lamellar Leggings	3	Legs	A4	ua	58	2			armor=575,crit=2,stamina=13,strength=7		PvP
+16436	Lieutenant Commander's Lamellar Shoulders	3	Shoulders	A4	ua	58	2			agility=12,armor=493,intellect=7,spirit=5,stamina=12,strength=12		PvP
+16438	Marshal's Silk Bracers	4	Wrists	A1	ua	60	8			armor=44,intellect=19,spirit=10,stamina=10		PvP
+16439	Marshal's Silk Sash	4	Waist	A1	ua	60	8			armor=56,intellect=23,spirit=15,stamina=15		PvP
+16445	Marshal's Dragonhide Bracers	4	Wrists	A2	ua	60	11			armor=86,intellect=19,spirit=10,stamina=10		PvP
+16447	Marshal's Dragonhide Waistguard	4	Waist	A2	ua	60	11			armor=111,intellect=25,spirit=10,stamina=18		PvP
+16458	Marshal's Leather Cinch	4	Waist	A2	ua	60	4			agility=15,armor=111,stamina=11,strength=26		PvP
+16460	Marshal's Leather Armsplints	4	Wrists	A2	ua	60	4			agility=19,armor=86,stamina=10,strength=10		PvP
+16461	Marshal's Chain Bracers	4	Wrists	A3	ua	60	3			agility=20,armor=182,intellect=7,stamina=10		PvP
+16464	Marshal's Chain Girdle	4	Waist	A3	ua	60	3			agility=18,armor=234,intellect=18,stamina=18,strength=5		PvP
+16469	Marshal's Lamellar Armguards	4	Wrists	A4	ua	60	2			armor=323,intellect=4,stamina=19,strength=14		PvP
+16470	Marshal's Lamellar Belt	4	Waist	A4	ua	60	2			agility=8,armor=415,intellect=16,spirit=16,stamina=16,strength=8		PvP
+16481	Marshal's Plate Bracers	4	Wrists	A4	ua	60	1			agility=7,armor=323,stamina=17,strength=17		PvP
+16482	Marshal's Plate Girdle	4	Waist	A4	ua	60	1			agility=12,armor=415,stamina=15,strength=25		PvP
 16486	First Sergeant's Silk Cuffs	3	Wrists	A1	u	58	5,8,9			armor=39,intellect=7,stamina=17		PvP
-16488	Legionnaire's Silk Belt	3	Waist	A1	u	55	8			armor=48,intellect=17,spirit=10,stamina=10		PvP
-16493	Legionnaire's Dragonhide Armguards	3	Wrists	A2	u	55	11			armor=74,intellect=10,stamina=14		PvP
-16494	Blood Guard's Dragonhide Boots	3	Feet	A2	u	58	11			agility=5,armor=121,healing=14,intellect=5,spellDamage=14,spirit=5,stamina=12,strength=12		PvP
-16495	Legionnaire's Dragonhide Waistband	3	Waist	A2	u	55	11			armor=95,intellect=15,spirit=8,stamina=10,strength=5		PvP
-16496	Blood Guard's Dragonhide Gauntlets	3	Hands	A2	u?	58	11			agility=12,armor=110,stamina=12,strength=12		PvP
+16488	Legionnaire's Silk Belt	3	Waist	A1	uh	55	8			armor=48,intellect=17,spirit=10,stamina=10		PvP
+16493	Legionnaire's Dragonhide Armguards	3	Wrists	A2	uh	55	11			armor=74,intellect=10,stamina=14		PvP
+16494	Blood Guard's Dragonhide Boots	3	Feet	A2	uh	58	11			agility=5,armor=121,healing=14,intellect=5,spellDamage=14,spirit=5,stamina=12,strength=12		PvP
+16495	Legionnaire's Dragonhide Waistband	3	Waist	A2	uh	55	11			armor=95,intellect=15,spirit=8,stamina=10,strength=5		PvP
+16496	Blood Guard's Dragonhide Gauntlets	3	Hands	A2	uh?	58	11			agility=12,armor=110,stamina=12,strength=12		PvP
 16497	First Sergeant's Leather Armguards	3	Wrists	A2	u	58	4			agility=7,armor=77,stamina=17		PvP
-16500	Legionnaire's Leather Girdle	3	Waist	A2	u	55	4			agility=15,armor=95,stamina=14,strength=9		PvP
-16501	Champion's Dragonhide Spaulders	3	Shoulders	A2	u	58	11			agility=10,armor=132,healing=8,intellect=6,spellDamage=8,spirit=10,stamina=10,strength=10		PvP
-16502	Legionnaire's Dragonhide Trousers	3	Legs	A2	u	58	11			agility=12,armor=154,attackPower=18,dodge=1,intellect=9,spirit=12,stamina=12,strength=12		PvP
-16503	Champion's Dragonhide Helm	3	Head	A2	u	58	11			agility=11,armor=143,attackPower=16,healing=13,intellect=11,spellDamage=13,spirit=9,stamina=16,strength=11		PvP
-16504	Legionnaire's Dragonhide Breastplate	3	Chest	A2	u	58	11			agility=9,armor=176,crit=1,healing=16,intellect=8,spellDamage=16,stamina=14,strength=13		PvP
-16509	Blood Guard's Plate Boots	3	Feet	A4	u	58	1			agility=5,armor=452,stamina=23,strength=8		PvP
-16510	Blood Guard's Plate Gloves	3	Hands	A4	u?	58	1			armor=410,stamina=15,strength=16		PvP
-16513	Legionnaire's Plate Armor	3	Chest	A4	u	58	1			agility=6,armor=657,crit=1,stamina=25,strength=9		PvP
-16514	Champion's Plate Headguard	3	Head	A4	u	58	1			agility=8,armor=534,stamina=31,strength=9		PvP
-16515	Legionnaire's Plate Legguards	3	Legs	A4	u	58	1			armor=575,crit=2,stamina=13,strength=7		PvP
-16516	Champion's Plate Pauldrons	3	Shoulders	A4	u	58	1			agility=6,armor=493,stamina=23,strength=7		PvP
-16517	Legionnaire's Chain Bracers	3	Wrists	A3	u	55	3			agility=17,armor=155,strength=5		PvP
-16518	Blood Guard's Mail Walkers	3	Feet	A3	u?	58	7			armor=255,healing=14,intellect=10,spellDamage=14,stamina=14		PvP
-16519	Blood Guard's Mail Grips	3	Hands	A3	u	58	7			armor=231,healing=19,intellect=7,spellDamage=19,stamina=15,strength=6		PvP
-16521	Champion's Mail Helm	3	Head	A3	u	58	7			armor=301,crit=1,intellect=9,stamina=25,strength=8		PvP
-16522	Legionnaire's Mail Chestpiece	3	Chest	A3	u	58	7			armor=370,crit=1,intellect=20,stamina=20		PvP
-16523	Legionnaire's Mail Leggings	3	Legs	A3	u	58	7			agility=5,armor=324,healing=25,intellect=11,spellDamage=25,stamina=20		PvP
-16524	Champion's Mail Shoulders	3	Shoulders	A3	u	58	7			agility=5,armor=278,healing=6,intellect=15,spellDamage=6,stamina=16,strength=5		PvP
-16525	Legionnaire's Chain Breastplate	3	Chest	A3	u	58	3			agility=16,armor=370,attackPower=26,crit=1,stamina=18		PvP
-16527	Legionnaire's Chain Leggings	3	Legs	A3	u	58	3			agility=18,armor=324,crit=1,dodge=1,stamina=17		PvP
-16528	Champion's Chain Pauldrons	3	Shoulders	A3	u	58	3			agility=10,armor=278,attackPower=12,stamina=20		PvP
-16529	Legionnaire's Chain Girdle	3	Waist	A3	u	55	3			agility=14,armor=199,intellect=9,stamina=15		PvP
-16530	Blood Guard's Chain Gauntlets	3	Hands	A3	u?	58	3			agility=11,armor=231,stamina=18		PvP
-16531	Blood Guard's Chain Boots	3	Feet	A3	u	58	3			agility=10,armor=255,dodge=1,stamina=17		PvP
+16500	Legionnaire's Leather Girdle	3	Waist	A2	uh	55	4			agility=15,armor=95,stamina=14,strength=9		PvP
+16501	Champion's Dragonhide Spaulders	3	Shoulders	A2	uh	58	11			agility=10,armor=132,healing=8,intellect=6,spellDamage=8,spirit=10,stamina=10,strength=10		PvP
+16502	Legionnaire's Dragonhide Trousers	3	Legs	A2	uh	58	11			agility=12,armor=154,attackPower=18,dodge=1,intellect=9,spirit=12,stamina=12,strength=12		PvP
+16503	Champion's Dragonhide Helm	3	Head	A2	uh	58	11			agility=11,armor=143,attackPower=16,healing=13,intellect=11,spellDamage=13,spirit=9,stamina=16,strength=11		PvP
+16504	Legionnaire's Dragonhide Breastplate	3	Chest	A2	uh	58	11			agility=9,armor=176,crit=1,healing=16,intellect=8,spellDamage=16,stamina=14,strength=13		PvP
+16509	Blood Guard's Plate Boots	3	Feet	A4	uh	58	1			agility=5,armor=452,stamina=23,strength=8		PvP
+16510	Blood Guard's Plate Gloves	3	Hands	A4	uh?	58	1			armor=410,stamina=15,strength=16		PvP
+16513	Legionnaire's Plate Armor	3	Chest	A4	uh	58	1			agility=6,armor=657,crit=1,stamina=25,strength=9		PvP
+16514	Champion's Plate Headguard	3	Head	A4	uh	58	1			agility=8,armor=534,stamina=31,strength=9		PvP
+16515	Legionnaire's Plate Legguards	3	Legs	A4	uh	58	1			armor=575,crit=2,stamina=13,strength=7		PvP
+16516	Champion's Plate Pauldrons	3	Shoulders	A4	uh	58	1			agility=6,armor=493,stamina=23,strength=7		PvP
+16517	Legionnaire's Chain Bracers	3	Wrists	A3	uh	55	3			agility=17,armor=155,strength=5		PvP
+16518	Blood Guard's Mail Walkers	3	Feet	A3	uh?	58	7			armor=255,healing=14,intellect=10,spellDamage=14,stamina=14		PvP
+16519	Blood Guard's Mail Grips	3	Hands	A3	uh	58	7			armor=231,healing=19,intellect=7,spellDamage=19,stamina=15,strength=6		PvP
+16521	Champion's Mail Helm	3	Head	A3	uh	58	7			armor=301,crit=1,intellect=9,stamina=25,strength=8		PvP
+16522	Legionnaire's Mail Chestpiece	3	Chest	A3	uh	58	7			armor=370,crit=1,intellect=20,stamina=20		PvP
+16523	Legionnaire's Mail Leggings	3	Legs	A3	uh	58	7			agility=5,armor=324,healing=25,intellect=11,spellDamage=25,stamina=20		PvP
+16524	Champion's Mail Shoulders	3	Shoulders	A3	uh	58	7			agility=5,armor=278,healing=6,intellect=15,spellDamage=6,stamina=16,strength=5		PvP
+16525	Legionnaire's Chain Breastplate	3	Chest	A3	uh	58	3			agility=16,armor=370,attackPower=26,crit=1,stamina=18		PvP
+16527	Legionnaire's Chain Leggings	3	Legs	A3	uh	58	3			agility=18,armor=324,crit=1,dodge=1,stamina=17		PvP
+16528	Champion's Chain Pauldrons	3	Shoulders	A3	uh	58	3			agility=10,armor=278,attackPower=12,stamina=20		PvP
+16529	Legionnaire's Chain Girdle	3	Waist	A3	uh	55	3			agility=14,armor=199,intellect=9,stamina=15		PvP
+16530	Blood Guard's Chain Gauntlets	3	Hands	A3	uh?	58	3			agility=11,armor=231,stamina=18		PvP
+16531	Blood Guard's Chain Boots	3	Feet	A3	uh	58	3			agility=10,armor=255,dodge=1,stamina=17		PvP
 16532	First Sergeant's Mail Wristguards	3	Wrists	A3	u	58	3,7			armor=162,intellect=7,stamina=17		PvP
-16537	General's Silk Sash	4	Waist	A1	u	60	8			armor=56,intellect=23,spirit=15,stamina=15		PvP
-16538	General's Silk Cuffs	4	Wrists	A1	u	60	8			armor=44,intellect=19,spirit=10,stamina=10		PvP
-16546	General's Plate Armguards	4	Wrists	A4	u	60	1			agility=7,armor=323,stamina=17,strength=17		PvP
-16547	General's Plate Girdle	4	Waist	A4	u	60	1			agility=12,armor=415,stamina=15,strength=25		PvP
-16553	General's Dragonhide Bracers	4	Wrists	A2	u	60	11			armor=86,intellect=19,spirit=10,stamina=10		PvP
-16556	General's Dragonhide Belt	4	Waist	A2	u	60	11			armor=111,intellect=25,spirit=10,stamina=18		PvP
-16557	General's Leather Girdle	4	Waist	A2	u	60	4			agility=15,armor=111,stamina=11,strength=26		PvP
-16559	General's Leather Armsplints	4	Wrists	A2	u	60	4			agility=19,armor=86,stamina=10,strength=10		PvP
-16570	General's Chain Wristguards	4	Wrists	A3	u	60	3			agility=20,armor=182,intellect=7,stamina=10		PvP
-16572	General's Chain Girdle	4	Waist	A3	u	60	3			agility=18,armor=234,intellect=18,stamina=18,strength=5		PvP
-16575	General's Mail Waistband	4	Waist	A3	u	60	7			armor=234,intellect=25,spirit=10,stamina=15,strength=5		PvP
-16576	General's Mail Bracers	4	Wrists	A3	u	60	7			armor=182,intellect=10,spirit=10,stamina=19		PvP
+16537	General's Silk Sash	4	Waist	A1	uh	60	8			armor=56,intellect=23,spirit=15,stamina=15		PvP
+16538	General's Silk Cuffs	4	Wrists	A1	uh	60	8			armor=44,intellect=19,spirit=10,stamina=10		PvP
+16546	General's Plate Armguards	4	Wrists	A4	uh	60	1			agility=7,armor=323,stamina=17,strength=17		PvP
+16547	General's Plate Girdle	4	Waist	A4	uh	60	1			agility=12,armor=415,stamina=15,strength=25		PvP
+16553	General's Dragonhide Bracers	4	Wrists	A2	uh	60	11			armor=86,intellect=19,spirit=10,stamina=10		PvP
+16556	General's Dragonhide Belt	4	Waist	A2	uh	60	11			armor=111,intellect=25,spirit=10,stamina=18		PvP
+16557	General's Leather Girdle	4	Waist	A2	uh	60	4			agility=15,armor=111,stamina=11,strength=26		PvP
+16559	General's Leather Armsplints	4	Wrists	A2	uh	60	4			agility=19,armor=86,stamina=10,strength=10		PvP
+16570	General's Chain Wristguards	4	Wrists	A3	uh	60	3			agility=20,armor=182,intellect=7,stamina=10		PvP
+16572	General's Chain Girdle	4	Waist	A3	uh	60	3			agility=18,armor=234,intellect=18,stamina=18,strength=5		PvP
+16575	General's Mail Waistband	4	Waist	A3	uh	60	7			armor=234,intellect=25,spirit=10,stamina=15,strength=5		PvP
+16576	General's Mail Bracers	4	Wrists	A3	uh	60	7			armor=182,intellect=10,spirit=10,stamina=19		PvP
 16622	Thornflinger	2	Relic	R1		0			26.61	agility=8		Quest: Wildkin of Elune
 16623	Opaline Medallion	2	Neck			0				intellect=13,stamina=3		Quest: Wildkin of Elune
 16666	Vest of Elements	3	Chest	A3		58				armor=370,healing=23,intellect=20,spellDamage=23,stamina=13		General Drakkisath - Blackrock Spire
@@ -3267,40 +3267,40 @@ NS.itemData=[[
 17223	Thunderstrike	4	Main hand	W6	2	58			59.35		meleeEffect=5	
 17508	Forcestone Buckler	3	Off hand	W7		0				armor=1078,blockValue=20,healing=18,spellDamage=6,spirit=8,stamina=4		Quest: Compendium of the Fallen
 17523	Smokey's Drape	2	Back			0				armor=38,stamina=9		Quest: When Smokey Sings, I Get Violent
-17562	Knight-Lieutenant's Dreadweave Boots	3	Feet	A1	u	58	9			armor=61,healing=19,intellect=15,spellDamage=19,stamina=10		PvP
-17563	Knight-Captain's Dreadweave Bracers	3	Wrists	A1	u	55	9			armor=37,intellect=7,spirit=3,stamina=15		PvP
-17564	Knight-Lieutenant's Dreadweave Gloves	3	Hands	A1	u?	58	9			armor=56,intellect=11,stamina=18		PvP
-17565	Knight-Captain's Dreadweave Belt	3	Waist	A1	u	55	9			armor=48,intellect=17,spirit=10,stamina=10		PvP
-17566	Lieutenant Commander's Headguard	3	Head	A1	u	58	9			armor=73,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
-17567	Knight-Captain's Dreadweave Leggings	3	Legs	A1	u	58	9			armor=78,healing=16,intellect=20,spellDamage=16,stamina=21		PvP
-17568	Knight-Captain's Dreadweave Robe	3	Chest	A1	u	58	9			armor=89,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
-17569	Lieutenant Commander's Dreadweave Mantle	3	Shoulders	A1	u	58	9			armor=67,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
-17570	Champion's Dreadweave Hood	3	Head	A1	u	58	9			armor=73,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
-17571	Legionnaire's Dreadweave Leggings	3	Legs	A1	u	58	9			armor=78,healing=28,intellect=13,spellDamage=28,stamina=15		PvP
-17572	Legionnaire's Dreadweave Robe	3	Chest	A1	u	58	9			armor=89,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
-17573	Champion's Dreadweave Shoulders	3	Shoulders	A1	u	58	9			armor=67,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
-17574	Legionnaire's Dreadweave Belt	3	Waist	A1	u	55	9			armor=48,intellect=17,spirit=10,stamina=10		PvP
-17575	Legionnaire's Dreadweave Bracers	3	Wrists	A1	u	55	9			armor=37,intellect=7,spirit=3,stamina=15		PvP
-17576	Blood Guard's Dreadweave Boots	3	Feet	A1	u	58	9			armor=61,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
-17577	Blood Guard's Dreadweave Gloves	3	Hands	A1	u?	58	9			armor=56,healing=21,spellDamage=21,stamina=11		PvP
-17582	Marshal's Dreadweave Cuffs	4	Wrists	A1	u	60	9			armor=44,intellect=19,spirit=10,stamina=10		PvP
-17585	Marshal's Dreadweave Sash	4	Waist	A1	u	60	9			armor=56,intellect=23,spirit=15,stamina=15		PvP
-17587	General's Dreadweave Bracers	4	Wrists	A1	u	60	9			armor=44,intellect=19,spirit=10,stamina=10		PvP
-17589	General's Dreadweave Belt	4	Waist	A1	u	60	9			armor=56,intellect=23,spirit=15,stamina=15		PvP
-17594	Knight-Lieutenant's Satin Boots	3	Feet	A1	u	58	5			armor=61,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
-17595	Knight-Captain's Satin Cuffs	3	Wrists	A1	u	55	5			armor=37,intellect=7,spirit=3,stamina=15		PvP
-17596	Knight-Lieutenant's Satin Gloves	3	Hands	A1	u?	58	5			armor=56,healing=21,spellDamage=21,stamina=11		PvP
-17597	Knight-Captain's Satin Cord	3	Waist	A1	u	55	5			armor=48,intellect=17,spirit=10,stamina=10		PvP
-17598	Lieutenant Commander's Diadem	3	Head	A1	u	58	5			armor=73,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
-17599	Knight-Captain's Satin Leggings	3	Legs	A1	u	58	5			armor=78,healing=19,intellect=13,spellDamage=19,spirit=16,stamina=16		PvP
-17600	Knight-Captain's Satin Robes	3	Chest	A1	u	58	5			armor=89,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
-17601	Lieutenant Commander's Satin Amice	3	Shoulders	A1	u	58	5			armor=67,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
-17606	Marshal's Satin Bracers	4	Wrists	A1	u	60	5			armor=44,intellect=19,spirit=10,stamina=10		PvP
-17609	Marshal's Satin Sash	4	Waist	A1	u	60	5			armor=56,intellect=23,spirit=15,stamina=15		PvP
-17614	Legionnaire's Satin Sash	3	Waist	A1	u	55	5			armor=48,intellect=17,spirit=10,stamina=10		PvP
-17615	Legionnaire's Satin Cuffs	3	Wrists	A1	u	55	5			armor=37,intellect=7,spirit=3,stamina=15		PvP
-17619	General's Satin Bracers	4	Wrists	A1	u	60	5			armor=44,intellect=19,spirit=10,stamina=10		PvP
-17621	General's Satin Cinch	4	Waist	A1	u	60	5			armor=56,intellect=23,spirit=15,stamina=15		PvP
+17562	Knight-Lieutenant's Dreadweave Boots	3	Feet	A1	ua	58	9			armor=61,healing=19,intellect=15,spellDamage=19,stamina=10		PvP
+17563	Knight-Captain's Dreadweave Bracers	3	Wrists	A1	ua	55	9			armor=37,intellect=7,spirit=3,stamina=15		PvP
+17564	Knight-Lieutenant's Dreadweave Gloves	3	Hands	A1	ua?	58	9			armor=56,intellect=11,stamina=18		PvP
+17565	Knight-Captain's Dreadweave Belt	3	Waist	A1	ua	55	9			armor=48,intellect=17,spirit=10,stamina=10		PvP
+17566	Lieutenant Commander's Headguard	3	Head	A1	ua	58	9			armor=73,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
+17567	Knight-Captain's Dreadweave Leggings	3	Legs	A1	ua	58	9			armor=78,healing=16,intellect=20,spellDamage=16,stamina=21		PvP
+17568	Knight-Captain's Dreadweave Robe	3	Chest	A1	ua	58	9			armor=89,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
+17569	Lieutenant Commander's Dreadweave Mantle	3	Shoulders	A1	ua	58	9			armor=67,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
+17570	Champion's Dreadweave Hood	3	Head	A1	uh	58	9			armor=73,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
+17571	Legionnaire's Dreadweave Leggings	3	Legs	A1	uh	58	9			armor=78,healing=28,intellect=13,spellDamage=28,stamina=15		PvP
+17572	Legionnaire's Dreadweave Robe	3	Chest	A1	uh	58	9			armor=89,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
+17573	Champion's Dreadweave Shoulders	3	Shoulders	A1	uh	58	9			armor=67,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
+17574	Legionnaire's Dreadweave Belt	3	Waist	A1	uh	55	9			armor=48,intellect=17,spirit=10,stamina=10		PvP
+17575	Legionnaire's Dreadweave Bracers	3	Wrists	A1	uh	55	9			armor=37,intellect=7,spirit=3,stamina=15		PvP
+17576	Blood Guard's Dreadweave Boots	3	Feet	A1	uh	58	9			armor=61,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
+17577	Blood Guard's Dreadweave Gloves	3	Hands	A1	uh?	58	9			armor=56,healing=21,spellDamage=21,stamina=11		PvP
+17582	Marshal's Dreadweave Cuffs	4	Wrists	A1	ua	60	9			armor=44,intellect=19,spirit=10,stamina=10		PvP
+17585	Marshal's Dreadweave Sash	4	Waist	A1	ua	60	9			armor=56,intellect=23,spirit=15,stamina=15		PvP
+17587	General's Dreadweave Bracers	4	Wrists	A1	uh	60	9			armor=44,intellect=19,spirit=10,stamina=10		PvP
+17589	General's Dreadweave Belt	4	Waist	A1	uh	60	9			armor=56,intellect=23,spirit=15,stamina=15		PvP
+17594	Knight-Lieutenant's Satin Boots	3	Feet	A1	ua	58	5			armor=61,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
+17595	Knight-Captain's Satin Cuffs	3	Wrists	A1	ua	55	5			armor=37,intellect=7,spirit=3,stamina=15		PvP
+17596	Knight-Lieutenant's Satin Gloves	3	Hands	A1	ua?	58	5			armor=56,healing=21,spellDamage=21,stamina=11		PvP
+17597	Knight-Captain's Satin Cord	3	Waist	A1	ua	55	5			armor=48,intellect=17,spirit=10,stamina=10		PvP
+17598	Lieutenant Commander's Diadem	3	Head	A1	ua	58	5			armor=73,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
+17599	Knight-Captain's Satin Leggings	3	Legs	A1	ua	58	5			armor=78,healing=19,intellect=13,spellDamage=19,spirit=16,stamina=16		PvP
+17600	Knight-Captain's Satin Robes	3	Chest	A1	ua	58	5			armor=89,healing=16,intellect=20,spellDamage=16,stamina=20		PvP
+17601	Lieutenant Commander's Satin Amice	3	Shoulders	A1	ua	58	5			armor=67,healing=12,intellect=15,spellDamage=12,stamina=16		PvP
+17606	Marshal's Satin Bracers	4	Wrists	A1	ua	60	5			armor=44,intellect=19,spirit=10,stamina=10		PvP
+17609	Marshal's Satin Sash	4	Waist	A1	ua	60	5			armor=56,intellect=23,spirit=15,stamina=15		PvP
+17614	Legionnaire's Satin Sash	3	Waist	A1	uh	55	5			armor=48,intellect=17,spirit=10,stamina=10		PvP
+17615	Legionnaire's Satin Cuffs	3	Wrists	A1	uh	55	5			armor=37,intellect=7,spirit=3,stamina=15		PvP
+17619	General's Satin Bracers	4	Wrists	A1	uh	60	5			armor=44,intellect=19,spirit=10,stamina=10		PvP
+17621	General's Satin Cinch	4	Waist	A1	uh	60	5			armor=56,intellect=23,spirit=15,stamina=15		PvP
 17686	Master Hunter's Bow	2	Relic	R1		0			19.38	agility=6		Quest: Big Game Hunter
 17687	Master Hunter's Rifle	2	Relic	R3		0			19.42	agility=4,strength=4		Quest: Big Game Hunter
 17688	Jungle Boots	2	Feet	A4		0				armor=182,stamina=4,strength=7		Quest: The Green Hills of Stranglethorn
@@ -3688,7 +3688,7 @@ NS.itemData=[[
 19058	Golden Mantle of the Dawn	3	Shoulders	A2		56				agility=11,armor=129,stamina=20,strength=13		Crafted: Leatherworking
 19059	Argent Shoulders	3	Shoulders	A1		56				armor=65,healing=25,spellDamage=25,spirit=7		Crafted: Tailoring
 19065	Emerald Circle	3	Ring			0				spirit=8,stamina=14		
-19083	Frostwolf Legionnaire's Cloak	3	Back			55				armor=43,attackPower=24,stamina=11		Vendor: Grunnda Wolfheart
+19083	Frostwolf Legionnaire's Cloak	3	Back		h	55				armor=43,attackPower=24,stamina=11		Vendor: Grunnda Wolfheart
 19084	Stormpike Soldier's Cloak	3	Back			55				armor=43,attackPower=24,stamina=11		Vendor: Gaelden Hammersmith
 19085	Frostwolf Advisor's Cloak	3	Back			55				armor=43,healing=14,spellDamage=14,stamina=11		Vendor: Grunnda Wolfheart
 19086	Stormpike Sage's Cloak	3	Back			55				armor=43,healing=14,spellDamage=14,stamina=11		Vendor: Gaelden Hammersmith
@@ -3700,7 +3700,7 @@ NS.itemData=[[
 19092	Stormpike Mail Girdle	3	Waist	A3		55				agility=12,armor=199,intellect=12,stamina=12		Vendor: Gaelden Hammersmith
 19093	Stormpike Leather Girdle	3	Waist	A2		55				agility=10,armor=95,stamina=15,strength=11		Vendor: Gaelden Hammersmith
 19094	Stormpike Cloth Girdle	3	Waist	A1		55				armor=48,healing=18,intellect=10,spellDamage=18,stamina=11		Vendor: Gaelden Hammersmith
-19095	Frostwolf Legionnaire's Pendant	3	Neck			55				attackPower=18,stamina=15		Vendor: Grunnda Wolfheart
+19095	Frostwolf Legionnaire's Pendant	3	Neck		h	55				attackPower=18,stamina=15		Vendor: Grunnda Wolfheart
 19096	Frostwolf Advisor's Pendant	3	Neck			55				intellect=10,mp5=4,stamina=10		Vendor: Grunnda Wolfheart
 19097	Stormpike Soldier's Pendant	3	Neck			55				attackPower=18,stamina=15		Vendor: Gaelden Hammersmith
 19098	Stormpike Sage's Pendant	3	Neck			55				intellect=10,mp5=4,stamina=10		Vendor: Gaelden Hammersmith
@@ -3752,10 +3752,10 @@ NS.itemData=[[
 19507	Inquisitor's Shawl	3	Shoulders	A1		37				armor=46,healing=22,intellect=13,spellDamage=7		High Inquisitor Fairbanks - Scarlet Monastery
 19508	Branded Leather Bracers	3	Wrists	A2		37				armor=55,attackPower=20,stamina=6		High Inquisitor Fairbanks - Scarlet Monastery
 19509	Dusty Mail Boots	3	Feet	A3		37				armor=270,stamina=14		High Inquisitor Fairbanks - Scarlet Monastery
-19510	Legionnaire's Band	3	Ring		u	58				agility=11,stamina=8,strength=12		Vendor: Kelm Hargunth
-19511	Legionnaire's Band	3	Ring		u	48				agility=9,stamina=6,strength=10		Vendor: Kelm Hargunth
-19512	Legionnaire's Band	3	Ring		u	38				agility=8,stamina=5,strength=8		Vendor: Kelm Hargunth
-19513	Legionnaire's Band	3	Ring		u	28				agility=6,stamina=4,strength=6		Vendor: Kelm Hargunth
+19510	Legionnaire's Band	3	Ring		uh	58				agility=11,stamina=8,strength=12		Vendor: Kelm Hargunth
+19511	Legionnaire's Band	3	Ring		uh	48				agility=9,stamina=6,strength=10		Vendor: Kelm Hargunth
+19512	Legionnaire's Band	3	Ring		uh	38				agility=8,stamina=5,strength=8		Vendor: Kelm Hargunth
+19513	Legionnaire's Band	3	Ring		uh	28				agility=6,stamina=4,strength=6		Vendor: Kelm Hargunth
 19514	Protector's Band	3	Ring		u	58				agility=11,stamina=8,strength=12		Vendor: Illiyana Moonblaze
 19515	Protector's Band	3	Ring		u	38				agility=8,stamina=5,strength=8		Vendor: Illiyana Moonblaze
 19516	Protector's Band	3	Ring		u	48				agility=9,stamina=6,strength=10		Vendor: Illiyana Moonblaze
@@ -3792,10 +3792,10 @@ NS.itemData=[[
 19547	Sentinel's Blade	3	Main hand	W2	1u	48			35	agility=11,stamina=5		Vendor: Illiyana Moonblaze
 19548	Sentinel's Blade	3	Main hand	W2	1u	38			29.12	agility=8,stamina=3		Vendor: Illiyana Moonblaze
 19549	Sentinel's Blade	3	Main hand	W2	1u	28			21.18	agility=7,stamina=3		Vendor: Illiyana Moonblaze
-19550	Legionnaire's Sword	3	Main hand	W9	1u	58			41.48	stamina=5,strength=13		Vendor: Kelm Hargunth
-19551	Legionnaire's Sword	3	Main hand	W9	1u	48			35.19	stamina=5,strength=11		Vendor: Kelm Hargunth
-19552	Legionnaire's Sword	3	Main hand	W9	1u	38			29.26	stamina=3,strength=8		Vendor: Kelm Hargunth
-19553	Legionnaire's Sword	3	Main hand	W9	1u	28			21.3	stamina=3,strength=7		Vendor: Kelm Hargunth
+19550	Legionnaire's Sword	3	Main hand	W9	1uh	58			41.48	stamina=5,strength=13		Vendor: Kelm Hargunth
+19551	Legionnaire's Sword	3	Main hand	W9	1uh	48			35.19	stamina=5,strength=11		Vendor: Kelm Hargunth
+19552	Legionnaire's Sword	3	Main hand	W9	1uh	38			29.26	stamina=3,strength=8		Vendor: Kelm Hargunth
+19553	Legionnaire's Sword	3	Main hand	W9	1uh	28			21.3	stamina=3,strength=7		Vendor: Kelm Hargunth
 19554	Protector's Sword	3	Main hand	W9	1u	58			41.48	stamina=5,strength=13		Vendor: Illiyana Moonblaze
 19555	Protector's Sword	3	Main hand	W9	1u	48			35.19	stamina=5,strength=11		Vendor: Illiyana Moonblaze
 19556	Protector's Sword	3	Main hand	W9	1u	38			29.26	stamina=3,strength=8		Vendor: Illiyana Moonblaze
@@ -3998,8 +3998,8 @@ NS.itemData=[[
 20426	Advisor's Ring	3	Ring		u	18				healing=5,mp5=2,spellDamage=5,stamina=2		Vendor: Kelm Hargunth
 20427	Battle Healer's Cloak	3	Back		u	18				armor=20,healing=9,spellDamage=3,spirit=2,stamina=4		Vendor: Kelm Hargunth
 20428	Caretaker's Cape	3	Back		u	18				armor=20,healing=9,spellDamage=3,spirit=2,stamina=4		Vendor: Illiyana Moonblaze
-20429	Legionnaire's Band	3	Ring		u	18				agility=4,stamina=2,strength=4		Vendor: Kelm Hargunth
-20430	Legionnaire's Sword	3	Main hand	W9	1u	18			15	stamina=2,strength=4		Vendor: Kelm Hargunth
+20429	Legionnaire's Band	3	Ring		uh	18				agility=4,stamina=2,strength=4		Vendor: Kelm Hargunth
+20430	Legionnaire's Sword	3	Main hand	W9	1uh	18			15	stamina=2,strength=4		Vendor: Kelm Hargunth
 20431	Lorekeeper's Ring	3	Ring		u	18				healing=5,mp5=2,spellDamage=5,stamina=2		Vendor: Illiyana Moonblaze
 20434	Lorekeeper's Staff	3	Main hand	W8	2	18			19.66	intellect=4,mp5=3,stamina=8		Vendor: Illiyana Moonblaze
 20437	Outrider's Bow	3	Relic	R1		18			11.67	agility=2,stamina=3		Vendor: Kelm Hargunth
@@ -5139,335 +5139,335 @@ NS.itemData=[[
 272439	Serenity Field	3	Trinket			60		707		healing=21,spellDamage=7	spirit=3	Vendor: Pix Xizzix
 272440	Defender's Grip Stabilizer	3	Trinket		?	60		707		defense=13		Vendor: Pix Xizzix
 272451	Sergeant's Cloak	3	Back		u	45				armor=96,stamina=14		PvP
-272452	Premier High Warlord's Blade	4	Main hand	W9	1	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272453	Premier Magus Footwraps	3	Feet	A1		55	8			armor=59,healing=9,intellect=12,spellDamage=9,stamina=19		PvP
+272452	Premier High Warlord's Blade	4	Main hand	W9	1h	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272453	Premier Magus Footwraps	3	Feet	A1	h	55	8			armor=59,healing=9,intellect=12,spellDamage=9,stamina=19		PvP
 272454	Premier Magus Cuffs	3	Wrists	A1		55	8			armor=37,healing=7,intellect=6,spellDamage=7,stamina=15		PvP
-272455	Premier Magus Gloves	3	Hands	A1	?	55	8			armor=53,healing=12,intellect=10,spellDamage=12,stamina=19		PvP
+272455	Premier Magus Gloves	3	Hands	A1	h?	55	8			armor=53,healing=12,intellect=10,spellDamage=12,stamina=19		PvP
 272456	Premier Magus Belt	3	Waist	A1		55	8			armor=48,healing=8,intellect=10,spellDamage=8,stamina=20		PvP
-272457	Premier Magus Hood	3	Head	A1		55	8			armor=69,crit=0.5,healing=11,intellect=12,spellDamage=11,stamina=25		PvP
-272458	Premier Magus Pants	3	Legs	A1		55	8			armor=75,healing=14,intellect=11,spellDamage=14,stamina=26		PvP
-272459	Premier Magus Robes	3	Chest	A1		55	8			armor=85,crit=0.5,healing=14,intellect=10,spellDamage=14,stamina=25		PvP
+272457	Premier Magus Hood	3	Head	A1	h	55	8			armor=69,crit=0.5,healing=11,intellect=12,spellDamage=11,stamina=25		PvP
+272458	Premier Magus Pants	3	Legs	A1	h	55	8			armor=75,healing=14,intellect=11,spellDamage=14,stamina=26		PvP
+272459	Premier Magus Robes	3	Chest	A1	h	55	8			armor=85,crit=0.5,healing=14,intellect=10,spellDamage=14,stamina=25		PvP
 272461	Premier Kodohide Armguards	3	Wrists	A2		55	11			armor=74,healing=11,intellect=9,spellDamage=4,stamina=14		PvP
-272462	Premier Dragonhide Boots	3	Feet	A2		55	11			agility=6,armor=116,intellect=4,stamina=19,strength=12		PvP
+272462	Premier Dragonhide Boots	3	Feet	A2	h	55	11			agility=6,armor=116,intellect=4,stamina=19,strength=12		PvP
 272463	Premier Dragonhide Waistband	3	Waist	A2		55	11			agility=6,armor=95,intellect=5,stamina=19,strength=11		PvP
-272464	Premier Kodohide Gauntlets	3	Hands	A2	?	55	11			armor=106,healing=11,intellect=10,spellDamage=4,spirit=7,stamina=19		PvP
+272464	Premier Kodohide Gauntlets	3	Hands	A2	h?	55	11			armor=106,healing=11,intellect=10,spellDamage=4,spirit=7,stamina=19		PvP
 272465	Premier Shadowhide Armguards	3	Wrists	A2		55	4			agility=9,armor=74,stamina=15		PvP
-272467	Premier Shadowhide Vices	3	Hands	A2		55	4			armor=106,attackPower=24,crit=0.5,stamina=19		PvP
+272467	Premier Shadowhide Vices	3	Hands	A2	h	55	4			armor=106,attackPower=24,crit=0.5,stamina=19		PvP
 272468	Premier Shadowhide Girdle	3	Waist	A2		55	4			agility=12,armor=95,stamina=19,strength=7		PvP
-272469	Premier Dragonhide Spaulders	3	Shoulders	A2		55	11			agility=5,armor=127,intellect=4,stamina=20,strength=10		PvP
-272470	Premier Dragonhide Trousers	3	Legs	A2		55	11			agility=5,armor=148,dodge=0.5,stamina=26,strength=12		PvP
-272471	Premier Dragonhide Helm	3	Head	A2		55	11			agility=7,armor=167,stamina=26,strength=14		PvP
-272472	Premier Dragonhide Breastplate	3	Chest	A2		55	11			armor=169,crit=0.5,intellect=7,stamina=26,strength=11		PvP
-272473	Premier Shadowhide Hauberk	3	Chest	A2		55	4			armor=169,attackPower=16,crit=1,stamina=26		PvP
-272474	Premier Shadowhide Headguard	3	Head	A2		55	4			armor=137,attackPower=14,crit=1,dodge=0.5,stamina=25		PvP
-272475	Premier Shadowhide Mantle	3	Shoulders	A2		55	4			armor=127,attackPower=24,crit=0.5,stamina=19		PvP
-272476	Premier Shadowhide Leggings	3	Legs	A2		55	4			agility=15,armor=148,dodge=0.5,stamina=26		PvP
-272477	Premier Mortarplate Boots	3	Feet	A4		55	1			agility=8,armor=431,stamina=20,strength=9		PvP
-272478	Premier Mortarplate Gloves	3	Hands	A4	?	55	1			agility=10,armor=392,stamina=19,strength=10		PvP
-272479	Premier Mortarplate Armor	3	Chest	A4		55	1			armor=627,crit=1,stamina=25,strength=11		PvP
-272480	Premier Mortarplate Headguard	3	Head	A4		55	1			armor=509,crit=0.5,stamina=25,strength=16		PvP
-272481	Premier Mortarplate Legguards	3	Legs	A4		55	1			agility=9,armor=548,stamina=25,strength=15		PvP
+272469	Premier Dragonhide Spaulders	3	Shoulders	A2	h	55	11			agility=5,armor=127,intellect=4,stamina=20,strength=10		PvP
+272470	Premier Dragonhide Trousers	3	Legs	A2	h	55	11			agility=5,armor=148,dodge=0.5,stamina=26,strength=12		PvP
+272471	Premier Dragonhide Helm	3	Head	A2	h	55	11			agility=7,armor=167,stamina=26,strength=14		PvP
+272472	Premier Dragonhide Breastplate	3	Chest	A2	h	55	11			armor=169,crit=0.5,intellect=7,stamina=26,strength=11		PvP
+272473	Premier Shadowhide Hauberk	3	Chest	A2	h	55	4			armor=169,attackPower=16,crit=1,stamina=26		PvP
+272474	Premier Shadowhide Headguard	3	Head	A2	h	55	4			armor=137,attackPower=14,crit=1,dodge=0.5,stamina=25		PvP
+272475	Premier Shadowhide Mantle	3	Shoulders	A2	h	55	4			armor=127,attackPower=24,crit=0.5,stamina=19		PvP
+272476	Premier Shadowhide Leggings	3	Legs	A2	h	55	4			agility=15,armor=148,dodge=0.5,stamina=26		PvP
+272477	Premier Mortarplate Boots	3	Feet	A4	h	55	1			agility=8,armor=431,stamina=20,strength=9		PvP
+272478	Premier Mortarplate Gloves	3	Hands	A4	h?	55	1			agility=10,armor=392,stamina=19,strength=10		PvP
+272479	Premier Mortarplate Armor	3	Chest	A4	h	55	1			armor=627,crit=1,stamina=25,strength=11		PvP
+272480	Premier Mortarplate Headguard	3	Head	A4	h	55	1			armor=509,crit=0.5,stamina=25,strength=16		PvP
+272481	Premier Mortarplate Legguards	3	Legs	A4	h	55	1			agility=9,armor=548,stamina=25,strength=15		PvP
 272483	Premier Chain Bracers	3	Wrists	A3		55	3			armor=155,attackPower=8,intellect=7,stamina=15		PvP
-272484	Premier Mail Walkers	3	Feet	A3	?	55	7			armor=244,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=16		PvP
-272485	Premier Linked Grips	3	Hands	A3		55	7			armor=221,healing=8,intellect=8,spellDamage=8,stamina=19,strength=8		PvP
-272486	Premier Mail Helm	3	Head	A3		55	7			armor=288,crit=0.5,healing=14,intellect=10,spellDamage=14,stamina=25		PvP
-272487	Premier Mail Chestpiece	3	Chest	A3		55	7			armor=354,crit=0.5,healing=12,intellect=11,spellDamage=12,stamina=25		PvP
-272488	Premier Linked Leggings	3	Legs	A3		55	7			armor=310,dodge=0.5,intellect=8,stamina=25,strength=14		PvP
-272489	Premier Linked Shoulders	3	Shoulders	A3		55	7			armor=266,healing=7,intellect=6,spellDamage=7,stamina=19,strength=10		PvP
-272490	Premier Chain Breastplate	3	Chest	A3		55	3			agility=14,armor=354,attackPower=14,intellect=8,stamina=19		PvP
-272491	Premier Chain Headguard	3	Head	A3		55	3			agility=10,armor=288,attackPower=12,intellect=7,stamina=19		PvP
-272492	Premier Chain Leggings	3	Legs	A3		55	3			agility=13,armor=310,dodge=0.5,intellect=9,stamina=19		PvP
+272484	Premier Mail Walkers	3	Feet	A3	h?	55	7			armor=244,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=16		PvP
+272485	Premier Linked Grips	3	Hands	A3	h	55	7			armor=221,healing=8,intellect=8,spellDamage=8,stamina=19,strength=8		PvP
+272486	Premier Mail Helm	3	Head	A3	h	55	7			armor=288,crit=0.5,healing=14,intellect=10,spellDamage=14,stamina=25		PvP
+272487	Premier Mail Chestpiece	3	Chest	A3	h	55	7			armor=354,crit=0.5,healing=12,intellect=11,spellDamage=12,stamina=25		PvP
+272488	Premier Linked Leggings	3	Legs	A3	h	55	7			armor=310,dodge=0.5,intellect=8,stamina=25,strength=14		PvP
+272489	Premier Linked Shoulders	3	Shoulders	A3	h	55	7			armor=266,healing=7,intellect=6,spellDamage=7,stamina=19,strength=10		PvP
+272490	Premier Chain Breastplate	3	Chest	A3	h	55	3			agility=14,armor=354,attackPower=14,intellect=8,stamina=19		PvP
+272491	Premier Chain Headguard	3	Head	A3	h	55	3			agility=10,armor=288,attackPower=12,intellect=7,stamina=19		PvP
+272492	Premier Chain Leggings	3	Legs	A3	h	55	3			agility=13,armor=310,dodge=0.5,intellect=9,stamina=19		PvP
 272494	Premier Chain Girdle	3	Waist	A3		55	3			agility=12,armor=199,intellect=7,stamina=19		PvP
-272495	Premier Chain Gauntlets	3	Hands	A3	?	55	3			agility=8,armor=221,attackPower=12,intellect=6,stamina=20		PvP
-272496	Premier Chain Boots	3	Feet	A3		55	3			agility=11,armor=244,attackPower=12,intellect=5,stamina=19		PvP
+272495	Premier Chain Gauntlets	3	Hands	A3	h?	55	3			agility=8,armor=221,attackPower=12,intellect=6,stamina=20		PvP
+272496	Premier Chain Boots	3	Feet	A3	h	55	3			agility=11,armor=244,attackPower=12,intellect=5,stamina=19		PvP
 272497	Premier Linked Wristguards	3	Wrists	A3		55	7			armor=155,intellect=5,stamina=14,strength=9		PvP
-272498	Premier Warlord's Magus Cowl	4	Head	A1		60	8			armor=85,crit=1,healing=14,intellect=15,spellDamage=14,stamina=38		PvP
-272499	Premier General's Magus Trousers	4	Legs	A1		60	8			armor=94,crit=0.5,healing=19,intellect=18,spellDamage=19,stamina=35		PvP
-272500	Premier Warlord's Magus Raiment	4	Chest	A1		60	8			armor=107,crit=1.07,healing=19,intellect=13,spellDamage=19,stamina=35		PvP
-272501	Premier General's Magus Amice	4	Shoulders	A1		60	8			armor=78,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
-272502	Premier Legionnaire's Magus Sash	4	Waist	A1		60	8			armor=59,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
-272503	Premier Legionnaire's Magus Cuffs	4	Wrists	A1		60	8			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
-272504	Premier Centurion's Magus Boots	4	Feet	A1		60	8			armor=72,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
-272505	Premier Champion's Magus Handguards	4	Hands	A1	?	60	8			armor=65,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
-272506	Premier Warlord's Mortarplate Armor	4	Chest	A4		60	1			armor=792,crit=1.07,stamina=35,strength=22		PvP
-272507	Premier Warlord's Mortarplate Headpiece	4	Head	A4		60	1			armor=697,crit=1,stamina=35,strength=18		PvP
-272508	Premier General's Mortarplate Leggings	4	Legs	A4		60	1			agility=14,armor=693,stamina=35,strength=22		PvP
-272509	Premier General's Mortarplate Shoulders	4	Shoulders	A4		60	1			armor=578,crit=1,stamina=27,strength=14		PvP
-272510	Premier Centurion's Mortarplate Boots	4	Feet	A4		60	1			agility=12,armor=530,stamina=29,strength=13		PvP
-272511	Premier Legionnaire's Mortarplate Armguards	4	Wrists	A4		60	1			armor=337,stamina=22,strength=13		PvP
-272512	Premier Legionnaire's Mortarplate Girdle	4	Waist	A4		60	1			agility=10,armor=433,stamina=27,strength=17		PvP
-272513	Premier Champion's Mortarplate Gauntlets	4	Hands	A4	?	60	1			agility=14,armor=482,stamina=27,strength=14		PvP
-272514	Premier Warlord's Dragonhide Hauberk	4	Chest	A2		60	11			armor=210,crit=1.07,intellect=8,stamina=39,strength=13		PvP
-272515	Premier Warlord's Dragonhide Helmet	4	Head	A2		60	11			agility=9,armor=218,stamina=38,strength=19		PvP
-272516	Premier General's Dragonhide Epaulets	4	Shoulders	A2		60	11			agility=8,armor=195,intellect=6,stamina=29,strength=12		PvP
-272517	Premier General's Dragonhide Leggings	4	Legs	A2		60	11			agility=11,armor=184,dodge=1.08,stamina=35,strength=18		PvP
-272518	Premier Legionnaire's Dragonhide Bracers	4	Wrists	A2		60	11			agility=7,armor=90,stamina=21,strength=12		PvP
-272519	Premier Centurion's Dragonhide Boots	4	Feet	A2		60	11			agility=10,armor=141,intellect=8,stamina=27,strength=14		PvP
-272520	Premier Champion's Dragonhide Gloves	4	Hands	A2	?	60	11			agility=10,armor=169,stamina=27,strength=16		PvP
-272521	Premier Legionnaire's Dragonhide Belt	4	Waist	A2		60	11			agility=10,armor=115,intellect=8,stamina=27,strength=14		PvP
-272522	Premier Legionnaire's Shadowhide Girdle	4	Waist	A2		60	4			agility=17,armor=115,stamina=27,strength=10		PvP
-272523	Premier Centurion's Shadowhide Treads	4	Feet	A2	?	60	4			agility=21,armor=182,stamina=27		PvP
-272524	Premier Legionnaire's Shadowhide Armsplints	4	Wrists	A2		60	4			agility=13,armor=90,stamina=22		PvP
-272525	Premier Champion's Shadowhide Mitts	4	Hands	A2		60	4			armor=128,attackPower=29,crit=1,stamina=27		PvP
-272526	Premier Warlord's Shadowhide Helm	4	Head	A2		60	4			armor=167,attackPower=16,crit=1,dodge=1,stamina=38		PvP
-272527	Premier General's Shadowhide Spaulders	4	Shoulders	A2		60	4			armor=154,attackPower=29,crit=1,stamina=27		PvP
-272528	Premier Warlord's Shadowhide Breastplate	4	Chest	A2		60	4			armor=210,attackPower=33,crit=1.07,stamina=39		PvP
-272529	Premier General's Shadowhide Legguards	4	Legs	A2		60	4			agility=18,armor=184,dodge=1.08,stamina=39		PvP
-272530	Premier Warlord's Chain Chestpiece	4	Chest	A3		60	3			agility=19,armor=446,attackPower=25,intellect=13,stamina=35		PvP
-272531	Premier Warlord's Chain Helmet	4	Head	A3		60	3			agility=18,armor=353,attackPower=25,intellect=12,stamina=35		PvP
-272532	Premier General's Chain Legguards	4	Legs	A3		60	3			agility=18,armor=390,dodge=1.08,intellect=13,stamina=35		PvP
-272533	Premier General's Chain Shoulders	4	Shoulders	A3		60	3			agility=17,armor=326,attackPower=19,stamina=27		PvP
-272534	Premier Centurion's Chain Sabatons	4	Feet	A3		60	3			agility=14,armor=298,attackPower=19,intellect=7,stamina=27		PvP
-272535	Premier Legionnaire's Chain Wristguards	4	Wrists	A3		60	3			armor=190,attackPower=12,intellect=10,stamina=22		PvP
-272536	Premier Champion's Chain Gloves	4	Hands	A3	?	60	3			agility=10,armor=271,attackPower=19,intellect=10,stamina=28		PvP
-272537	Premier Legionnaire's Chain Girdle	4	Waist	A3		60	3			agility=17,armor=244,intellect=10,stamina=27		PvP
-272538	Premier Centurion's Linked Boots	4	Feet	A3	?	60	7			armor=298,healing=12,intellect=10,spellDamage=12,stamina=22,strength=13		PvP
-272539	Premier Champion's Linked Gauntlets	4	Hands	A3		60	7			armor=271,healing=14,intellect=10,spellDamage=14,stamina=27,strength=11		PvP
-272540	Premier Legionnaire's Linked Waistband	4	Waist	A3		60	7			armor=244,intellect=12,stamina=27,strength=15		PvP
-272541	Premier Legionnaire's Linked Bracers	4	Wrists	A3		60	7			armor=190,intellect=7,stamina=21,strength=12		PvP
-272542	Premier Warlord's Linked Armor	4	Chest	A3		60	7			armor=446,crit=1.07,intellect=11,stamina=35,strength=17		PvP
-272543	Premier Warlord's Linked Helm	4	Head	A3		60	7			armor=353,crit=1,intellect=11,stamina=35,strength=16		PvP
-272544	Premier General's Linked Leggings	4	Legs	A3		60	7			armor=390,dodge=1.08,intellect=10,stamina=35,strength=19		PvP
-272545	Premier General's Linked Spaulders	4	Shoulders	A3		60	7			armor=326,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
-272548	Premier Felweave Robe	3	Chest	A1		55	9			armor=85,healing=18,intellect=9,spellDamage=18,stamina=25		PvP
-272549	Premier Felweave Shoulders	3	Shoulders	A1		55	9			armor=64,healing=9,intellect=12,spellDamage=9,stamina=19		PvP
+272498	Premier Warlord's Magus Cowl	4	Head	A1	h	60	8			armor=85,crit=1,healing=14,intellect=15,spellDamage=14,stamina=38		PvP
+272499	Premier General's Magus Trousers	4	Legs	A1	h	60	8			armor=94,crit=0.5,healing=19,intellect=18,spellDamage=19,stamina=35		PvP
+272500	Premier Warlord's Magus Raiment	4	Chest	A1	h	60	8			armor=107,crit=1.07,healing=19,intellect=13,spellDamage=19,stamina=35		PvP
+272501	Premier General's Magus Amice	4	Shoulders	A1	h	60	8			armor=78,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
+272502	Premier Legionnaire's Magus Sash	4	Waist	A1	h	60	8			armor=59,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
+272503	Premier Legionnaire's Magus Cuffs	4	Wrists	A1	h	60	8			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
+272504	Premier Centurion's Magus Boots	4	Feet	A1	h	60	8			armor=72,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
+272505	Premier Champion's Magus Handguards	4	Hands	A1	h?	60	8			armor=65,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
+272506	Premier Warlord's Mortarplate Armor	4	Chest	A4	h	60	1			armor=792,crit=1.07,stamina=35,strength=22		PvP
+272507	Premier Warlord's Mortarplate Headpiece	4	Head	A4	h	60	1			armor=697,crit=1,stamina=35,strength=18		PvP
+272508	Premier General's Mortarplate Leggings	4	Legs	A4	h	60	1			agility=14,armor=693,stamina=35,strength=22		PvP
+272509	Premier General's Mortarplate Shoulders	4	Shoulders	A4	h	60	1			armor=578,crit=1,stamina=27,strength=14		PvP
+272510	Premier Centurion's Mortarplate Boots	4	Feet	A4	h	60	1			agility=12,armor=530,stamina=29,strength=13		PvP
+272511	Premier Legionnaire's Mortarplate Armguards	4	Wrists	A4	h	60	1			armor=337,stamina=22,strength=13		PvP
+272512	Premier Legionnaire's Mortarplate Girdle	4	Waist	A4	h	60	1			agility=10,armor=433,stamina=27,strength=17		PvP
+272513	Premier Champion's Mortarplate Gauntlets	4	Hands	A4	h?	60	1			agility=14,armor=482,stamina=27,strength=14		PvP
+272514	Premier Warlord's Dragonhide Hauberk	4	Chest	A2	h	60	11			armor=210,crit=1.07,intellect=8,stamina=39,strength=13		PvP
+272515	Premier Warlord's Dragonhide Helmet	4	Head	A2	h	60	11			agility=9,armor=218,stamina=38,strength=19		PvP
+272516	Premier General's Dragonhide Epaulets	4	Shoulders	A2	h	60	11			agility=8,armor=195,intellect=6,stamina=29,strength=12		PvP
+272517	Premier General's Dragonhide Leggings	4	Legs	A2	h	60	11			agility=11,armor=184,dodge=1.08,stamina=35,strength=18		PvP
+272518	Premier Legionnaire's Dragonhide Bracers	4	Wrists	A2	h	60	11			agility=7,armor=90,stamina=21,strength=12		PvP
+272519	Premier Centurion's Dragonhide Boots	4	Feet	A2	h	60	11			agility=10,armor=141,intellect=8,stamina=27,strength=14		PvP
+272520	Premier Champion's Dragonhide Gloves	4	Hands	A2	h?	60	11			agility=10,armor=169,stamina=27,strength=16		PvP
+272521	Premier Legionnaire's Dragonhide Belt	4	Waist	A2	h	60	11			agility=10,armor=115,intellect=8,stamina=27,strength=14		PvP
+272522	Premier Legionnaire's Shadowhide Girdle	4	Waist	A2	h	60	4			agility=17,armor=115,stamina=27,strength=10		PvP
+272523	Premier Centurion's Shadowhide Treads	4	Feet	A2	h?	60	4			agility=21,armor=182,stamina=27		PvP
+272524	Premier Legionnaire's Shadowhide Armsplints	4	Wrists	A2	h	60	4			agility=13,armor=90,stamina=22		PvP
+272525	Premier Champion's Shadowhide Mitts	4	Hands	A2	h	60	4			armor=128,attackPower=29,crit=1,stamina=27		PvP
+272526	Premier Warlord's Shadowhide Helm	4	Head	A2	h	60	4			armor=167,attackPower=16,crit=1,dodge=1,stamina=38		PvP
+272527	Premier General's Shadowhide Spaulders	4	Shoulders	A2	h	60	4			armor=154,attackPower=29,crit=1,stamina=27		PvP
+272528	Premier Warlord's Shadowhide Breastplate	4	Chest	A2	h	60	4			armor=210,attackPower=33,crit=1.07,stamina=39		PvP
+272529	Premier General's Shadowhide Legguards	4	Legs	A2	h	60	4			agility=18,armor=184,dodge=1.08,stamina=39		PvP
+272530	Premier Warlord's Chain Chestpiece	4	Chest	A3	h	60	3			agility=19,armor=446,attackPower=25,intellect=13,stamina=35		PvP
+272531	Premier Warlord's Chain Helmet	4	Head	A3	h	60	3			agility=18,armor=353,attackPower=25,intellect=12,stamina=35		PvP
+272532	Premier General's Chain Legguards	4	Legs	A3	h	60	3			agility=18,armor=390,dodge=1.08,intellect=13,stamina=35		PvP
+272533	Premier General's Chain Shoulders	4	Shoulders	A3	h	60	3			agility=17,armor=326,attackPower=19,stamina=27		PvP
+272534	Premier Centurion's Chain Sabatons	4	Feet	A3	h	60	3			agility=14,armor=298,attackPower=19,intellect=7,stamina=27		PvP
+272535	Premier Legionnaire's Chain Wristguards	4	Wrists	A3	h	60	3			armor=190,attackPower=12,intellect=10,stamina=22		PvP
+272536	Premier Champion's Chain Gloves	4	Hands	A3	h?	60	3			agility=10,armor=271,attackPower=19,intellect=10,stamina=28		PvP
+272537	Premier Legionnaire's Chain Girdle	4	Waist	A3	h	60	3			agility=17,armor=244,intellect=10,stamina=27		PvP
+272538	Premier Centurion's Linked Boots	4	Feet	A3	h?	60	7			armor=298,healing=12,intellect=10,spellDamage=12,stamina=22,strength=13		PvP
+272539	Premier Champion's Linked Gauntlets	4	Hands	A3	h	60	7			armor=271,healing=14,intellect=10,spellDamage=14,stamina=27,strength=11		PvP
+272540	Premier Legionnaire's Linked Waistband	4	Waist	A3	h	60	7			armor=244,intellect=12,stamina=27,strength=15		PvP
+272541	Premier Legionnaire's Linked Bracers	4	Wrists	A3	h	60	7			armor=190,intellect=7,stamina=21,strength=12		PvP
+272542	Premier Warlord's Linked Armor	4	Chest	A3	h	60	7			armor=446,crit=1.07,intellect=11,stamina=35,strength=17		PvP
+272543	Premier Warlord's Linked Helm	4	Head	A3	h	60	7			armor=353,crit=1,intellect=11,stamina=35,strength=16		PvP
+272544	Premier General's Linked Leggings	4	Legs	A3	h	60	7			armor=390,dodge=1.08,intellect=10,stamina=35,strength=19		PvP
+272545	Premier General's Linked Spaulders	4	Shoulders	A3	h	60	7			armor=326,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
+272548	Premier Felweave Robe	3	Chest	A1	h	55	9			armor=85,healing=18,intellect=9,spellDamage=18,stamina=25		PvP
+272549	Premier Felweave Shoulders	3	Shoulders	A1	h	55	9			armor=64,healing=9,intellect=12,spellDamage=9,stamina=19		PvP
 272550	Premier Felweave Belt	3	Waist	A1		55	9			armor=48,healing=7,intellect=13,spellDamage=7,stamina=19		PvP
 272551	Premier Felweave Bracers	3	Wrists	A1		55	9			armor=37,healing=7,intellect=6,spellDamage=7,stamina=15		PvP
-272552	Premier Felweave Boots	3	Feet	A1		55	9			armor=59,healing=14,intellect=7,spellDamage=14,stamina=19		PvP
-272553	Premier Felweave Gloves	3	Hands	A1	?	55	9			armor=53,healing=7,intellect=13,spellDamage=7,stamina=19		PvP
-272554	Premier Centurion's Felweave Boots	4	Feet	A1		60	9			armor=72,healing=19,intellect=13,spellDamage=19,stamina=27		PvP
-272555	Premier Legionnaire's Felweave Bracers	4	Wrists	A1		60	9			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
-272556	Premier Champion's Felweave Gloves	4	Hands	A1	?	60	9			armor=65,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
-272557	Premier Legionnaire's Felweave Belt	4	Waist	A1		60	9			armor=59,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
-272558	Premier General's Felweave Mantle	4	Shoulders	A1		60	9			armor=78,crit=0.5,healing=14,intellect=12,spellDamage=14,stamina=27		PvP
-272559	Premier Warlord's Felweave Hood	4	Head	A1		60	9			armor=126,healing=16,intellect=20,spellDamage=16,stamina=35		PvP
-272560	Premier Warlord's Felweave Robe	4	Chest	A1		60	9			armor=107,crit=0.5,healing=24,intellect=13,spellDamage=24,stamina=35		PvP
-272561	Premier General's Felweave Pants	4	Legs	A1		60	9			armor=94,healing=19,intellect=21,spellDamage=19,stamina=35		PvP
-272562	Premier Satin Cowl	3	Head	A1		55	5			armor=69,healing=11,intellect=15,spellDamage=11,stamina=25		PvP
-272563	Premier Satin Trousers	3	Legs	A1		55	5			armor=75,healing=14,intellect=13,spellDamage=14,stamina=25		PvP
-272564	Premier Satin Vestments	3	Chest	A1		55	5			armor=85,healing=14,intellect=11,spellDamage=14,stamina=26		PvP
-272565	Premier Satin Shoulderpads	3	Shoulders	A1		55	5			armor=64,healing=11,intellect=12,spellDamage=11,stamina=19		PvP
+272552	Premier Felweave Boots	3	Feet	A1	h	55	9			armor=59,healing=14,intellect=7,spellDamage=14,stamina=19		PvP
+272553	Premier Felweave Gloves	3	Hands	A1	h?	55	9			armor=53,healing=7,intellect=13,spellDamage=7,stamina=19		PvP
+272554	Premier Centurion's Felweave Boots	4	Feet	A1	h	60	9			armor=72,healing=19,intellect=13,spellDamage=19,stamina=27		PvP
+272555	Premier Legionnaire's Felweave Bracers	4	Wrists	A1	h	60	9			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
+272556	Premier Champion's Felweave Gloves	4	Hands	A1	h?	60	9			armor=65,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
+272557	Premier Legionnaire's Felweave Belt	4	Waist	A1	h	60	9			armor=59,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
+272558	Premier General's Felweave Mantle	4	Shoulders	A1	h	60	9			armor=78,crit=0.5,healing=14,intellect=12,spellDamage=14,stamina=27		PvP
+272559	Premier Warlord's Felweave Hood	4	Head	A1	h	60	9			armor=126,healing=16,intellect=20,spellDamage=16,stamina=35		PvP
+272560	Premier Warlord's Felweave Robe	4	Chest	A1	h	60	9			armor=107,crit=0.5,healing=24,intellect=13,spellDamage=24,stamina=35		PvP
+272561	Premier General's Felweave Pants	4	Legs	A1	h	60	9			armor=94,healing=19,intellect=21,spellDamage=19,stamina=35		PvP
+272562	Premier Satin Cowl	3	Head	A1	h	55	5			armor=69,healing=11,intellect=15,spellDamage=11,stamina=25		PvP
+272563	Premier Satin Trousers	3	Legs	A1	h	55	5			armor=75,healing=14,intellect=13,spellDamage=14,stamina=25		PvP
+272564	Premier Satin Vestments	3	Chest	A1	h	55	5			armor=85,healing=14,intellect=11,spellDamage=14,stamina=26		PvP
+272565	Premier Satin Shoulderpads	3	Shoulders	A1	h	55	5			armor=64,healing=11,intellect=12,spellDamage=11,stamina=19		PvP
 272566	Premier Satin Sash	3	Waist	A1		55	5			armor=48,healing=7,intellect=13,spellDamage=7,stamina=19		PvP
 272567	Premier Satin Cuffs	3	Wrists	A1		55	5			armor=37,healing=7,intellect=6,spellDamage=7,stamina=15		PvP
-272568	Premier Satin Boots	3	Feet	A1		55	5			armor=59,healing=14,intellect=11,spellDamage=14,stamina=18		PvP
-272569	Premier Satin Gloves	3	Hands	A1	?	55	5			armor=53,healing=8,intellect=12,spellDamage=8,stamina=19		PvP
-272570	Premier Centurion's Satin Boots	4	Feet	A1		60	5			armor=72,healing=20,intellect=13,spellDamage=20,stamina=27		PvP
-272571	Premier Legionnaire's Satin Bracers	4	Wrists	A1		60	5			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
-272572	Premier Champion's Satin Gloves	4	Hands	A1	?	60	5			armor=65,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
-272573	Premier Legionnaire's Satin Cinch	4	Waist	A1		60	5			armor=59,healing=11,intellect=17,spellDamage=11,stamina=27		PvP
-272574	Premier General's Satin Mantle	4	Shoulders	A1		60	5			armor=78,healing=16,intellect=14,spellDamage=16,stamina=27		PvP
-272575	Premier Warlord's Satin Cowl	4	Head	A1		60	5			armor=85,crit=0.5,healing=19,intellect=17,spellDamage=19,stamina=35		PvP
-272576	Premier Warlord's Satin Robes	4	Chest	A1		60	5			armor=149,healing=22,intellect=17,spellDamage=22,stamina=35		PvP
-272577	Premier General's Satin Leggings	4	Legs	A1		60	5			armor=94,crit=0.5,healing=19,intellect=19,spellDamage=19,stamina=35		PvP
+272568	Premier Satin Boots	3	Feet	A1	h	55	5			armor=59,healing=14,intellect=11,spellDamage=14,stamina=18		PvP
+272569	Premier Satin Gloves	3	Hands	A1	h?	55	5			armor=53,healing=8,intellect=12,spellDamage=8,stamina=19		PvP
+272570	Premier Centurion's Satin Boots	4	Feet	A1	h	60	5			armor=72,healing=20,intellect=13,spellDamage=20,stamina=27		PvP
+272571	Premier Legionnaire's Satin Bracers	4	Wrists	A1	h	60	5			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
+272572	Premier Champion's Satin Gloves	4	Hands	A1	h?	60	5			armor=65,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
+272573	Premier Legionnaire's Satin Cinch	4	Waist	A1	h	60	5			armor=59,healing=11,intellect=17,spellDamage=11,stamina=27		PvP
+272574	Premier General's Satin Mantle	4	Shoulders	A1	h	60	5			armor=78,healing=16,intellect=14,spellDamage=16,stamina=27		PvP
+272575	Premier Warlord's Satin Cowl	4	Head	A1	h	60	5			armor=85,crit=0.5,healing=19,intellect=17,spellDamage=19,stamina=35		PvP
+272576	Premier Warlord's Satin Robes	4	Chest	A1	h	60	5			armor=149,healing=22,intellect=17,spellDamage=22,stamina=35		PvP
+272577	Premier General's Satin Leggings	4	Legs	A1	h	60	5			armor=94,crit=0.5,healing=19,intellect=19,spellDamage=19,stamina=35		PvP
 272578	Premier Sergeant's Cloak	3	Back			55				agility=8,armor=43,intellect=8,spirit=8,stamina=8,strength=8		PvP
 272579	Premier Mortarplate Bracers	3	Wrists	A4		55	1			armor=274,stamina=15,strength=9		PvP
 272580	First Sergeant's Plate Bracers	3	Wrists	A4	u	45	1			armor=231,stamina=14,strength=6		PvP
 272581	First Sergeant's Mail Wristguards	3	Wrists	A3	u	45	3,7			armor=131,intellect=6,stamina=14		PvP
 272582	Premier Dragonhide Armguards	3	Wrists	A2		55	11			agility=4,armor=74,stamina=15,strength=7		PvP
 272589	Premier Sergeant's Cape	3	Back			55				armor=110,stamina=16		PvP
-272591	Premier High Warlord's Shield Wall	4	Off hand	W7	?	60				armor=2575,blockValue=47,stamina=19,strength=11		PvP
-272592	Premier High Warlord's Cleaver	4	Main hand	W1	1	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272593	Premier High Warlord's Battle Axe	4	Main hand	W1	2	60			64.61	crit=1,stamina=36,strength=19		PvP
-272594	Premier High Warlord's Recurve	4	Relic	R1		60			38.61	attackPower=20,stamina=10		PvP
-272595	Premier High Warlord's Crossbow	4	Relic	R2		60			38.79	attackPower=20,stamina=10		PvP
-272596	Premier High Warlord's Razor	4	Main hand	W2	1	60			49.75	attackPower=21,crit=0.5,stamina=14		PvP
-272597	Premier High Warlord's Right Claw	4	Main hand	W3		60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272598	Premier High Warlord's Left Claw	4	Off hand	W3		60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272599	Premier High Warlord's Street Sweeper	4	Relic	R3		60			38.79	attackPower=20,stamina=10		PvP
-272600	Premier High Warlord's Bludgeon	4	Main hand	W4	1	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272601	Premier High Warlord's Pulverizer	4	Main hand	W4	2	60			64.61	crit=1,stamina=36,strength=19		PvP
-272602	Premier High Warlord's Pig Sticker	4	Main hand	W6	2	60			64.61	crit=1,stamina=36,strength=19		PvP
-272603	Premier High Warlord's War Staff	4	Main hand	W8	2	60			48	healing=96,intellect=18,spellDamage=96,stamina=37		PvP
-272604	Premier High Warlord's Greatsword	4	Main hand	W9	2	60			64.61	crit=1,stamina=36,strength=19		PvP
-272606	Premier Kodohide Treads	3	Feet	A2		55	11			armor=116,healing=11,intellect=12,spellDamage=4,spirit=4,stamina=19		PvP
-272608	Premier Shadowhide Walkers	3	Feet	A2	?	55	4			agility=14,armor=146,stamina=19		PvP
-272609	Premier Linked Greaves	3	Feet	A3	?	55	7			armor=244,healing=7,intellect=5,spellDamage=7,stamina=17,strength=8		PvP
-272611	Premier Silken Walkers	3	Feet	A1		55	5			armor=59,healing=15,intellect=10,spellDamage=5,spirit=10,stamina=19		PvP
-272614	Premier Dragonhide Grips	3	Hands	A2	?	55	11			agility=6,armor=106,stamina=20,strength=10		PvP
-272617	Premier Mail Vices	3	Hands	A3		55	7			armor=221,healing=12,intellect=10,spellDamage=12,stamina=19		PvP
-272619	Premier Silken Handwraps	3	Hands	A1	?	55	5			armor=53,healing=18,intellect=9,spellDamage=6,stamina=20		PvP
-272625	Premier Linked Hauberk	3	Chest	A3		55	7			armor=354,crit=0.5,intellect=10,stamina=25,strength=11		PvP
-272626	Premier Kodohide Chestpiece	3	Chest	A2		55	11			armor=169,healing=33,intellect=9,spellDamage=11,spirit=7,stamina=26		PvP
-272627	Premier Kodohide Leggings	3	Legs	A2		55	11			armor=148,healing=20,intellect=12,spellDamage=7,spirit=4,stamina=26		PvP
-272630	Premier Felweave Legguards	3	Legs	A1		55	9			armor=75,healing=12,intellect=14,spellDamage=12,stamina=25		PvP
-272634	Premier Silken Tunic	3	Chest	A1		55	5			armor=85,healing=26,intellect=10,spellDamage=9,spirit=6,stamina=25		PvP
-272636	Premier Mail Legguards	3	Legs	A3		55	7			armor=310,crit=0.5,healing=14,intellect=8,spellDamage=14,stamina=26		PvP
-272637	Premier Mortarplate Shoulders	3	Shoulders	A4		55	1			armor=470,crit=0.5,stamina=19,strength=12		PvP
-272640	Premier Chain Shoulders	3	Shoulders	A3		55	3			agility=13,armor=266,attackPower=12,stamina=19		PvP
-272641	Premier Kodohide Headguard	3	Head	A2		55	11			armor=137,healing=24,intellect=9,spellDamage=8,spirit=6,stamina=26		PvP
-272642	Premier Kodohide Shoulders	3	Shoulders	A2		55	11			armor=127,healing=15,intellect=8,spellDamage=5,spirit=4,stamina=20		PvP
-272643	Premier Felweave Cowl	3	Head	A1		55	9			armor=69,healing=11,intellect=13,spellDamage=11,stamina=26		PvP
-272647	Premier Linked Headguard	3	Head	A3		55	7			armor=288,crit=0.5,intellect=10,stamina=25,strength=12		PvP
-272648	Premier Mail Pauldrons	3	Shoulders	A3		55	7			armor=266,healing=9,intellect=9,spellDamage=9,stamina=20		PvP
-272649	Premier Silken Hood	3	Head	A1		55	5			armor=69,healing=20,intellect=10,spellDamage=7,spirit=10,stamina=25		PvP
-272650	Premier Silken Mantle	3	Shoulders	A1		55	5			armor=64,healing=15,intellect=8,spellDamage=5,spirit=8,stamina=19		PvP
-272656	Premier Lunarhide Leggings	3	Legs	A2		55	11			armor=148,crit=0.5,healing=9,intellect=11,spellDamage=9,stamina=26		PvP
-272657	Premier Dreadweave Legguards	3	Legs	A1		55	9			armor=75,healing=12,intellect=14,spellDamage=12,stamina=25		PvP
-272663	Premier Silken Legguards	3	Legs	A1		55	5			armor=75,healing=24,intellect=14,spellDamage=8,stamina=25		PvP
-272669	Premier Lunarhide Headguard	3	Head	A2		55	11			armor=137,healing=9,intellect=14,spellDamage=9,stamina=26		PvP
-272670	Premier Lunarhide Shoulders	3	Shoulders	A2		55	11			armor=177,healing=7,intellect=8,spellDamage=7,stamina=20		PvP
-272671	Premier Dreadweave Cowl	3	Head	A1		55	9			armor=69,healing=11,intellect=13,spellDamage=11,stamina=26		PvP
-272677	Premier Mooncloth Hood	3	Head	A1		55	5			armor=69,healing=20,intellect=10,spellDamage=7,spirit=10,stamina=25		PvP
-272678	Premier Mooncloth Mantle	3	Shoulders	A1		55	5			armor=64,healing=15,intellect=8,spellDamage=5,spirit=8,stamina=19		PvP
-272680	Premier Magus Mantle	3	Shoulders	A1		55	8			armor=64,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
-272681	Premier High Warlord's Battle Mace	4	Main hand	W4		60			33.1	healing=180,intellect=7,mp5=4,spellDamage=60,stamina=14		PvP
-272682	Premier High Warlord's Destroyer	4	Main hand	W4	2	60			64.61	healing=25,intellect=21,spellDamage=25,stamina=26,strength=14		PvP
-272683	Premier High Warlord's Spellblade	4	Main hand	W2		60			33	crit=0.5,healing=96,intellect=11,spellDamage=96,stamina=14		PvP
-272684	Premier High Warlord's Quickblade	4	Main hand	W9	1	60			49.72	attackPower=21,crit=0.5,stamina=14		PvP
-272685	Premier High Warlord's Tome of Destruction	4	Off hand	W5		60				healing=15,intellect=12,spellDamage=15,stamina=19		PvP
-272686	Premier High Warlord's Tome of Mending	4	Off hand	W5		60				healing=18,intellect=12,spellDamage=6,spirit=12,stamina=12		PvP
-272693	Premier Grand Marshal's Longsword	4	Main hand	W9	1	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272591	Premier High Warlord's Shield Wall	4	Off hand	W7	h?	60				armor=2575,blockValue=47,stamina=19,strength=11		PvP
+272592	Premier High Warlord's Cleaver	4	Main hand	W1	1h	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272593	Premier High Warlord's Battle Axe	4	Main hand	W1	2h	60			64.61	crit=1,stamina=36,strength=19		PvP
+272594	Premier High Warlord's Recurve	4	Relic	R1	h	60			38.61	attackPower=20,stamina=10		PvP
+272595	Premier High Warlord's Crossbow	4	Relic	R2	h	60			38.79	attackPower=20,stamina=10		PvP
+272596	Premier High Warlord's Razor	4	Main hand	W2	1h	60			49.75	attackPower=21,crit=0.5,stamina=14		PvP
+272597	Premier High Warlord's Right Claw	4	Main hand	W3	h	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272598	Premier High Warlord's Left Claw	4	Off hand	W3	h	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272599	Premier High Warlord's Street Sweeper	4	Relic	R3	h	60			38.79	attackPower=20,stamina=10		PvP
+272600	Premier High Warlord's Bludgeon	4	Main hand	W4	1h	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272601	Premier High Warlord's Pulverizer	4	Main hand	W4	2h	60			64.61	crit=1,stamina=36,strength=19		PvP
+272602	Premier High Warlord's Pig Sticker	4	Main hand	W6	2h	60			64.61	crit=1,stamina=36,strength=19		PvP
+272603	Premier High Warlord's War Staff	4	Main hand	W8	2h	60			48	healing=96,intellect=18,spellDamage=96,stamina=37		PvP
+272604	Premier High Warlord's Greatsword	4	Main hand	W9	2h	60			64.61	crit=1,stamina=36,strength=19		PvP
+272606	Premier Kodohide Treads	3	Feet	A2	h	55	11			armor=116,healing=11,intellect=12,spellDamage=4,spirit=4,stamina=19		PvP
+272608	Premier Shadowhide Walkers	3	Feet	A2	h?	55	4			agility=14,armor=146,stamina=19		PvP
+272609	Premier Linked Greaves	3	Feet	A3	h?	55	7			armor=244,healing=7,intellect=5,spellDamage=7,stamina=17,strength=8		PvP
+272611	Premier Silken Walkers	3	Feet	A1	h	55	5			armor=59,healing=15,intellect=10,spellDamage=5,spirit=10,stamina=19		PvP
+272614	Premier Dragonhide Grips	3	Hands	A2	h?	55	11			agility=6,armor=106,stamina=20,strength=10		PvP
+272617	Premier Mail Vices	3	Hands	A3	h	55	7			armor=221,healing=12,intellect=10,spellDamage=12,stamina=19		PvP
+272619	Premier Silken Handwraps	3	Hands	A1	h?	55	5			armor=53,healing=18,intellect=9,spellDamage=6,stamina=20		PvP
+272625	Premier Linked Hauberk	3	Chest	A3	h	55	7			armor=354,crit=0.5,intellect=10,stamina=25,strength=11		PvP
+272626	Premier Kodohide Chestpiece	3	Chest	A2	h	55	11			armor=169,healing=33,intellect=9,spellDamage=11,spirit=7,stamina=26		PvP
+272627	Premier Kodohide Leggings	3	Legs	A2	h	55	11			armor=148,healing=20,intellect=12,spellDamage=7,spirit=4,stamina=26		PvP
+272630	Premier Felweave Legguards	3	Legs	A1	h	55	9			armor=75,healing=12,intellect=14,spellDamage=12,stamina=25		PvP
+272634	Premier Silken Tunic	3	Chest	A1	h	55	5			armor=85,healing=26,intellect=10,spellDamage=9,spirit=6,stamina=25		PvP
+272636	Premier Mail Legguards	3	Legs	A3	h	55	7			armor=310,crit=0.5,healing=14,intellect=8,spellDamage=14,stamina=26		PvP
+272637	Premier Mortarplate Shoulders	3	Shoulders	A4	h	55	1			armor=470,crit=0.5,stamina=19,strength=12		PvP
+272640	Premier Chain Shoulders	3	Shoulders	A3	h	55	3			agility=13,armor=266,attackPower=12,stamina=19		PvP
+272641	Premier Kodohide Headguard	3	Head	A2	h	55	11			armor=137,healing=24,intellect=9,spellDamage=8,spirit=6,stamina=26		PvP
+272642	Premier Kodohide Shoulders	3	Shoulders	A2	h	55	11			armor=127,healing=15,intellect=8,spellDamage=5,spirit=4,stamina=20		PvP
+272643	Premier Felweave Cowl	3	Head	A1	h	55	9			armor=69,healing=11,intellect=13,spellDamage=11,stamina=26		PvP
+272647	Premier Linked Headguard	3	Head	A3	h	55	7			armor=288,crit=0.5,intellect=10,stamina=25,strength=12		PvP
+272648	Premier Mail Pauldrons	3	Shoulders	A3	h	55	7			armor=266,healing=9,intellect=9,spellDamage=9,stamina=20		PvP
+272649	Premier Silken Hood	3	Head	A1	h	55	5			armor=69,healing=20,intellect=10,spellDamage=7,spirit=10,stamina=25		PvP
+272650	Premier Silken Mantle	3	Shoulders	A1	h	55	5			armor=64,healing=15,intellect=8,spellDamage=5,spirit=8,stamina=19		PvP
+272656	Premier Lunarhide Leggings	3	Legs	A2	a	55	11			armor=148,crit=0.5,healing=9,intellect=11,spellDamage=9,stamina=26		PvP
+272657	Premier Dreadweave Legguards	3	Legs	A1	a	55	9			armor=75,healing=12,intellect=14,spellDamage=12,stamina=25		PvP
+272663	Premier Silken Legguards	3	Legs	A1	h	55	5			armor=75,healing=24,intellect=14,spellDamage=8,stamina=25		PvP
+272669	Premier Lunarhide Headguard	3	Head	A2	a	55	11			armor=137,healing=9,intellect=14,spellDamage=9,stamina=26		PvP
+272670	Premier Lunarhide Shoulders	3	Shoulders	A2	a	55	11			armor=177,healing=7,intellect=8,spellDamage=7,stamina=20		PvP
+272671	Premier Dreadweave Cowl	3	Head	A1	a	55	9			armor=69,healing=11,intellect=13,spellDamage=11,stamina=26		PvP
+272677	Premier Mooncloth Hood	3	Head	A1	a	55	5			armor=69,healing=20,intellect=10,spellDamage=7,spirit=10,stamina=25		PvP
+272678	Premier Mooncloth Mantle	3	Shoulders	A1	a	55	5			armor=64,healing=15,intellect=8,spellDamage=5,spirit=8,stamina=19		PvP
+272680	Premier Magus Mantle	3	Shoulders	A1	h	55	8			armor=64,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
+272681	Premier High Warlord's Battle Mace	4	Main hand	W4	h	60			33.1	healing=180,intellect=7,mp5=4,spellDamage=60,stamina=14		PvP
+272682	Premier High Warlord's Destroyer	4	Main hand	W4	2h	60			64.61	healing=25,intellect=21,spellDamage=25,stamina=26,strength=14		PvP
+272683	Premier High Warlord's Spellblade	4	Main hand	W2	h	60			33	crit=0.5,healing=96,intellect=11,spellDamage=96,stamina=14		PvP
+272684	Premier High Warlord's Quickblade	4	Main hand	W9	1h	60			49.72	attackPower=21,crit=0.5,stamina=14		PvP
+272685	Premier High Warlord's Tome of Destruction	4	Off hand	W5	h	60				healing=15,intellect=12,spellDamage=15,stamina=19		PvP
+272686	Premier High Warlord's Tome of Mending	4	Off hand	W5	h	60				healing=18,intellect=12,spellDamage=6,spirit=12,stamina=12		PvP
+272693	Premier Grand Marshal's Longsword	4	Main hand	W9	1a	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
 272698	Premier Sergeant's Cloak	3	Back			55				agility=8,armor=43,intellect=8,spirit=8,stamina=8,strength=8		PvP
 272699	Premier Sergeant's Cape	3	Back			55				armor=110,stamina=16		PvP
 272700	Premier Silk Sash	3	Waist	A1		55	8			armor=48,healing=8,intellect=10,spellDamage=8,stamina=20		PvP
-272701	Premier Silk Boots	3	Feet	A1		55	8			armor=59,healing=9,intellect=12,spellDamage=9,stamina=19		PvP
+272701	Premier Silk Boots	3	Feet	A1	a	55	8			armor=59,healing=9,intellect=12,spellDamage=9,stamina=19		PvP
 272702	Premier Silk Cuffs	3	Wrists	A1		55	8			armor=37,healing=7,intellect=6,spellDamage=7,stamina=15		PvP
-272703	Premier Silk Gloves	3	Hands	A1	?	55	8			armor=53,healing=12,intellect=10,spellDamage=12,stamina=19		PvP
-272704	Premier Leather Boots	3	Feet	A2	?	55	4			agility=14,armor=146,stamina=19		PvP
-272705	Premier Beasthide Footwraps	3	Feet	A2		55	11			agility=6,armor=116,intellect=4,stamina=19,strength=12		PvP
+272703	Premier Silk Gloves	3	Hands	A1	a?	55	8			armor=53,healing=12,intellect=10,spellDamage=12,stamina=19		PvP
+272704	Premier Leather Boots	3	Feet	A2	a?	55	4			agility=14,armor=146,stamina=19		PvP
+272705	Premier Beasthide Footwraps	3	Feet	A2	a	55	11			agility=6,armor=116,intellect=4,stamina=19,strength=12		PvP
 272706	Premier Leather Bracers	3	Wrists	A2		55	4			agility=9,armor=74,stamina=15		PvP
 272707	Premier Beasthide Armsplints	3	Wrists	A2		55	11			agility=4,armor=74,stamina=15,strength=7		PvP
-272708	Premier Leather Gauntlets	3	Hands	A2		55	4			armor=106,attackPower=24,crit=0.5,stamina=19		PvP
-272709	Premier Beasthide Gloves	3	Hands	A2	?	55	11			agility=6,armor=106,stamina=20,strength=10		PvP
+272708	Premier Leather Gauntlets	3	Hands	A2	a	55	4			armor=106,attackPower=24,crit=0.5,stamina=19		PvP
+272709	Premier Beasthide Gloves	3	Hands	A2	a?	55	11			agility=6,armor=106,stamina=20,strength=10		PvP
 272710	Premier Leather Belt	3	Waist	A2		55	4			agility=12,armor=95,stamina=19,strength=7		PvP
 272711	Premier Beasthide Girdle	3	Waist	A2		55	11			agility=6,armor=95,intellect=5,stamina=19,strength=11		PvP
 272712	Premier Chainmail Girdle	3	Waist	A3		55	3			agility=12,armor=199,intellect=7,stamina=19		PvP
-272713	Premier Chainmail Boots	3	Feet	A3		55	3			agility=11,armor=244,attackPower=12,intellect=5,stamina=19		PvP
-272715	Premier Chainmail Gauntlets	3	Hands	A3	?	55	3			agility=8,armor=221,attackPower=12,intellect=6,stamina=20		PvP
-272716	Premier Plate Boots	3	Feet	A4		55	1			agility=8,armor=431,stamina=20,strength=9		PvP
-272717	Premier Plate Gauntlets	3	Hands	A4	?	55	1			agility=10,armor=392,stamina=19,strength=10		PvP
-272718	Premier Chevalier Sabatons	3	Feet	A4		55	2			armor=431,healing=7,intellect=7,spellDamage=7,stamina=19,strength=10		PvP
-272719	Premier Chevalier Gauntlets	3	Hands	A4	?	55	2			armor=392,healing=7,intellect=5,spellDamage=7,stamina=19,strength=11		PvP
+272713	Premier Chainmail Boots	3	Feet	A3	a	55	3			agility=11,armor=244,attackPower=12,intellect=5,stamina=19		PvP
+272715	Premier Chainmail Gauntlets	3	Hands	A3	a?	55	3			agility=8,armor=221,attackPower=12,intellect=6,stamina=20		PvP
+272716	Premier Plate Boots	3	Feet	A4	a	55	1			agility=8,armor=431,stamina=20,strength=9		PvP
+272717	Premier Plate Gauntlets	3	Hands	A4	a?	55	1			agility=10,armor=392,stamina=19,strength=10		PvP
+272718	Premier Chevalier Sabatons	3	Feet	A4	a	55	2			armor=431,healing=7,intellect=7,spellDamage=7,stamina=19,strength=10		PvP
+272719	Premier Chevalier Gauntlets	3	Hands	A4	a?	55	2			armor=392,healing=7,intellect=5,spellDamage=7,stamina=19,strength=11		PvP
 272720	Premier Chevalier Cinch	3	Waist	A4		55	2			armor=353,intellect=7,stamina=19,strength=12		PvP
 272721	Premier Chevalier Armsplints	3	Wrists	A4		55	2			armor=274,intellect=5,stamina=14,strength=9		PvP
-272722	Premier Silk Raiment	3	Chest	A1		55	8			armor=85,crit=0.5,healing=14,intellect=10,spellDamage=14,stamina=25		PvP
-272723	Premier Silk Leggings	3	Legs	A1		55	8			armor=75,healing=14,intellect=11,spellDamage=14,stamina=26		PvP
-272724	Premier Silk Spaulders	3	Shoulders	A1		55	8			armor=64,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
-272725	Premier Silk Crown	3	Head	A1		55	8			armor=69,crit=0.5,healing=11,intellect=12,spellDamage=11,stamina=25		PvP
-272726	Premier Leather Armor	3	Chest	A2		55	4			armor=169,attackPower=16,crit=1,stamina=26		PvP
-272727	Premier Leather Veil	3	Head	A2		55	4			armor=137,attackPower=14,crit=1,dodge=0.5,stamina=25		PvP
-272728	Premier Leather Legguards	3	Legs	A2		55	4			agility=15,armor=148,dodge=0.5,stamina=26		PvP
-272729	Premier Leather Spaulders	3	Shoulders	A2		55	4			armor=127,attackPower=24,crit=0.5,stamina=19		PvP
-272730	Premier Beasthide Tunic	3	Chest	A2		55	11			armor=169,crit=0.5,intellect=7,stamina=26,strength=11		PvP
-272731	Premier Beasthide Leggings	3	Legs	A2		55	11			agility=5,armor=148,dodge=0.5,stamina=26,strength=12		PvP
-272732	Premier Beasthide Epaulets	3	Shoulders	A2		55	11			agility=5,armor=127,intellect=4,stamina=20,strength=10		PvP
-272733	Premier Beasthide Shroud	3	Head	A2		55	11			agility=7,armor=167,stamina=26,strength=14		PvP
-272734	Premier Chainmail Hauberk	3	Chest	A3		55	3			agility=14,armor=354,attackPower=14,intellect=8,stamina=19		PvP
-272735	Premier Chainmail Leggings	3	Legs	A3		55	3			agility=13,armor=310,dodge=0.5,intellect=9,stamina=19		PvP
-272736	Premier Chainmail Pauldrons	3	Shoulders	A3		55	3			agility=13,armor=266,attackPower=12,stamina=19		PvP
-272737	Premier Chainmail Helmet	3	Head	A3		55	3			agility=10,armor=288,attackPower=12,intellect=7,stamina=19		PvP
-272738	Premier Plate Helm	3	Head	A4		55	1			armor=509,crit=0.5,stamina=25,strength=16		PvP
-272739	Premier Plate Chestguard	3	Chest	A4		55	1			armor=627,crit=1,stamina=25,strength=11		PvP
-272740	Premier Plate Leggings	3	Legs	A4		55	1			agility=9,armor=548,stamina=25,strength=15		PvP
-272741	Premier Plate Pauldrons	3	Shoulders	A4		55	1			armor=470,crit=0.5,stamina=19,strength=12		PvP
-272742	Premier Chevalier Breastplate	3	Chest	A4		55	2			armor=627,crit=0.5,intellect=11,stamina=25,strength=11		PvP
-272743	Premier Chevalier Headguard	3	Head	A4		55	2			armor=509,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=25,strength=11		PvP
-272744	Premier Chevalier Leggings	3	Legs	A4		55	2			armor=548,crit=0.5,healing=7,spellDamage=7,stamina=25,strength=13		PvP
-272745	Premier Chevalier Shoulders	3	Shoulders	A4		55	2			armor=470,healing=7,intellect=5,spellDamage=7,stamina=19,strength=11		PvP
-272746	Premier Knight-Champion's Silk Footwraps	4	Feet	A1		60	8			armor=72,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
-272747	Premier Knight-Captain's Silk Bracers	4	Wrists	A1		60	8			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
-272748	Premier Knight-Captain's Silk Sash	4	Waist	A1		60	8			armor=59,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
-272749	Premier Lieutenant Commander's Silk Gloves	4	Hands	A1	?	60	8			armor=65,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
-272750	Premier Field Marshal's Silk Coronet	4	Head	A1		60	8			armor=85,crit=1,healing=14,intellect=15,spellDamage=14,stamina=38		PvP
-272751	Premier Marshal's Silk Leggings	4	Legs	A1		60	8			armor=94,crit=0.5,healing=19,intellect=18,spellDamage=19,stamina=35		PvP
-272752	Premier Field Marshal's Silk Vestments	4	Chest	A1		60	8			armor=107,crit=1.07,healing=19,intellect=13,spellDamage=19,stamina=35		PvP
-272753	Premier Marshal's Silk Spaulders	4	Shoulders	A1		60	8			armor=78,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
-272754	Premier Knight-Captain's Beasthide Bracers	4	Wrists	A2		60	11			agility=7,armor=90,stamina=21,strength=12		PvP
-272755	Premier Knight-Champion's Leather Footguards	4	Feet	A2	?	60	4			agility=21,armor=182,stamina=27		PvP
-272756	Premier Knight-Captain's Beasthide Waistguard	4	Waist	A2		60	11			agility=10,armor=115,intellect=8,stamina=27,strength=14		PvP
-272757	Premier Lieutenant Commander's Beasthide Gauntlets	4	Hands	A2	?	60	11			agility=10,armor=169,stamina=27,strength=16		PvP
-272758	Premier Marshal's Beasthide Spaulders	4	Shoulders	A2		60	11			agility=8,armor=195,intellect=6,stamina=29,strength=12		PvP
-272759	Premier Marshal's Beasthide Legguards	4	Legs	A2		60	11			agility=11,armor=184,dodge=1.08,stamina=35,strength=18		PvP
-272760	Premier Field Marshal's Beasthide Helmet	4	Head	A2		60	11			agility=9,armor=218,stamina=38,strength=18		PvP
-272761	Premier Field Marshal's Beasthide Breastplate	4	Chest	A2		60	11			armor=210,crit=1.07,intellect=8,stamina=39,strength=13		PvP
-272762	Premier Field Marshal's Leather Chestpiece	4	Chest	A2		60	4			armor=210,attackPower=33,crit=1.07,stamina=39		PvP
-272763	Premier Lieutenant Commander's Leather Handgrips	4	Hands	A2		60	4			armor=128,attackPower=29,crit=1,stamina=27		PvP
-272764	Premier Field Marshal's Leather Mask	4	Head	A2		60	4			armor=167,attackPower=16,crit=1,dodge=1,stamina=38		PvP
-272765	Premier Marshal's Leather Leggings	4	Legs	A2		60	4			agility=18,armor=184,dodge=1.08,stamina=39		PvP
-272766	Premier Marshal's Leather Epaulets	4	Shoulders	A2		60	4			armor=154,attackPower=29,crit=1,stamina=27		PvP
-272767	Premier Knight-Captain's Leather Cinch	4	Waist	A2		60	4			agility=17,armor=115,stamina=27,strength=10		PvP
-272768	Premier Knight-Champion's Beasthide Boots	4	Feet	A2		60	11			agility=10,armor=141,intellect=8,stamina=27,strength=14		PvP
-272769	Premier Knight-Captain's Leather Armsplints	4	Wrists	A2		60	4			agility=13,armor=90,stamina=22		PvP
-272770	Premier Knight-Captain's Chainmail Bracers	4	Wrists	A3		60	3			armor=190,attackPower=12,intellect=10,stamina=22		PvP
-272771	Premier Knight-Champion's Chainmail Boots	4	Feet	A3		60	3			agility=14,armor=298,attackPower=19,intellect=7,stamina=27		PvP
-272772	Premier Lieutenant Commander's Chainmail Grips	4	Hands	A3	?	60	3			agility=10,armor=271,attackPower=19,intellect=10,stamina=28		PvP
-272773	Premier Knight-Captain's Chainmail Girdle	4	Waist	A3		60	3			agility=17,armor=244,intellect=10,stamina=27		PvP
-272774	Premier Field Marshal's Chainmail Helm	4	Head	A3		60	3			agility=18,armor=353,attackPower=25,intellect=12,stamina=35		PvP
-272775	Premier Field Marshal's Chainmail Breastplate	4	Chest	A3		60	3			agility=19,armor=446,attackPower=25,intellect=13,stamina=35		PvP
-272776	Premier Marshal's Chainmail Legguards	4	Legs	A3		60	3			agility=18,armor=390,dodge=1.08,intellect=13,stamina=35		PvP
-272777	Premier Marshal's Chainmail Spaulders	4	Shoulders	A3		60	3			agility=17,armor=326,attackPower=19,stamina=27		PvP
-272778	Premier Knight-Captain's Chevalier Armguards	4	Wrists	A4		60	2			armor=337,intellect=7,stamina=21,strength=12		PvP
-272779	Premier Knight-Captain's Chevalier Belt	4	Waist	A4		60	2			armor=433,intellect=10,stamina=27,strength=17		PvP
-272780	Premier Lieutenant Commander's Chevalier Gloves	4	Hands	A4	?	60	2			armor=482,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=27,strength=13		PvP
-272781	Premier Knight-Champion's Chevalier Boots	4	Feet	A4		60	2			armor=530,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
-272782	Premier Field Marshal's Chevalier Chestplate	4	Chest	A4		60	2			armor=792,crit=1.07,intellect=13,stamina=35,strength=16		PvP
-272783	Premier Field Marshal's Chevalier Faceguard	4	Head	A4		60	2			armor=626,crit=1,healing=14,intellect=8,spellDamage=14,stamina=35,strength=12		PvP
-272784	Premier Marshal's Chevalier Legplates	4	Legs	A4		60	2			armor=693,crit=1.07,healing=15,spellDamage=15,stamina=35,strength=16		PvP
-272785	Premier Marshal's Chevalier Pauldrons	4	Shoulders	A4		60	2			armor=578,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
-272786	Premier Field Marshal's Plate Armor	4	Chest	A4		60	1			armor=792,crit=1.07,stamina=35,strength=22		PvP
-272787	Premier Field Marshal's Plate Helm	4	Head	A4		60	1			armor=697,crit=1,stamina=35,strength=18		PvP
-272788	Premier Marshal's Plate Legguards	4	Legs	A4		60	1			agility=14,armor=693,stamina=35,strength=22		PvP
-272789	Premier Marshal's Plate Shoulderguards	4	Shoulders	A4		60	1			armor=578,crit=1,stamina=27,strength=14		PvP
-272790	Premier Knight-Captain's Plate Bracers	4	Wrists	A4		60	1			armor=337,stamina=22,strength=13		PvP
-272791	Premier Knight-Captain's Plate Girdle	4	Waist	A4		60	1			agility=10,armor=433,stamina=27,strength=17		PvP
-272792	Premier Knight-Champion's Plate Boots	4	Feet	A4		60	1			agility=12,armor=530,stamina=29,strength=13		PvP
-272793	Premier Lieutenant Commander's Plate Gauntlets	4	Hands	A4	?	60	1			agility=14,armor=482,stamina=27,strength=14		PvP
-272794	Premier Dreadweave Boots	3	Feet	A1		55	9			armor=59,healing=14,intellect=7,spellDamage=14,stamina=19		PvP
+272722	Premier Silk Raiment	3	Chest	A1	a	55	8			armor=85,crit=0.5,healing=14,intellect=10,spellDamage=14,stamina=25		PvP
+272723	Premier Silk Leggings	3	Legs	A1	a	55	8			armor=75,healing=14,intellect=11,spellDamage=14,stamina=26		PvP
+272724	Premier Silk Spaulders	3	Shoulders	A1	a	55	8			armor=64,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
+272725	Premier Silk Crown	3	Head	A1	a	55	8			armor=69,crit=0.5,healing=11,intellect=12,spellDamage=11,stamina=25		PvP
+272726	Premier Leather Armor	3	Chest	A2	a	55	4			armor=169,attackPower=16,crit=1,stamina=26		PvP
+272727	Premier Leather Veil	3	Head	A2	a	55	4			armor=137,attackPower=14,crit=1,dodge=0.5,stamina=25		PvP
+272728	Premier Leather Legguards	3	Legs	A2	a	55	4			agility=15,armor=148,dodge=0.5,stamina=26		PvP
+272729	Premier Leather Spaulders	3	Shoulders	A2	a	55	4			armor=127,attackPower=24,crit=0.5,stamina=19		PvP
+272730	Premier Beasthide Tunic	3	Chest	A2	a	55	11			armor=169,crit=0.5,intellect=7,stamina=26,strength=11		PvP
+272731	Premier Beasthide Leggings	3	Legs	A2	a	55	11			agility=5,armor=148,dodge=0.5,stamina=26,strength=12		PvP
+272732	Premier Beasthide Epaulets	3	Shoulders	A2	a	55	11			agility=5,armor=127,intellect=4,stamina=20,strength=10		PvP
+272733	Premier Beasthide Shroud	3	Head	A2	a	55	11			agility=7,armor=167,stamina=26,strength=14		PvP
+272734	Premier Chainmail Hauberk	3	Chest	A3	a	55	3			agility=14,armor=354,attackPower=14,intellect=8,stamina=19		PvP
+272735	Premier Chainmail Leggings	3	Legs	A3	a	55	3			agility=13,armor=310,dodge=0.5,intellect=9,stamina=19		PvP
+272736	Premier Chainmail Pauldrons	3	Shoulders	A3	a	55	3			agility=13,armor=266,attackPower=12,stamina=19		PvP
+272737	Premier Chainmail Helmet	3	Head	A3	a	55	3			agility=10,armor=288,attackPower=12,intellect=7,stamina=19		PvP
+272738	Premier Plate Helm	3	Head	A4	a	55	1			armor=509,crit=0.5,stamina=25,strength=16		PvP
+272739	Premier Plate Chestguard	3	Chest	A4	a	55	1			armor=627,crit=1,stamina=25,strength=11		PvP
+272740	Premier Plate Leggings	3	Legs	A4	a	55	1			agility=9,armor=548,stamina=25,strength=15		PvP
+272741	Premier Plate Pauldrons	3	Shoulders	A4	a	55	1			armor=470,crit=0.5,stamina=19,strength=12		PvP
+272742	Premier Chevalier Breastplate	3	Chest	A4	a	55	2			armor=627,crit=0.5,intellect=11,stamina=25,strength=11		PvP
+272743	Premier Chevalier Headguard	3	Head	A4	a	55	2			armor=509,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=25,strength=11		PvP
+272744	Premier Chevalier Leggings	3	Legs	A4	a	55	2			armor=548,crit=0.5,healing=7,spellDamage=7,stamina=25,strength=13		PvP
+272745	Premier Chevalier Shoulders	3	Shoulders	A4	a	55	2			armor=470,healing=7,intellect=5,spellDamage=7,stamina=19,strength=11		PvP
+272746	Premier Knight-Champion's Silk Footwraps	4	Feet	A1	a	60	8			armor=72,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
+272747	Premier Knight-Captain's Silk Bracers	4	Wrists	A1	a	60	8			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
+272748	Premier Knight-Captain's Silk Sash	4	Waist	A1	a	60	8			armor=59,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
+272749	Premier Lieutenant Commander's Silk Gloves	4	Hands	A1	a?	60	8			armor=65,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
+272750	Premier Field Marshal's Silk Coronet	4	Head	A1	a	60	8			armor=85,crit=1,healing=14,intellect=15,spellDamage=14,stamina=38		PvP
+272751	Premier Marshal's Silk Leggings	4	Legs	A1	a	60	8			armor=94,crit=0.5,healing=19,intellect=18,spellDamage=19,stamina=35		PvP
+272752	Premier Field Marshal's Silk Vestments	4	Chest	A1	a	60	8			armor=107,crit=1.07,healing=19,intellect=13,spellDamage=19,stamina=35		PvP
+272753	Premier Marshal's Silk Spaulders	4	Shoulders	A1	a	60	8			armor=78,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
+272754	Premier Knight-Captain's Beasthide Bracers	4	Wrists	A2	a	60	11			agility=7,armor=90,stamina=21,strength=12		PvP
+272755	Premier Knight-Champion's Leather Footguards	4	Feet	A2	a?	60	4			agility=21,armor=182,stamina=27		PvP
+272756	Premier Knight-Captain's Beasthide Waistguard	4	Waist	A2	a	60	11			agility=10,armor=115,intellect=8,stamina=27,strength=14		PvP
+272757	Premier Lieutenant Commander's Beasthide Gauntlets	4	Hands	A2	a?	60	11			agility=10,armor=169,stamina=27,strength=16		PvP
+272758	Premier Marshal's Beasthide Spaulders	4	Shoulders	A2	a	60	11			agility=8,armor=195,intellect=6,stamina=29,strength=12		PvP
+272759	Premier Marshal's Beasthide Legguards	4	Legs	A2	a	60	11			agility=11,armor=184,dodge=1.08,stamina=35,strength=18		PvP
+272760	Premier Field Marshal's Beasthide Helmet	4	Head	A2	a	60	11			agility=9,armor=218,stamina=38,strength=18		PvP
+272761	Premier Field Marshal's Beasthide Breastplate	4	Chest	A2	a	60	11			armor=210,crit=1.07,intellect=8,stamina=39,strength=13		PvP
+272762	Premier Field Marshal's Leather Chestpiece	4	Chest	A2	a	60	4			armor=210,attackPower=33,crit=1.07,stamina=39		PvP
+272763	Premier Lieutenant Commander's Leather Handgrips	4	Hands	A2	a	60	4			armor=128,attackPower=29,crit=1,stamina=27		PvP
+272764	Premier Field Marshal's Leather Mask	4	Head	A2	a	60	4			armor=167,attackPower=16,crit=1,dodge=1,stamina=38		PvP
+272765	Premier Marshal's Leather Leggings	4	Legs	A2	a	60	4			agility=18,armor=184,dodge=1.08,stamina=39		PvP
+272766	Premier Marshal's Leather Epaulets	4	Shoulders	A2	a	60	4			armor=154,attackPower=29,crit=1,stamina=27		PvP
+272767	Premier Knight-Captain's Leather Cinch	4	Waist	A2	a	60	4			agility=17,armor=115,stamina=27,strength=10		PvP
+272768	Premier Knight-Champion's Beasthide Boots	4	Feet	A2	a	60	11			agility=10,armor=141,intellect=8,stamina=27,strength=14		PvP
+272769	Premier Knight-Captain's Leather Armsplints	4	Wrists	A2	a	60	4			agility=13,armor=90,stamina=22		PvP
+272770	Premier Knight-Captain's Chainmail Bracers	4	Wrists	A3	a	60	3			armor=190,attackPower=12,intellect=10,stamina=22		PvP
+272771	Premier Knight-Champion's Chainmail Boots	4	Feet	A3	a	60	3			agility=14,armor=298,attackPower=19,intellect=7,stamina=27		PvP
+272772	Premier Lieutenant Commander's Chainmail Grips	4	Hands	A3	a?	60	3			agility=10,armor=271,attackPower=19,intellect=10,stamina=28		PvP
+272773	Premier Knight-Captain's Chainmail Girdle	4	Waist	A3	a	60	3			agility=17,armor=244,intellect=10,stamina=27		PvP
+272774	Premier Field Marshal's Chainmail Helm	4	Head	A3	a	60	3			agility=18,armor=353,attackPower=25,intellect=12,stamina=35		PvP
+272775	Premier Field Marshal's Chainmail Breastplate	4	Chest	A3	a	60	3			agility=19,armor=446,attackPower=25,intellect=13,stamina=35		PvP
+272776	Premier Marshal's Chainmail Legguards	4	Legs	A3	a	60	3			agility=18,armor=390,dodge=1.08,intellect=13,stamina=35		PvP
+272777	Premier Marshal's Chainmail Spaulders	4	Shoulders	A3	a	60	3			agility=17,armor=326,attackPower=19,stamina=27		PvP
+272778	Premier Knight-Captain's Chevalier Armguards	4	Wrists	A4	a	60	2			armor=337,intellect=7,stamina=21,strength=12		PvP
+272779	Premier Knight-Captain's Chevalier Belt	4	Waist	A4	a	60	2			armor=433,intellect=10,stamina=27,strength=17		PvP
+272780	Premier Lieutenant Commander's Chevalier Gloves	4	Hands	A4	a?	60	2			armor=482,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=27,strength=13		PvP
+272781	Premier Knight-Champion's Chevalier Boots	4	Feet	A4	a	60	2			armor=530,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
+272782	Premier Field Marshal's Chevalier Chestplate	4	Chest	A4	a	60	2			armor=792,crit=1.07,intellect=13,stamina=35,strength=16		PvP
+272783	Premier Field Marshal's Chevalier Faceguard	4	Head	A4	a	60	2			armor=626,crit=1,healing=14,intellect=8,spellDamage=14,stamina=35,strength=12		PvP
+272784	Premier Marshal's Chevalier Legplates	4	Legs	A4	a	60	2			armor=693,crit=1.07,healing=15,spellDamage=15,stamina=35,strength=16		PvP
+272785	Premier Marshal's Chevalier Pauldrons	4	Shoulders	A4	a	60	2			armor=578,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
+272786	Premier Field Marshal's Plate Armor	4	Chest	A4	a	60	1			armor=792,crit=1.07,stamina=35,strength=22		PvP
+272787	Premier Field Marshal's Plate Helm	4	Head	A4	a	60	1			armor=697,crit=1,stamina=35,strength=18		PvP
+272788	Premier Marshal's Plate Legguards	4	Legs	A4	a	60	1			agility=14,armor=693,stamina=35,strength=22		PvP
+272789	Premier Marshal's Plate Shoulderguards	4	Shoulders	A4	a	60	1			armor=578,crit=1,stamina=27,strength=14		PvP
+272790	Premier Knight-Captain's Plate Bracers	4	Wrists	A4	a	60	1			armor=337,stamina=22,strength=13		PvP
+272791	Premier Knight-Captain's Plate Girdle	4	Waist	A4	a	60	1			agility=10,armor=433,stamina=27,strength=17		PvP
+272792	Premier Knight-Champion's Plate Boots	4	Feet	A4	a	60	1			agility=12,armor=530,stamina=29,strength=13		PvP
+272793	Premier Lieutenant Commander's Plate Gauntlets	4	Hands	A4	a?	60	1			agility=14,armor=482,stamina=27,strength=14		PvP
+272794	Premier Dreadweave Boots	3	Feet	A1	a	55	9			armor=59,healing=14,intellect=7,spellDamage=14,stamina=19		PvP
 272795	Premier Dreadweave Bracers	3	Wrists	A1		55	9			armor=37,healing=7,intellect=6,spellDamage=7,stamina=15		PvP
-272796	Premier Dreadweave Gloves	3	Hands	A1	?	55	9			armor=53,healing=7,intellect=13,spellDamage=7,stamina=19		PvP
+272796	Premier Dreadweave Gloves	3	Hands	A1	a?	55	9			armor=53,healing=7,intellect=13,spellDamage=7,stamina=19		PvP
 272797	Premier Dreadweave Belt	3	Waist	A1		55	9			armor=48,healing=7,intellect=13,spellDamage=7,stamina=19		PvP
-272800	Premier Dreadweave Robe	3	Chest	A1		55	9			armor=85,healing=18,intellect=9,spellDamage=18,stamina=25		PvP
-272801	Premier Dreadweave Mantle	3	Shoulders	A1		55	9			armor=64,healing=9,intellect=12,spellDamage=9,stamina=19		PvP
-272802	Premier Field Marshal's Dreadweave Coronal	4	Head	A1		60	9			armor=126,healing=16,intellect=20,spellDamage=16,stamina=35		PvP
-272803	Premier Marshal's Dreadweave Leggings	4	Legs	A1		60	9			armor=94,healing=19,intellect=21,spellDamage=19,stamina=35		PvP
-272804	Premier Marshal's Dreadweave Shoulders	4	Shoulders	A1		60	9			armor=78,crit=0.5,healing=14,intellect=12,spellDamage=14,stamina=27		PvP
-272805	Premier Field Marshal's Dreadweave Robe	4	Chest	A1		60	9			armor=107,crit=0.5,healing=24,intellect=13,spellDamage=24,stamina=35		PvP
-272806	Premier Knight-Captain's Dreadweave Cuffs	4	Wrists	A1		60	9			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
-272807	Premier Knight-Champion's Dreadweave Boots	4	Feet	A1		60	9			armor=72,healing=19,intellect=12,spellDamage=19,stamina=27		PvP
-272808	Premier Lieutenant Commander's Dreadweave Gloves	4	Hands	A1	?	60	9			armor=65,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
-272809	Premier Knight-Captain's Dreadweave Sash	4	Waist	A1		60	9			armor=59,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
-272810	Premier Voidcloth Boots	3	Feet	A1		55	5			armor=59,healing=14,intellect=11,spellDamage=14,stamina=18		PvP
+272800	Premier Dreadweave Robe	3	Chest	A1	a	55	9			armor=85,healing=18,intellect=9,spellDamage=18,stamina=25		PvP
+272801	Premier Dreadweave Mantle	3	Shoulders	A1	a	55	9			armor=64,healing=9,intellect=12,spellDamage=9,stamina=19		PvP
+272802	Premier Field Marshal's Dreadweave Coronal	4	Head	A1	a	60	9			armor=126,healing=16,intellect=20,spellDamage=16,stamina=35		PvP
+272803	Premier Marshal's Dreadweave Leggings	4	Legs	A1	a	60	9			armor=94,healing=19,intellect=21,spellDamage=19,stamina=35		PvP
+272804	Premier Marshal's Dreadweave Shoulders	4	Shoulders	A1	a	60	9			armor=78,crit=0.5,healing=14,intellect=12,spellDamage=14,stamina=27		PvP
+272805	Premier Field Marshal's Dreadweave Robe	4	Chest	A1	a	60	9			armor=107,crit=0.5,healing=24,intellect=13,spellDamage=24,stamina=35		PvP
+272806	Premier Knight-Captain's Dreadweave Cuffs	4	Wrists	A1	a	60	9			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
+272807	Premier Knight-Champion's Dreadweave Boots	4	Feet	A1	a	60	9			armor=72,healing=19,intellect=12,spellDamage=19,stamina=27		PvP
+272808	Premier Lieutenant Commander's Dreadweave Gloves	4	Hands	A1	a?	60	9			armor=65,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
+272809	Premier Knight-Captain's Dreadweave Sash	4	Waist	A1	a	60	9			armor=59,healing=12,intellect=17,spellDamage=12,stamina=27		PvP
+272810	Premier Voidcloth Boots	3	Feet	A1	a	55	5			armor=59,healing=14,intellect=11,spellDamage=14,stamina=18		PvP
 272811	Premier Voidcloth Cuffs	3	Wrists	A1		55	5			armor=37,healing=7,intellect=6,spellDamage=7,stamina=15		PvP
-272812	Premier Voidcloth Gloves	3	Hands	A1	?	55	5			armor=53,healing=8,intellect=12,spellDamage=8,stamina=19		PvP
+272812	Premier Voidcloth Gloves	3	Hands	A1	a?	55	5			armor=53,healing=8,intellect=12,spellDamage=8,stamina=19		PvP
 272813	Premier Voidcloth Cord	3	Waist	A1		55	5			armor=48,healing=7,intellect=13,spellDamage=7,stamina=19		PvP
-272814	Premier Voidcloth Diadem	3	Head	A1		55	5			armor=69,healing=11,intellect=15,spellDamage=11,stamina=25		PvP
-272815	Premier Voidcloth Leggings	3	Legs	A1		55	5			armor=75,healing=14,intellect=13,spellDamage=14,stamina=25		PvP
-272816	Premier Voidcloth Robes	3	Chest	A1		55	5			armor=85,healing=14,intellect=11,spellDamage=14,stamina=26		PvP
-272817	Premier Voidcloth Amice	3	Shoulders	A1		55	5			armor=64,healing=11,intellect=12,spellDamage=11,stamina=19		PvP
-272818	Premier Field Marshal's Voidcloth Headdress	4	Head	A1		60	5			armor=85,crit=0.5,healing=19,intellect=17,spellDamage=19,stamina=35		PvP
-272819	Premier Marshal's Voidcloth Pants	4	Legs	A1		60	5			armor=94,crit=0.5,healing=19,intellect=19,spellDamage=19,stamina=35		PvP
-272820	Premier Marshal's Voidcloth Mantle	4	Shoulders	A1		60	5			armor=78,healing=16,intellect=14,spellDamage=16,stamina=27		PvP
-272821	Premier Field Marshal's Voidcloth Vestments	4	Chest	A1		60	5			armor=149,healing=22,intellect=17,spellDamage=22,stamina=35		PvP
-272822	Premier Knight-Captain's Voidcloth Bracers	4	Wrists	A1		60	5			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
-272823	Premier Knight-Champion's Voidcloth Sandals	4	Feet	A1		60	5			armor=72,healing=20,intellect=13,spellDamage=20,stamina=27		PvP
-272824	Premier Lieutenant Commander's Voidcloth Gloves	4	Hands	A1	?	60	5			armor=65,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
-272825	Premier Knight-Captain's Voidcloth Sash	4	Waist	A1		60	5			armor=59,healing=11,intellect=17,spellDamage=11,stamina=27		PvP
+272814	Premier Voidcloth Diadem	3	Head	A1	a	55	5			armor=69,healing=11,intellect=15,spellDamage=11,stamina=25		PvP
+272815	Premier Voidcloth Leggings	3	Legs	A1	a	55	5			armor=75,healing=14,intellect=13,spellDamage=14,stamina=25		PvP
+272816	Premier Voidcloth Robes	3	Chest	A1	a	55	5			armor=85,healing=14,intellect=11,spellDamage=14,stamina=26		PvP
+272817	Premier Voidcloth Amice	3	Shoulders	A1	a	55	5			armor=64,healing=11,intellect=12,spellDamage=11,stamina=19		PvP
+272818	Premier Field Marshal's Voidcloth Headdress	4	Head	A1	a	60	5			armor=85,crit=0.5,healing=19,intellect=17,spellDamage=19,stamina=35		PvP
+272819	Premier Marshal's Voidcloth Pants	4	Legs	A1	a	60	5			armor=94,crit=0.5,healing=19,intellect=19,spellDamage=19,stamina=35		PvP
+272820	Premier Marshal's Voidcloth Mantle	4	Shoulders	A1	a	60	5			armor=78,healing=16,intellect=14,spellDamage=16,stamina=27		PvP
+272821	Premier Field Marshal's Voidcloth Vestments	4	Chest	A1	a	60	5			armor=149,healing=22,intellect=17,spellDamage=22,stamina=35		PvP
+272822	Premier Knight-Captain's Voidcloth Bracers	4	Wrists	A1	a	60	5			armor=46,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
+272823	Premier Knight-Champion's Voidcloth Sandals	4	Feet	A1	a	60	5			armor=72,healing=20,intellect=13,spellDamage=20,stamina=27		PvP
+272824	Premier Lieutenant Commander's Voidcloth Gloves	4	Hands	A1	a?	60	5			armor=65,healing=14,intellect=15,spellDamage=14,stamina=27		PvP
+272825	Premier Knight-Captain's Voidcloth Sash	4	Waist	A1	a	60	5			armor=59,healing=11,intellect=17,spellDamage=11,stamina=27		PvP
 272828	Premier Plate Wristguards	3	Wrists	A4		55	1			armor=274,stamina=15,strength=9		PvP
 272830	Premier Chainmail Armguards	3	Wrists	A3		55	3			armor=155,attackPower=8,intellect=7,stamina=15		PvP
 272834	Premier Dreamhide Armsplints	3	Wrists	A2		55	11			armor=74,healing=11,intellect=9,spellDamage=4,stamina=14		PvP
 272835	Premier Lunarhide Armsplints	3	Wrists	A2		55	11			armor=74,healing=5,intellect=7,spellDamage=5,stamina=15		PvP
-272838	Premier Grand Marshal's Aegis	4	Off hand	W7	?	60				armor=2575,blockValue=47,stamina=19,strength=11		PvP
-272839	Premier Grand Marshal's Handaxe	4	Main hand	W1	1	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272840	Premier Grand Marshal's Sunderer	4	Main hand	W1	2	60			64.61	crit=1,stamina=36,strength=19		PvP
-272841	Premier Grand Marshal's Bullseye	4	Relic	R1		60			38.61	attackPower=20,stamina=10		PvP
-272842	Premier Grand Marshal's Repeater	4	Relic	R2		60			38.79	attackPower=20,stamina=10		PvP
-272843	Premier Grand Marshal's Dirk	4	Main hand	W2	1	60			49.75	attackPower=21,crit=0.5,stamina=14		PvP
-272844	Premier Grand Marshal's Right Hand Blade	4	Main hand	W3		60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272845	Premier Grand Marshal's Left Hand Blade	4	Off hand	W3		60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272846	Premier Grand Marshal's Hand Cannon	4	Relic	R3		60			38.79	attackPower=20,stamina=10		PvP
-272847	Premier Grand Marshal's Punisher	4	Main hand	W4	1	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
-272848	Premier Grand Marshal's Battle Hammer	4	Main hand	W4	2	60			64.61	crit=1,stamina=36,strength=19		PvP
-272849	Premier Grand Marshal's Glaive	4	Main hand	W6	2	60			64.61	crit=1,stamina=36,strength=19		PvP
-272850	Premier Grand Marshal's Stave	4	Main hand	W8	2	60			48	healing=96,intellect=18,spellDamage=96,stamina=37		PvP
-272851	Premier Grand Marshal's Claymore	4	Main hand	W9	2	60			64.61	crit=1,stamina=36,strength=19		PvP
-272852	Premier Luminous Breastplate	3	Chest	A4		55	2			armor=627,healing=22,intellect=7,mp5=4,spellDamage=7,stamina=26		PvP
-272853	Premier Luminous Leggings	3	Legs	A4		55	2			armor=548,healing=22,intellect=14,spellDamage=7,stamina=25		PvP
-272854	Premier Luminous Headguard	3	Head	A4		55	2			armor=509,healing=24,intellect=9,mp5=4,spellDamage=8,stamina=25		PvP
-272855	Premier Luminous Shoulders	3	Shoulders	A4		55	2			armor=470,healing=18,intellect=4,mp5=4,spellDamage=6,stamina=19		PvP
-272856	Premier Grand Marshal's Mageblade	4	Main hand	W2		60			33	crit=0.5,healing=96,intellect=11,spellDamage=96,stamina=14		PvP
-272857	Premier Grand Marshal's Warhammer	4	Main hand	W4		60			33.1	healing=180,intellect=7,mp5=4,spellDamage=60,stamina=14		PvP
-272858	Premier Grand Marshal's Demolisher	4	Main hand	W4	2	60			64.61	healing=25,intellect=21,spellDamage=25,stamina=26,strength=14		PvP
-272859	Premier Grand Marshal's Swiftblade	4	Main hand	W9	1	60			49.72	attackPower=21,crit=0.5,stamina=14		PvP
+272838	Premier Grand Marshal's Aegis	4	Off hand	W7	a?	60				armor=2575,blockValue=47,stamina=19,strength=11		PvP
+272839	Premier Grand Marshal's Handaxe	4	Main hand	W1	1a	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272840	Premier Grand Marshal's Sunderer	4	Main hand	W1	2a	60			64.61	crit=1,stamina=36,strength=19		PvP
+272841	Premier Grand Marshal's Bullseye	4	Relic	R1	a	60			38.61	attackPower=20,stamina=10		PvP
+272842	Premier Grand Marshal's Repeater	4	Relic	R2	a	60			38.79	attackPower=20,stamina=10		PvP
+272843	Premier Grand Marshal's Dirk	4	Main hand	W2	1a	60			49.75	attackPower=21,crit=0.5,stamina=14		PvP
+272844	Premier Grand Marshal's Right Hand Blade	4	Main hand	W3	a	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272845	Premier Grand Marshal's Left Hand Blade	4	Off hand	W3	a	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272846	Premier Grand Marshal's Hand Cannon	4	Relic	R3	a	60			38.79	attackPower=20,stamina=10		PvP
+272847	Premier Grand Marshal's Punisher	4	Main hand	W4	1a	60			49.66	attackPower=21,crit=0.5,stamina=14		PvP
+272848	Premier Grand Marshal's Battle Hammer	4	Main hand	W4	2a	60			64.61	crit=1,stamina=36,strength=19		PvP
+272849	Premier Grand Marshal's Glaive	4	Main hand	W6	2a	60			64.61	crit=1,stamina=36,strength=19		PvP
+272850	Premier Grand Marshal's Stave	4	Main hand	W8	2a	60			48	healing=96,intellect=18,spellDamage=96,stamina=37		PvP
+272851	Premier Grand Marshal's Claymore	4	Main hand	W9	2a	60			64.61	crit=1,stamina=36,strength=19		PvP
+272852	Premier Luminous Breastplate	3	Chest	A4	a	55	2			armor=627,healing=22,intellect=7,mp5=4,spellDamage=7,stamina=26		PvP
+272853	Premier Luminous Leggings	3	Legs	A4	a	55	2			armor=548,healing=22,intellect=14,spellDamage=7,stamina=25		PvP
+272854	Premier Luminous Headguard	3	Head	A4	a	55	2			armor=509,healing=24,intellect=9,mp5=4,spellDamage=8,stamina=25		PvP
+272855	Premier Luminous Shoulders	3	Shoulders	A4	a	55	2			armor=470,healing=18,intellect=4,mp5=4,spellDamage=6,stamina=19		PvP
+272856	Premier Grand Marshal's Mageblade	4	Main hand	W2	a	60			33	crit=0.5,healing=96,intellect=11,spellDamage=96,stamina=14		PvP
+272857	Premier Grand Marshal's Warhammer	4	Main hand	W4	a	60			33.1	healing=180,intellect=7,mp5=4,spellDamage=60,stamina=14		PvP
+272858	Premier Grand Marshal's Demolisher	4	Main hand	W4	2a	60			64.61	healing=25,intellect=21,spellDamage=25,stamina=26,strength=14		PvP
+272859	Premier Grand Marshal's Swiftblade	4	Main hand	W9	1a	60			49.72	attackPower=21,crit=0.5,stamina=14		PvP
 272957	Theramore Shoulderguards	4	Shoulders	A3	a	60				armor=312,healing=16,intellect=27,spellDamage=16,stamina=12		Reputation: Theramore Expeditionary Force
 272958	Darkspear Shoulderguards	4	Shoulders	A3	h	60				armor=312,healing=16,intellect=27,spellDamage=16,stamina=12		Reputation: Darkspear Raiders
 272996	Trogg Scepter	3	Main hand	W4		13			8.125	healing=33,spellDamage=11,spirit=4		Oggleflint - Ragefire Chasm
@@ -5519,118 +5519,118 @@ NS.itemData=[[
 273298	Lookie's Spyglass	3	Trinket		u	18				spirit=1		Cookie - The Deadmines
 273324	Premier Mortarplate Girdle	3	Waist	A4		55	1			agility=7,armor=353,stamina=19,strength=12		PvP
 273325	Premier Plate Girdle	3	Waist	A4		55	1			agility=7,armor=353,stamina=19,strength=12		PvP
-273327	Premier Knight-Captain's Luminous Armguards	4	Wrists	A4		60	2			armor=337,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
-273328	Premier Knight-Captain's Luminous Belt	4	Waist	A4		60	2			armor=433,healing=25,intellect=11,mp5=4,spellDamage=8,stamina=27		PvP
-273329	Premier Lieutenant Commander's Luminous Gloves	4	Hands	A4	?	60	2			armor=482,healing=27,intellect=12,spellDamage=8,stamina=29		PvP
-273330	Premier Knight-Champion's Luminous Boots	4	Feet	A4		60	2			armor=530,healing=27,intellect=11,mp5=4,spellDamage=8,stamina=27		PvP
-273331	Premier Field Marshal's Luminous Chestplate	4	Chest	A4		60	2			armor=792,crit=0.5,healing=34,intellect=14,mp5=5,spellDamage=11,stamina=34		PvP
-273332	Premier Field Marshal's Luminous Faceguard	4	Head	A4		60	2			armor=626,healing=30,intellect=15,mp5=5,spellDamage=10,stamina=35		PvP
-273333	Premier Marshal's Luminous Legplates	4	Legs	A4		60	2			armor=693,crit=0.5,healing=34,intellect=19,spellDamage=11,stamina=35		PvP
-273334	Premier Marshal's Luminous Pauldrons	4	Shoulders	A4		60	2			armor=578,healing=25,intellect=12,mp5=4,spellDamage=8,stamina=27		PvP
-273336	Premier Centurion's Mail Boots	4	Feet	A3	?	60	7			armor=298,crit=1,healing=10,intellect=10,spellDamage=10,stamina=22		PvP
-273337	Premier Champion's Mail Gauntlets	4	Hands	A3		60	7			armor=271,healing=17,intellect=14,spellDamage=17,stamina=27		PvP
-273338	Premier Legionnaire's Mail Waistband	4	Waist	A3		60	7			armor=244,healing=14,intellect=19,spellDamage=14,stamina=29		PvP
-273339	Premier Legionnaire's Mail Bracers	4	Wrists	A3		60	7			armor=190,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
-273340	Premier Warlord's Mail Armor	4	Chest	A3		60	7			armor=446,crit=1.07,healing=17,intellect=15,spellDamage=17,stamina=35		PvP
-273341	Premier Warlord's Mail Helm	4	Head	A3		60	7			armor=353,crit=1,healing=16,intellect=14,spellDamage=16,stamina=35		PvP
-273342	Premier General's Mail Leggings	4	Legs	A3		60	7			armor=390,crit=1.07,healing=17,intellect=15,spellDamage=17,stamina=35		PvP
-273343	Premier General's Mail Spaulders	4	Shoulders	A3		60	7			armor=326,healing=14,intellect=12,spellDamage=14,stamina=29		PvP
-273344	Premier Centurion's Ringmail Boots	4	Feet	A3	?	60	7			armor=298,healing=32,intellect=14,spellDamage=10,stamina=22		PvP
-273345	Premier Champion's Ringmail Gauntlets	4	Hands	A3		60	7			armor=271,healing=27,intellect=10,spellDamage=8,spirit=11,stamina=27		PvP
-273346	Premier Legionnaire's Ringmail Waistband	4	Waist	A3		60	7			armor=244,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
-273347	Premier Legionnaire's Ringmail Bracers	4	Wrists	A3		60	7			armor=190,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
-273348	Premier Warlord's Ringmail Armor	4	Chest	A3		60	7			armor=446,crit=1.07,healing=32,intellect=15,spellDamage=10,stamina=35		PvP
-273349	Premier Warlord's Ringmail Helm	4	Head	A3		60	7			armor=353,healing=34,intellect=11,spellDamage=11,spirit=10,stamina=38		PvP
-273350	Premier General's Ringmail Leggings	4	Legs	A3		60	7			armor=390,crit=1.07,healing=32,intellect=15,spellDamage=10,stamina=35		PvP
-273351	Premier General's Ringmail Spaulders	4	Shoulders	A3		60	7			armor=326,healing=23,intellect=13,spellDamage=7,spirit=9,stamina=27		PvP
+273327	Premier Knight-Captain's Luminous Armguards	4	Wrists	A4	a	60	2			armor=337,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
+273328	Premier Knight-Captain's Luminous Belt	4	Waist	A4	a	60	2			armor=433,healing=25,intellect=11,mp5=4,spellDamage=8,stamina=27		PvP
+273329	Premier Lieutenant Commander's Luminous Gloves	4	Hands	A4	a?	60	2			armor=482,healing=27,intellect=12,spellDamage=8,stamina=29		PvP
+273330	Premier Knight-Champion's Luminous Boots	4	Feet	A4	a	60	2			armor=530,healing=27,intellect=11,mp5=4,spellDamage=8,stamina=27		PvP
+273331	Premier Field Marshal's Luminous Chestplate	4	Chest	A4	a	60	2			armor=792,crit=0.5,healing=34,intellect=14,mp5=5,spellDamage=11,stamina=34		PvP
+273332	Premier Field Marshal's Luminous Faceguard	4	Head	A4	a	60	2			armor=626,healing=30,intellect=15,mp5=5,spellDamage=10,stamina=35		PvP
+273333	Premier Marshal's Luminous Legplates	4	Legs	A4	a	60	2			armor=693,crit=0.5,healing=34,intellect=19,spellDamage=11,stamina=35		PvP
+273334	Premier Marshal's Luminous Pauldrons	4	Shoulders	A4	a	60	2			armor=578,healing=25,intellect=12,mp5=4,spellDamage=8,stamina=27		PvP
+273336	Premier Centurion's Mail Boots	4	Feet	A3	h?	60	7			armor=298,crit=1,healing=10,intellect=10,spellDamage=10,stamina=22		PvP
+273337	Premier Champion's Mail Gauntlets	4	Hands	A3	h	60	7			armor=271,healing=17,intellect=14,spellDamage=17,stamina=27		PvP
+273338	Premier Legionnaire's Mail Waistband	4	Waist	A3	h	60	7			armor=244,healing=14,intellect=19,spellDamage=14,stamina=29		PvP
+273339	Premier Legionnaire's Mail Bracers	4	Wrists	A3	h	60	7			armor=190,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
+273340	Premier Warlord's Mail Armor	4	Chest	A3	h	60	7			armor=446,crit=1.07,healing=17,intellect=15,spellDamage=17,stamina=35		PvP
+273341	Premier Warlord's Mail Helm	4	Head	A3	h	60	7			armor=353,crit=1,healing=16,intellect=14,spellDamage=16,stamina=35		PvP
+273342	Premier General's Mail Leggings	4	Legs	A3	h	60	7			armor=390,crit=1.07,healing=17,intellect=15,spellDamage=17,stamina=35		PvP
+273343	Premier General's Mail Spaulders	4	Shoulders	A3	h	60	7			armor=326,healing=14,intellect=12,spellDamage=14,stamina=29		PvP
+273344	Premier Centurion's Ringmail Boots	4	Feet	A3	h?	60	7			armor=298,healing=32,intellect=14,spellDamage=10,stamina=22		PvP
+273345	Premier Champion's Ringmail Gauntlets	4	Hands	A3	h	60	7			armor=271,healing=27,intellect=10,spellDamage=8,spirit=11,stamina=27		PvP
+273346	Premier Legionnaire's Ringmail Waistband	4	Waist	A3	h	60	7			armor=244,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
+273347	Premier Legionnaire's Ringmail Bracers	4	Wrists	A3	h	60	7			armor=190,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
+273348	Premier Warlord's Ringmail Armor	4	Chest	A3	h	60	7			armor=446,crit=1.07,healing=32,intellect=15,spellDamage=10,stamina=35		PvP
+273349	Premier Warlord's Ringmail Helm	4	Head	A3	h	60	7			armor=353,healing=34,intellect=11,spellDamage=11,spirit=10,stamina=38		PvP
+273350	Premier General's Ringmail Leggings	4	Legs	A3	h	60	7			armor=390,crit=1.07,healing=32,intellect=15,spellDamage=10,stamina=35		PvP
+273351	Premier General's Ringmail Spaulders	4	Shoulders	A3	h	60	7			armor=326,healing=23,intellect=13,spellDamage=7,spirit=9,stamina=27		PvP
 273352	Premier Linked Girdle	3	Waist	A3		55	7			armor=199,intellect=8,stamina=19,strength=12		PvP
 273353	Premier Mail Wristguards	3	Wrists	A3		55	7			armor=155,healing=7,intellect=6,spellDamage=7,stamina=15		PvP
-273355	Premier Ringmail Walkers	3	Feet	A3	?	55	7			armor=244,healing=15,intellect=10,spellDamage=5,stamina=17		PvP
-273356	Premier Ringmail Helm	3	Head	A3		55	7			armor=288,healing=22,intellect=8,spellDamage=7,spirit=8,stamina=26		PvP
-273357	Premier Ringmail Chestpiece	3	Chest	A3		55	7			armor=354,crit=0.5,healing=22,intellect=11,spellDamage=7,stamina=25		PvP
-273358	Premier Ringmail Vices	3	Hands	A3		55	7			armor=221,healing=15,intellect=7,spellDamage=5,spirit=6,stamina=19		PvP
-273359	Premier Ringmail Legguards	3	Legs	A3		55	7			armor=310,crit=0.5,healing=22,intellect=11,spellDamage=7,stamina=25		PvP
-273360	Premier Ringmail Pauldrons	3	Shoulders	A3		55	7			armor=266,healing=15,intellect=9,spellDamage=5,spirit=6,stamina=19		PvP
+273355	Premier Ringmail Walkers	3	Feet	A3	h?	55	7			armor=244,healing=15,intellect=10,spellDamage=5,stamina=17		PvP
+273356	Premier Ringmail Helm	3	Head	A3	h	55	7			armor=288,healing=22,intellect=8,spellDamage=7,spirit=8,stamina=26		PvP
+273357	Premier Ringmail Chestpiece	3	Chest	A3	h	55	7			armor=354,crit=0.5,healing=22,intellect=11,spellDamage=7,stamina=25		PvP
+273358	Premier Ringmail Vices	3	Hands	A3	h	55	7			armor=221,healing=15,intellect=7,spellDamage=5,spirit=6,stamina=19		PvP
+273359	Premier Ringmail Legguards	3	Legs	A3	h	55	7			armor=310,crit=0.5,healing=22,intellect=11,spellDamage=7,stamina=25		PvP
+273360	Premier Ringmail Pauldrons	3	Shoulders	A3	h	55	7			armor=266,healing=15,intellect=9,spellDamage=5,spirit=6,stamina=19		PvP
 273361	Premier Ringmail Wristguards	3	Wrists	A3		55	7			armor=155,healing=11,intellect=9,spellDamage=4,stamina=14		PvP
 273362	Premier Ringmail Girdle	3	Waist	A3		55	7			armor=199,healing=15,intellect=8,spellDamage=5,spirit=8,stamina=19		PvP
-273363	Premier Luminous Gauntlets	3	Hands	A4	?	55	2			armor=392,healing=18,intellect=9,spellDamage=6,stamina=20		PvP
+273363	Premier Luminous Gauntlets	3	Hands	A4	a?	55	2			armor=392,healing=18,intellect=9,spellDamage=6,stamina=20		PvP
 273364	Premier Luminous Armsplints	3	Wrists	A4		55	2			armor=274,healing=11,intellect=9,spellDamage=4,stamina=14		PvP
-273365	Premier Luminous Sabatons	3	Feet	A4		55	2			armor=431,healing=22,intellect=10,spellDamage=7,stamina=19		PvP
+273365	Premier Luminous Sabatons	3	Feet	A4	a	55	2			armor=431,healing=22,intellect=10,spellDamage=7,stamina=19		PvP
 273366	Premier Luminous Cinch	3	Waist	A4		55	2			armor=353,healing=13,intellect=7,mp5=4,spellDamage=4,stamina=19		PvP
 273367	Premier Kodohide Waistband	3	Waist	A2		55	11			armor=95,healing=11,intellect=10,spellDamage=4,spirit=8,stamina=19		PvP
-273368	Premier Lunarhide Gloves	3	Hands	A2	?	55	11			armor=106,healing=7,intellect=8,spellDamage=7,stamina=21		PvP
+273368	Premier Lunarhide Gloves	3	Hands	A2	a?	55	11			armor=106,healing=7,intellect=8,spellDamage=7,stamina=21		PvP
 273369	Premier Lunarhide Girdle	3	Waist	A2		55	11			armor=95,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
-273370	Premier Lunarhide Footwraps	3	Feet	A2		55	11			armor=116,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
-273371	Premier Lunarhide Tunic	3	Chest	A2		55	11			armor=169,crit=0.5,healing=9,intellect=11,spellDamage=9,stamina=26		PvP
+273370	Premier Lunarhide Footwraps	3	Feet	A2	a	55	11			armor=116,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
+273371	Premier Lunarhide Tunic	3	Chest	A2	a	55	11			armor=169,crit=0.5,healing=9,intellect=11,spellDamage=9,stamina=26		PvP
 273372	Premier Mail Girdle	3	Waist	A3		55	7			armor=199,healing=9,intellect=9,spellDamage=9,stamina=20		PvP
-273373	Premier Dreamhide Leggings	3	Legs	A2		55	11			armor=148,healing=20,intellect=12,spellDamage=7,spirit=4,stamina=26		PvP
-273374	Premier Dreamhide Headguard	3	Head	A2		55	11			armor=137,healing=24,intellect=9,spellDamage=8,spirit=6,stamina=26		PvP
-273375	Premier Dreamhide Shoulders	3	Shoulders	A2		55	11			armor=127,healing=15,intellect=8,spellDamage=5,spirit=4,stamina=20		PvP
-273377	Premier Dreamhide Gloves	3	Hands	A2	?	55	11			armor=106,healing=11,intellect=10,spellDamage=4,spirit=7,stamina=19		PvP
+273373	Premier Dreamhide Leggings	3	Legs	A2	a	55	11			armor=148,healing=20,intellect=12,spellDamage=7,spirit=4,stamina=26		PvP
+273374	Premier Dreamhide Headguard	3	Head	A2	a	55	11			armor=137,healing=24,intellect=9,spellDamage=8,spirit=6,stamina=26		PvP
+273375	Premier Dreamhide Shoulders	3	Shoulders	A2	a	55	11			armor=127,healing=15,intellect=8,spellDamage=5,spirit=4,stamina=20		PvP
+273377	Premier Dreamhide Gloves	3	Hands	A2	a?	55	11			armor=106,healing=11,intellect=10,spellDamage=4,spirit=7,stamina=19		PvP
 273378	Premier Dreamhide Girdle	3	Waist	A2		55	11			armor=95,healing=11,intellect=10,spellDamage=4,spirit=8,stamina=19		PvP
-273379	Premier Dreamhide Footwraps	3	Feet	A2		55	11			armor=116,healing=11,intellect=12,spellDamage=4,spirit=4,stamina=19		PvP
-273380	Premier Dreamhide Tunic	3	Chest	A2		55	11			armor=169,healing=33,intellect=9,spellDamage=11,spirit=7,stamina=26		PvP
+273379	Premier Dreamhide Footwraps	3	Feet	A2	a	55	11			armor=116,healing=11,intellect=12,spellDamage=4,spirit=4,stamina=19		PvP
+273380	Premier Dreamhide Tunic	3	Chest	A2	a	55	11			armor=169,healing=33,intellect=9,spellDamage=11,spirit=7,stamina=26		PvP
 273381	Premier Wyrmhide Armguards	3	Wrists	A2		55	11			armor=74,healing=5,intellect=7,spellDamage=5,stamina=15		PvP
-273382	Premier Wyrmhide Gauntlets	3	Hands	A2	?	55	11			armor=106,healing=7,intellect=8,spellDamage=7,stamina=21		PvP
-273383	Premier Wyrmhide Treads	3	Feet	A2		55	11			armor=116,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
-273384	Premier Wyrmhide Chestpiece	3	Chest	A2		55	11			armor=169,crit=0.5,healing=9,intellect=11,spellDamage=9,stamina=26		PvP
-273385	Premier Wyrmhide Leggings	3	Legs	A2		55	11			armor=148,crit=0.5,healing=9,intellect=11,spellDamage=9,stamina=26		PvP
-273386	Premier Wyrmhide Headguard	3	Head	A2		55	11			armor=137,healing=9,intellect=14,spellDamage=9,stamina=26		PvP
-273387	Premier Wyrmhide Shoulders	3	Shoulders	A2		55	11			armor=177,healing=7,intellect=8,spellDamage=7,stamina=20		PvP
+273382	Premier Wyrmhide Gauntlets	3	Hands	A2	h?	55	11			armor=106,healing=7,intellect=8,spellDamage=7,stamina=21		PvP
+273383	Premier Wyrmhide Treads	3	Feet	A2	h	55	11			armor=116,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
+273384	Premier Wyrmhide Chestpiece	3	Chest	A2	h	55	11			armor=169,crit=0.5,healing=9,intellect=11,spellDamage=9,stamina=26		PvP
+273385	Premier Wyrmhide Leggings	3	Legs	A2	h	55	11			armor=148,crit=0.5,healing=9,intellect=11,spellDamage=9,stamina=26		PvP
+273386	Premier Wyrmhide Headguard	3	Head	A2	h	55	11			armor=137,healing=9,intellect=14,spellDamage=9,stamina=26		PvP
+273387	Premier Wyrmhide Shoulders	3	Shoulders	A2	h	55	11			armor=177,healing=7,intellect=8,spellDamage=7,stamina=20		PvP
 273388	Premier Wyrmhide Waistband	3	Waist	A2		55	11			armor=95,healing=7,intellect=10,spellDamage=7,stamina=20		PvP
-273389	Premier Knight-Captain's Lunarhide Bracers	4	Wrists	A2		60	11			armor=90,healing=7,intellect=10,spellDamage=7,stamina=22		PvP
-273390	Premier Knight-Captain's Lunarhide Waistguard	4	Waist	A2		60	11			armor=115,healing=11,intellect=14,spellDamage=11,stamina=29		PvP
-273391	Premier Lieutenant Commander's Lunarhide Gauntlets	4	Hands	A2	?	60	11			armor=128,healing=12,intellect=14,spellDamage=12,stamina=29		PvP
-273392	Premier Marshal's Lunarhide Spaulders	4	Shoulders	A2		60	11			armor=226,healing=11,intellect=11,spellDamage=11,stamina=29		PvP
-273393	Premier Marshal's Lunarhide Legguards	4	Legs	A2		60	11			armor=184,crit=1.07,healing=15,intellect=16,spellDamage=15,stamina=35		PvP
-273394	Premier Field Marshal's Lunarhide Helmet	4	Head	A2		60	11			armor=167,healing=13,intellect=18,spellDamage=13,stamina=38		PvP
-273395	Premier Field Marshal's Lunarhide Breastplate	4	Chest	A2		60	11			armor=210,crit=1.07,healing=15,intellect=16,spellDamage=15,stamina=35		PvP
-273396	Premier Knight-Champion's Lunarhide Boots	4	Feet	A2		60	11			armor=141,healing=11,intellect=14,spellDamage=11,stamina=29		PvP
-273397	Premier Knight-Captain's Dreamhide Bracers	4	Wrists	A2		60	11			armor=90,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
-273398	Premier Knight-Captain's Dreamhide Waistguard	4	Waist	A2		60	11			armor=115,healing=19,intellect=12,spellDamage=6,spirit=12,stamina=27		PvP
-273399	Premier Lieutenant Commander's Dreamhide Gauntlets	4	Hands	A2	?	60	11			armor=128,healing=23,intellect=14,spellDamage=7,spirit=8,stamina=27		PvP
-273400	Premier Marshal's Dreamhide Spaulders	4	Shoulders	A2		60	11			armor=154,healing=23,intellect=10,spellDamage=7,spirit=7,stamina=29		PvP
-273401	Premier Marshal's Dreamhide Legguards	4	Legs	A2		60	11			armor=184,healing=34,intellect=15,spellDamage=11,spirit=5,stamina=39		PvP
-273402	Premier Field Marshal's Dreamhide Helmet	4	Head	A2		60	11			armor=167,healing=34,intellect=14,spellDamage=11,spirit=13,stamina=35		PvP
-273403	Premier Field Marshal's Dreamhide Breastplate	4	Chest	A2		60	11			armor=210,healing=46,intellect=13,spellDamage=16,spirit=8,stamina=35		PvP
-273404	Premier Knight-Champion's Dreamhide Boots	4	Feet	A2		60	11			armor=141,healing=23,intellect=14,spellDamage=7,spirit=8,stamina=27		PvP
-273405	Premier Warlord's Wyrmhide Hauberk	4	Chest	A2		60	11			armor=210,crit=1.07,healing=15,intellect=16,spellDamage=15,stamina=35		PvP
-273406	Premier Warlord's Wyrmhide Helmet	4	Head	A2		60	11			armor=167,healing=13,intellect=18,spellDamage=13,stamina=38		PvP
-273407	Premier General's Wyrmhide Epaulets	4	Shoulders	A2		60	11			armor=226,healing=11,intellect=11,spellDamage=11,stamina=29		PvP
-273408	Premier General's Wyrmhide Leggings	4	Legs	A2		60	11			armor=184,crit=1.07,healing=15,intellect=16,spellDamage=15,stamina=35		PvP
-273409	Premier Legionnaire's Wyrmhide Bracers	4	Wrists	A2		60	11			armor=90,healing=7,intellect=10,spellDamage=7,stamina=22		PvP
-273410	Premier Centurion's Wyrmhide Boots	4	Feet	A2		60	11			armor=141,healing=11,intellect=14,spellDamage=11,stamina=29		PvP
-273411	Premier Champion's Wyrmhide Gloves	4	Hands	A2	?	60	11			armor=128,healing=12,intellect=14,spellDamage=12,stamina=29		PvP
-273412	Premier Legionnaire's Wyrmhide Belt	4	Waist	A2		60	11			armor=115,healing=11,intellect=14,spellDamage=11,stamina=29		PvP
-273413	Premier Warlord's Kodohide Hauberk	4	Chest	A2		60	11			armor=210,healing=46,intellect=13,spellDamage=16,spirit=8,stamina=35		PvP
-273414	Premier Warlord's Kodohide Helmet	4	Head	A2		60	11			armor=167,healing=34,intellect=14,spellDamage=11,spirit=13,stamina=35		PvP
-273415	Premier General's Kodohide Epaulets	4	Shoulders	A2		60	11			armor=154,healing=23,intellect=10,spellDamage=7,spirit=7,stamina=29		PvP
-273416	Premier General's Kodohide Leggings	4	Legs	A2		60	11			armor=184,healing=34,intellect=15,spellDamage=11,spirit=5,stamina=39		PvP
-273417	Premier Legionnaire's Kodohide Bracers	4	Wrists	A2		60	11			armor=90,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
-273418	Premier Centurion's Kodohide Boots	4	Feet	A2		60	11			armor=141,healing=23,intellect=14,spellDamage=7,spirit=8,stamina=27		PvP
-273419	Premier Champion's Kodohide Gloves	4	Hands	A2	?	60	11			armor=128,healing=23,intellect=14,spellDamage=7,spirit=8,stamina=27		PvP
-273420	Premier Legionnaire's Kodohide Belt	4	Waist	A2		60	11			armor=115,healing=19,intellect=12,spellDamage=6,spirit=12,stamina=27		PvP
-273421	Premier Field Marshal's Mooncloth Headdress	4	Head	A1		60	5			armor=85,healing=34,intellect=14,spellDamage=11,spirit=13,stamina=35		PvP
-273422	Premier Marshal's Mooncloth Pants	4	Legs	A1		60	5			armor=94,healing=34,intellect=18,spellDamage=11,spirit=8,stamina=35		PvP
-273423	Premier Marshal's Mooncloth Mantle	4	Shoulders	A1		60	5			armor=78,healing=27,intellect=10,spellDamage=9,spirit=10,stamina=27		PvP
-273424	Premier Field Marshal's Mooncloth Vestments	4	Chest	A1		60	5			armor=107,healing=42,intellect=15,spellDamage=14,spirit=9,stamina=35		PvP
-273425	Premier Knight-Captain's Mooncloth Bracers	4	Wrists	A1		60	5			armor=46,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
-273426	Premier Knight-Champion's Mooncloth Sandals	4	Feet	A1		60	5			armor=72,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
-273427	Premier Lieutenant Commander's Mooncloth Gloves	4	Hands	A1	?	60	5			armor=65,healing=27,intellect=13,spellDamage=9,stamina=29		PvP
-273428	Premier Knight-Captain's Mooncloth Sash	4	Waist	A1		60	5			armor=59,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
-273429	Premier Centurion's Silken Boots	4	Feet	A1		60	5			armor=72,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
-273430	Premier Legionnaire's Silken Bracers	4	Wrists	A1		60	5			armor=46,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
-273431	Premier Champion's Silken Gloves	4	Hands	A1	?	60	5			armor=65,healing=27,intellect=13,spellDamage=9,stamina=29		PvP
-273432	Premier Legionnaire's Silken Cinch	4	Waist	A1		60	5			armor=59,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
-273433	Premier General's Silken Mantle	4	Shoulders	A1		60	5			armor=78,healing=27,intellect=10,spellDamage=9,spirit=10,stamina=27		PvP
-273434	Premier Warlord's Silken Cowl	4	Head	A1		60	5			armor=85,healing=34,intellect=14,spellDamage=11,spirit=13,stamina=35		PvP
-273435	Premier Warlord's Silken Robes	4	Chest	A1		60	5			armor=107,healing=42,intellect=15,spellDamage=14,spirit=9,stamina=35		PvP
-273436	Premier General's Silken Leggings	4	Legs	A1		60	5			armor=94,healing=34,intellect=18,spellDamage=11,spirit=8,stamina=35		PvP
-273443	Premier Mooncloth Boots	3	Feet	A1		55	5			armor=59,healing=15,intellect=10,spellDamage=5,spirit=10,stamina=19		PvP
+273389	Premier Knight-Captain's Lunarhide Bracers	4	Wrists	A2	a	60	11			armor=90,healing=7,intellect=10,spellDamage=7,stamina=22		PvP
+273390	Premier Knight-Captain's Lunarhide Waistguard	4	Waist	A2	a	60	11			armor=115,healing=11,intellect=14,spellDamage=11,stamina=29		PvP
+273391	Premier Lieutenant Commander's Lunarhide Gauntlets	4	Hands	A2	a?	60	11			armor=128,healing=12,intellect=14,spellDamage=12,stamina=29		PvP
+273392	Premier Marshal's Lunarhide Spaulders	4	Shoulders	A2	a	60	11			armor=226,healing=11,intellect=11,spellDamage=11,stamina=29		PvP
+273393	Premier Marshal's Lunarhide Legguards	4	Legs	A2	a	60	11			armor=184,crit=1.07,healing=15,intellect=16,spellDamage=15,stamina=35		PvP
+273394	Premier Field Marshal's Lunarhide Helmet	4	Head	A2	a	60	11			armor=167,healing=13,intellect=18,spellDamage=13,stamina=38		PvP
+273395	Premier Field Marshal's Lunarhide Breastplate	4	Chest	A2	a	60	11			armor=210,crit=1.07,healing=15,intellect=16,spellDamage=15,stamina=35		PvP
+273396	Premier Knight-Champion's Lunarhide Boots	4	Feet	A2	a	60	11			armor=141,healing=11,intellect=14,spellDamage=11,stamina=29		PvP
+273397	Premier Knight-Captain's Dreamhide Bracers	4	Wrists	A2	a	60	11			armor=90,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
+273398	Premier Knight-Captain's Dreamhide Waistguard	4	Waist	A2	a	60	11			armor=115,healing=19,intellect=12,spellDamage=6,spirit=12,stamina=27		PvP
+273399	Premier Lieutenant Commander's Dreamhide Gauntlets	4	Hands	A2	a?	60	11			armor=128,healing=23,intellect=14,spellDamage=7,spirit=8,stamina=27		PvP
+273400	Premier Marshal's Dreamhide Spaulders	4	Shoulders	A2	a	60	11			armor=154,healing=23,intellect=10,spellDamage=7,spirit=7,stamina=29		PvP
+273401	Premier Marshal's Dreamhide Legguards	4	Legs	A2	a	60	11			armor=184,healing=34,intellect=15,spellDamage=11,spirit=5,stamina=39		PvP
+273402	Premier Field Marshal's Dreamhide Helmet	4	Head	A2	a	60	11			armor=167,healing=34,intellect=14,spellDamage=11,spirit=13,stamina=35		PvP
+273403	Premier Field Marshal's Dreamhide Breastplate	4	Chest	A2	a	60	11			armor=210,healing=46,intellect=13,spellDamage=16,spirit=8,stamina=35		PvP
+273404	Premier Knight-Champion's Dreamhide Boots	4	Feet	A2	a	60	11			armor=141,healing=23,intellect=14,spellDamage=7,spirit=8,stamina=27		PvP
+273405	Premier Warlord's Wyrmhide Hauberk	4	Chest	A2	h	60	11			armor=210,crit=1.07,healing=15,intellect=16,spellDamage=15,stamina=35		PvP
+273406	Premier Warlord's Wyrmhide Helmet	4	Head	A2	h	60	11			armor=167,healing=13,intellect=18,spellDamage=13,stamina=38		PvP
+273407	Premier General's Wyrmhide Epaulets	4	Shoulders	A2	h	60	11			armor=226,healing=11,intellect=11,spellDamage=11,stamina=29		PvP
+273408	Premier General's Wyrmhide Leggings	4	Legs	A2	h	60	11			armor=184,crit=1.07,healing=15,intellect=16,spellDamage=15,stamina=35		PvP
+273409	Premier Legionnaire's Wyrmhide Bracers	4	Wrists	A2	h	60	11			armor=90,healing=7,intellect=10,spellDamage=7,stamina=22		PvP
+273410	Premier Centurion's Wyrmhide Boots	4	Feet	A2	h	60	11			armor=141,healing=11,intellect=14,spellDamage=11,stamina=29		PvP
+273411	Premier Champion's Wyrmhide Gloves	4	Hands	A2	h?	60	11			armor=128,healing=12,intellect=14,spellDamage=12,stamina=29		PvP
+273412	Premier Legionnaire's Wyrmhide Belt	4	Waist	A2	h	60	11			armor=115,healing=11,intellect=14,spellDamage=11,stamina=29		PvP
+273413	Premier Warlord's Kodohide Hauberk	4	Chest	A2	h	60	11			armor=210,healing=46,intellect=13,spellDamage=16,spirit=8,stamina=35		PvP
+273414	Premier Warlord's Kodohide Helmet	4	Head	A2	h	60	11			armor=167,healing=34,intellect=14,spellDamage=11,spirit=13,stamina=35		PvP
+273415	Premier General's Kodohide Epaulets	4	Shoulders	A2	h	60	11			armor=154,healing=23,intellect=10,spellDamage=7,spirit=7,stamina=29		PvP
+273416	Premier General's Kodohide Leggings	4	Legs	A2	h	60	11			armor=184,healing=34,intellect=15,spellDamage=11,spirit=5,stamina=39		PvP
+273417	Premier Legionnaire's Kodohide Bracers	4	Wrists	A2	h	60	11			armor=90,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
+273418	Premier Centurion's Kodohide Boots	4	Feet	A2	h	60	11			armor=141,healing=23,intellect=14,spellDamage=7,spirit=8,stamina=27		PvP
+273419	Premier Champion's Kodohide Gloves	4	Hands	A2	h?	60	11			armor=128,healing=23,intellect=14,spellDamage=7,spirit=8,stamina=27		PvP
+273420	Premier Legionnaire's Kodohide Belt	4	Waist	A2	h	60	11			armor=115,healing=19,intellect=12,spellDamage=6,spirit=12,stamina=27		PvP
+273421	Premier Field Marshal's Mooncloth Headdress	4	Head	A1	a	60	5			armor=85,healing=34,intellect=14,spellDamage=11,spirit=13,stamina=35		PvP
+273422	Premier Marshal's Mooncloth Pants	4	Legs	A1	a	60	5			armor=94,healing=34,intellect=18,spellDamage=11,spirit=8,stamina=35		PvP
+273423	Premier Marshal's Mooncloth Mantle	4	Shoulders	A1	a	60	5			armor=78,healing=27,intellect=10,spellDamage=9,spirit=10,stamina=27		PvP
+273424	Premier Field Marshal's Mooncloth Vestments	4	Chest	A1	a	60	5			armor=107,healing=42,intellect=15,spellDamage=14,spirit=9,stamina=35		PvP
+273425	Premier Knight-Captain's Mooncloth Bracers	4	Wrists	A1	a	60	5			armor=46,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
+273426	Premier Knight-Champion's Mooncloth Sandals	4	Feet	A1	a	60	5			armor=72,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
+273427	Premier Lieutenant Commander's Mooncloth Gloves	4	Hands	A1	a?	60	5			armor=65,healing=27,intellect=13,spellDamage=9,stamina=29		PvP
+273428	Premier Knight-Captain's Mooncloth Sash	4	Waist	A1	a	60	5			armor=59,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
+273429	Premier Centurion's Silken Boots	4	Feet	A1	h	60	5			armor=72,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
+273430	Premier Legionnaire's Silken Bracers	4	Wrists	A1	h	60	5			armor=46,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
+273431	Premier Champion's Silken Gloves	4	Hands	A1	h?	60	5			armor=65,healing=27,intellect=13,spellDamage=9,stamina=29		PvP
+273432	Premier Legionnaire's Silken Cinch	4	Waist	A1	h	60	5			armor=59,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
+273433	Premier General's Silken Mantle	4	Shoulders	A1	h	60	5			armor=78,healing=27,intellect=10,spellDamage=9,spirit=10,stamina=27		PvP
+273434	Premier Warlord's Silken Cowl	4	Head	A1	h	60	5			armor=85,healing=34,intellect=14,spellDamage=11,spirit=13,stamina=35		PvP
+273435	Premier Warlord's Silken Robes	4	Chest	A1	h	60	5			armor=107,healing=42,intellect=15,spellDamage=14,spirit=9,stamina=35		PvP
+273436	Premier General's Silken Leggings	4	Legs	A1	h	60	5			armor=94,healing=34,intellect=18,spellDamage=11,spirit=8,stamina=35		PvP
+273443	Premier Mooncloth Boots	3	Feet	A1	a	55	5			armor=59,healing=15,intellect=10,spellDamage=5,spirit=10,stamina=19		PvP
 273444	Premier Mooncloth Cuffs	3	Wrists	A1		55	5			armor=37,healing=11,intellect=9,spellDamage=4,stamina=14		PvP
-273445	Premier Mooncloth Gloves	3	Hands	A1	?	55	5			armor=53,healing=18,intellect=9,spellDamage=6,stamina=20		PvP
-273447	Premier Mooncloth Leggings	3	Legs	A1		55	5			armor=75,healing=24,intellect=14,spellDamage=8,stamina=25		PvP
-273448	Premier Mooncloth Robes	3	Chest	A1		55	5			armor=85,healing=26,intellect=10,spellDamage=9,spirit=6,stamina=25		PvP
+273445	Premier Mooncloth Gloves	3	Hands	A1	a?	55	5			armor=53,healing=18,intellect=9,spellDamage=6,stamina=20		PvP
+273447	Premier Mooncloth Leggings	3	Legs	A1	a	55	5			armor=75,healing=24,intellect=14,spellDamage=8,stamina=25		PvP
+273448	Premier Mooncloth Robes	3	Chest	A1	a	55	5			armor=85,healing=26,intellect=10,spellDamage=9,spirit=6,stamina=25		PvP
 273449	Premier Mooncloth Cord	3	Waist	A1		55	5			armor=48,healing=18,intellect=8,spellDamage=6,spirit=8,stamina=19		PvP
 273450	Premier Silken Cuffs	3	Wrists	A1		55	5			armor=37,healing=11,intellect=9,spellDamage=4,stamina=14		PvP
 273456	Cell Keeper's Claws	3	Main hand	W3		17			14.6	agility=2,attackPower=6		Rethilgore - Shadowfang Keep
@@ -5747,85 +5747,85 @@ NS.itemData=[[
 274159	Thorncursed Grips	3	Hands	A2	?	27				armor=68,attackPower=18		Aggem Thorncurse - Razorfen Kraul
 274160	Quilrager Throwing Axe	3	Relic	R4		31			21.67	armor=40,strength=4		Agathelos the Raging - Razorfen Kraul
 274161	Quillord Mail Leggings	3	Legs	A3		29				armor=202,block=2,spirit=8,stamina=11		Overlord Ramtusk - Razorfen Kraul
-274176	Premier Scalemail Walkers	3	Feet	A3	?	55	7			armor=244,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=16		PvP
-274177	Premier Flatmail Grips	3	Hands	A3		55	7			armor=221,healing=8,intellect=8,spellDamage=8,stamina=19,strength=8		PvP
-274178	Premier Scalemail Helm	3	Head	A3		55	7			armor=288,crit=0.5,healing=14,intellect=10,spellDamage=14,stamina=25		PvP
-274179	Premier Scalemail Chestpiece	3	Chest	A3		55	7			armor=354,crit=0.5,healing=12,intellect=11,spellDamage=12,stamina=25		PvP
-274180	Premier Flatmail Leggings	3	Legs	A3		55	7			armor=310,dodge=0.5,intellect=8,stamina=25,strength=14		PvP
-274181	Premier Flatmail Shoulders	3	Shoulders	A3		55	7			armor=266,healing=7,intellect=6,spellDamage=7,stamina=19,strength=10		PvP
+274176	Premier Scalemail Walkers	3	Feet	A3	a?	55	7			armor=244,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=16		PvP
+274177	Premier Flatmail Grips	3	Hands	A3	a	55	7			armor=221,healing=8,intellect=8,spellDamage=8,stamina=19,strength=8		PvP
+274178	Premier Scalemail Helm	3	Head	A3	a	55	7			armor=288,crit=0.5,healing=14,intellect=10,spellDamage=14,stamina=25		PvP
+274179	Premier Scalemail Chestpiece	3	Chest	A3	a	55	7			armor=354,crit=0.5,healing=12,intellect=11,spellDamage=12,stamina=25		PvP
+274180	Premier Flatmail Leggings	3	Legs	A3	a	55	7			armor=310,dodge=0.5,intellect=8,stamina=25,strength=14		PvP
+274181	Premier Flatmail Shoulders	3	Shoulders	A3	a	55	7			armor=266,healing=7,intellect=6,spellDamage=7,stamina=19,strength=10		PvP
 274182	Premier Flatmail Wristguards	3	Wrists	A3		55	7			armor=155,intellect=5,stamina=14,strength=9		PvP
-274183	Premier Knight-Champion's Flatmail Boots	4	Feet	A3	?	60	7			armor=298,healing=12,intellect=10,spellDamage=12,stamina=22,strength=13		PvP
-274184	Premier Lieutenant Commander's Flatmail Gauntlets	4	Hands	A3		60	7			armor=271,healing=14,intellect=10,spellDamage=14,stamina=27,strength=11		PvP
-274185	Premier Knight-Captain's Flatmail Waistband	4	Waist	A3		60	7			armor=244,intellect=12,stamina=27,strength=15		PvP
-274186	Premier Knight-Captain's Flatmail Bracers	4	Wrists	A3		60	7			armor=190,intellect=7,stamina=21,strength=12		PvP
-274187	Premier Field Marshal's Flatmail Armor	4	Chest	A3		60	7			armor=446,crit=1.07,intellect=11,stamina=35,strength=17		PvP
-274188	Premier Field Marshal's Flatmail Helm	4	Head	A3		60	7			armor=353,crit=1,intellect=11,stamina=35,strength=16		PvP
-274189	Premier Marshal's Flatmail Leggings	4	Legs	A3		60	7			armor=390,dodge=1.08,intellect=10,stamina=35,strength=19		PvP
-274190	Premier Marshal's Flatmail Spaulders	4	Shoulders	A3		60	7			armor=326,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
-274192	Premier Flatmail Greaves	3	Feet	A3	?	55	7			armor=244,healing=7,intellect=5,spellDamage=7,stamina=17,strength=8		PvP
-274193	Premier Scalemail Vices	3	Hands	A3		55	7			armor=221,healing=12,intellect=10,spellDamage=12,stamina=19		PvP
-274194	Premier Flatmail Hauberk	3	Chest	A3		55	7			armor=354,crit=0.5,intellect=10,stamina=25,strength=11		PvP
-274195	Premier Scalemail Legguards	3	Legs	A3		55	7			armor=310,crit=0.5,healing=14,intellect=8,spellDamage=14,stamina=26		PvP
-274196	Premier Flatmail Headguard	3	Head	A3		55	7			armor=288,crit=0.5,intellect=10,stamina=25,strength=12		PvP
-274197	Premier Scalemail Pauldrons	3	Shoulders	A3		55	7			armor=266,healing=9,intellect=9,spellDamage=9,stamina=20		PvP
-274198	Premier Knight-Champion's Scalemail Boots	4	Feet	A3	?	60	7			armor=298,crit=1,healing=10,intellect=10,spellDamage=10,stamina=22		PvP
-274199	Premier Lieutenant Commander's Scalemail Gauntlets	4	Hands	A3		60	7			armor=271,healing=17,intellect=14,spellDamage=17,stamina=27		PvP
-274200	Premier Knight-Captain's Scalemail Waistband	4	Waist	A3		60	7			armor=244,healing=14,intellect=19,spellDamage=14,stamina=29		PvP
-274201	Premier Knight-Captain's Scalemail Bracers	4	Wrists	A3		60	7			armor=190,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
-274202	Premier Field Marshal's Scalemail Armor	4	Chest	A3		60	7			armor=446,crit=1.07,healing=17,intellect=15,spellDamage=17,stamina=35		PvP
-274203	Premier Field Marshal's Scalemail Helm	4	Head	A3		60	7			armor=353,crit=1,healing=16,intellect=14,spellDamage=16,stamina=35		PvP
-274204	Premier Marshal's Scalemail Leggings	4	Legs	A3		60	7			armor=390,crit=1.07,healing=17,intellect=15,spellDamage=17,stamina=35		PvP
-274205	Premier Marshal's Scalemail Spaulders	4	Shoulders	A3		60	7			armor=326,healing=14,intellect=12,spellDamage=14,stamina=29		PvP
-274206	Premier Knight-Champion's Linkmail Boots	4	Feet	A3	?	60	7			armor=298,healing=32,intellect=14,spellDamage=10,stamina=22		PvP
-274207	Premier Lieutenant Commander's Linkmail Gauntlets	4	Hands	A3		60	7			armor=271,healing=27,intellect=10,spellDamage=8,spirit=11,stamina=27		PvP
-274208	Premier Knight-Captain's Linkmail Waistband	4	Waist	A3		60	7			armor=244,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
-274209	Premier Knight-Captain's Linkmail Bracers	4	Wrists	A3		60	7			armor=190,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
-274210	Premier Field Marshal's Linkmail Armor	4	Chest	A3		60	7			armor=446,crit=1.07,healing=32,intellect=15,spellDamage=10,stamina=35		PvP
-274211	Premier Field Marshal's Linkmail Helm	4	Head	A3		60	7			armor=353,healing=34,intellect=11,spellDamage=11,spirit=10,stamina=38		PvP
-274212	Premier Marshal's Linkmail Leggings	4	Legs	A3		60	7			armor=390,crit=1.07,healing=32,intellect=15,spellDamage=10,stamina=35		PvP
-274213	Premier Marshal's Linkmail Spaulders	4	Shoulders	A3		60	7			armor=326,healing=23,intellect=13,spellDamage=7,spirit=9,stamina=27		PvP
+274183	Premier Knight-Champion's Flatmail Boots	4	Feet	A3	a?	60	7			armor=298,healing=12,intellect=10,spellDamage=12,stamina=22,strength=13		PvP
+274184	Premier Lieutenant Commander's Flatmail Gauntlets	4	Hands	A3	a	60	7			armor=271,healing=14,intellect=10,spellDamage=14,stamina=27,strength=11		PvP
+274185	Premier Knight-Captain's Flatmail Waistband	4	Waist	A3	a	60	7			armor=244,intellect=12,stamina=27,strength=15		PvP
+274186	Premier Knight-Captain's Flatmail Bracers	4	Wrists	A3	a	60	7			armor=190,intellect=7,stamina=21,strength=12		PvP
+274187	Premier Field Marshal's Flatmail Armor	4	Chest	A3	a	60	7			armor=446,crit=1.07,intellect=11,stamina=35,strength=17		PvP
+274188	Premier Field Marshal's Flatmail Helm	4	Head	A3	a	60	7			armor=353,crit=1,intellect=11,stamina=35,strength=16		PvP
+274189	Premier Marshal's Flatmail Leggings	4	Legs	A3	a	60	7			armor=390,dodge=1.08,intellect=10,stamina=35,strength=19		PvP
+274190	Premier Marshal's Flatmail Spaulders	4	Shoulders	A3	a	60	7			armor=326,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
+274192	Premier Flatmail Greaves	3	Feet	A3	a?	55	7			armor=244,healing=7,intellect=5,spellDamage=7,stamina=17,strength=8		PvP
+274193	Premier Scalemail Vices	3	Hands	A3	a	55	7			armor=221,healing=12,intellect=10,spellDamage=12,stamina=19		PvP
+274194	Premier Flatmail Hauberk	3	Chest	A3	a	55	7			armor=354,crit=0.5,intellect=10,stamina=25,strength=11		PvP
+274195	Premier Scalemail Legguards	3	Legs	A3	a	55	7			armor=310,crit=0.5,healing=14,intellect=8,spellDamage=14,stamina=26		PvP
+274196	Premier Flatmail Headguard	3	Head	A3	a	55	7			armor=288,crit=0.5,intellect=10,stamina=25,strength=12		PvP
+274197	Premier Scalemail Pauldrons	3	Shoulders	A3	a	55	7			armor=266,healing=9,intellect=9,spellDamage=9,stamina=20		PvP
+274198	Premier Knight-Champion's Scalemail Boots	4	Feet	A3	a?	60	7			armor=298,crit=1,healing=10,intellect=10,spellDamage=10,stamina=22		PvP
+274199	Premier Lieutenant Commander's Scalemail Gauntlets	4	Hands	A3	a	60	7			armor=271,healing=17,intellect=14,spellDamage=17,stamina=27		PvP
+274200	Premier Knight-Captain's Scalemail Waistband	4	Waist	A3	a	60	7			armor=244,healing=14,intellect=19,spellDamage=14,stamina=29		PvP
+274201	Premier Knight-Captain's Scalemail Bracers	4	Wrists	A3	a	60	7			armor=190,healing=12,intellect=10,spellDamage=12,stamina=21		PvP
+274202	Premier Field Marshal's Scalemail Armor	4	Chest	A3	a	60	7			armor=446,crit=1.07,healing=17,intellect=15,spellDamage=17,stamina=35		PvP
+274203	Premier Field Marshal's Scalemail Helm	4	Head	A3	a	60	7			armor=353,crit=1,healing=16,intellect=14,spellDamage=16,stamina=35		PvP
+274204	Premier Marshal's Scalemail Leggings	4	Legs	A3	a	60	7			armor=390,crit=1.07,healing=17,intellect=15,spellDamage=17,stamina=35		PvP
+274205	Premier Marshal's Scalemail Spaulders	4	Shoulders	A3	a	60	7			armor=326,healing=14,intellect=12,spellDamage=14,stamina=29		PvP
+274206	Premier Knight-Champion's Linkmail Boots	4	Feet	A3	a?	60	7			armor=298,healing=32,intellect=14,spellDamage=10,stamina=22		PvP
+274207	Premier Lieutenant Commander's Linkmail Gauntlets	4	Hands	A3	a	60	7			armor=271,healing=27,intellect=10,spellDamage=8,spirit=11,stamina=27		PvP
+274208	Premier Knight-Captain's Linkmail Waistband	4	Waist	A3	a	60	7			armor=244,healing=23,intellect=12,spellDamage=7,spirit=11,stamina=27		PvP
+274209	Premier Knight-Captain's Linkmail Bracers	4	Wrists	A3	a	60	7			armor=190,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
+274210	Premier Field Marshal's Linkmail Armor	4	Chest	A3	a	60	7			armor=446,crit=1.07,healing=32,intellect=15,spellDamage=10,stamina=35		PvP
+274211	Premier Field Marshal's Linkmail Helm	4	Head	A3	a	60	7			armor=353,healing=34,intellect=11,spellDamage=11,spirit=10,stamina=38		PvP
+274212	Premier Marshal's Linkmail Leggings	4	Legs	A3	a	60	7			armor=390,crit=1.07,healing=32,intellect=15,spellDamage=10,stamina=35		PvP
+274213	Premier Marshal's Linkmail Spaulders	4	Shoulders	A3	a	60	7			armor=326,healing=23,intellect=13,spellDamage=7,spirit=9,stamina=27		PvP
 274214	Premier Flatmail Girdle	3	Waist	A3		55	7			armor=199,intellect=8,stamina=19,strength=12		PvP
 274215	Premier Scalemail Wristguards	3	Wrists	A3		55	7			armor=155,healing=7,intellect=6,spellDamage=7,stamina=15		PvP
-274217	Premier Linkmail Walkers	3	Feet	A3	?	55	7			armor=244,healing=15,intellect=10,spellDamage=5,stamina=17		PvP
-274218	Premier Linkmail Helm	3	Head	A3		55	7			armor=288,healing=22,intellect=8,spellDamage=7,spirit=8,stamina=26		PvP
-274219	Premier Linkmail Chestpiece	3	Chest	A3		55	7			armor=354,crit=0.5,healing=22,intellect=11,spellDamage=7,stamina=25		PvP
-274220	Premier Linkmail Vices	3	Hands	A3		55	7			armor=221,healing=15,intellect=7,spellDamage=5,spirit=6,stamina=19		PvP
-274221	Premier Linkmail Legguards	3	Legs	A3		55	7			armor=310,crit=0.5,healing=22,intellect=11,spellDamage=7,stamina=25		PvP
-274222	Premier Linkmail Pauldrons	3	Shoulders	A3		55	7			armor=266,healing=15,intellect=9,spellDamage=5,spirit=6,stamina=19		PvP
+274217	Premier Linkmail Walkers	3	Feet	A3	a?	55	7			armor=244,healing=15,intellect=10,spellDamage=5,stamina=17		PvP
+274218	Premier Linkmail Helm	3	Head	A3	a	55	7			armor=288,healing=22,intellect=8,spellDamage=7,spirit=8,stamina=26		PvP
+274219	Premier Linkmail Chestpiece	3	Chest	A3	a	55	7			armor=354,crit=0.5,healing=22,intellect=11,spellDamage=7,stamina=25		PvP
+274220	Premier Linkmail Vices	3	Hands	A3	a	55	7			armor=221,healing=15,intellect=7,spellDamage=5,spirit=6,stamina=19		PvP
+274221	Premier Linkmail Legguards	3	Legs	A3	a	55	7			armor=310,crit=0.5,healing=22,intellect=11,spellDamage=7,stamina=25		PvP
+274222	Premier Linkmail Pauldrons	3	Shoulders	A3	a	55	7			armor=266,healing=15,intellect=9,spellDamage=5,spirit=6,stamina=19		PvP
 274223	Premier Linkmail Wristguards	3	Wrists	A3		55	7			armor=155,healing=11,intellect=9,spellDamage=4,stamina=14		PvP
 274224	Premier Linkmail Girdle	3	Waist	A3		55	7			armor=199,healing=15,intellect=8,spellDamage=5,spirit=8,stamina=19		PvP
 274225	Premier Scalemail Girdle	3	Waist	A3		55	7			armor=199,healing=9,intellect=9,spellDamage=9,stamina=20		PvP
-274226	Premier Scaled Sabatons	3	Feet	A4		55	2			armor=431,healing=7,intellect=7,spellDamage=7,stamina=19,strength=10		PvP
-274227	Premier Scaled Gauntlets	3	Hands	A4	?	55	2			armor=392,healing=7,intellect=5,spellDamage=7,stamina=19,strength=11		PvP
+274226	Premier Scaled Sabatons	3	Feet	A4	h	55	2			armor=431,healing=7,intellect=7,spellDamage=7,stamina=19,strength=10		PvP
+274227	Premier Scaled Gauntlets	3	Hands	A4	h?	55	2			armor=392,healing=7,intellect=5,spellDamage=7,stamina=19,strength=11		PvP
 274228	Premier Scaled Cinch	3	Waist	A4		55	2			armor=353,intellect=7,stamina=19,strength=12		PvP
 274229	Premier Scaled Armsplints	3	Wrists	A4		55	2			armor=274,intellect=5,stamina=14,strength=9		PvP
-274230	Premier Scaled Breastplate	3	Chest	A4		55	2			armor=627,crit=0.5,intellect=11,stamina=25,strength=11		PvP
-274231	Premier Scaled Headguard	3	Head	A4		55	2			armor=509,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=25,strength=11		PvP
-274232	Premier Scaled Leggings	3	Legs	A4		55	2			armor=548,crit=0.5,healing=7,spellDamage=7,stamina=25,strength=13		PvP
-274233	Premier Scaled Shoulders	3	Shoulders	A4		55	2			armor=470,healing=7,intellect=5,spellDamage=7,stamina=19,strength=11		PvP
-274234	Premier Legionnaire's Scaled Armguards	4	Wrists	A4		60	2			armor=337,intellect=7,stamina=21,strength=12		PvP
-274235	Premier Legionnaire's Scaled Belt	4	Waist	A4		60	2			armor=433,intellect=10,stamina=27,strength=17		PvP
-274236	Premier Champion's Scaled Gloves	4	Hands	A4	?	60	2			armor=482,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=27,strength=13		PvP
-274237	Premier Centurion's Scaled Boots	4	Feet	A4		60	2			armor=530,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
-274238	Premier Warlord's Scaled Chestplate	4	Chest	A4		60	2			armor=792,crit=1.07,intellect=13,stamina=35,strength=16		PvP
-274239	Premier Warlord's Scaled Faceguard	4	Head	A4		60	2			armor=626,crit=1,healing=14,intellect=8,spellDamage=14,stamina=35,strength=12		PvP
-274240	Premier General's Scaled Legplates	4	Legs	A4		60	2			armor=693,crit=1.07,healing=15,spellDamage=15,stamina=35,strength=16		PvP
-274241	Premier General's Scaled Pauldrons	4	Shoulders	A4		60	2			armor=578,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
-274244	Premier Lamellar Breastplate	3	Chest	A4		55	2			armor=627,healing=22,intellect=7,mp5=4,spellDamage=7,stamina=26		PvP
-274245	Premier Lamellar Leggings	3	Legs	A4		55	2			armor=548,healing=22,intellect=14,spellDamage=7,stamina=25		PvP
-274246	Premier Lamellar Headguard	3	Head	A4		55	2			armor=509,healing=24,intellect=9,mp5=4,spellDamage=8,stamina=25		PvP
-274247	Premier Lamellar Shoulders	3	Shoulders	A4		55	2			armor=470,healing=18,intellect=4,mp5=4,spellDamage=6,stamina=19		PvP
-274248	Premier Legionnaire's Lamellar Armguards	4	Wrists	A4		60	2			armor=337,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
-274249	Premier Legionnaire's Lamellar Belt	4	Waist	A4		60	2			armor=433,healing=25,intellect=11,mp5=4,spellDamage=8,stamina=27		PvP
-274250	Premier Champion's Lamellar Gloves	4	Hands	A4	?	60	2			armor=482,healing=27,intellect=12,spellDamage=8,stamina=29		PvP
-274251	Premier Centurion's Lamellar Boots	4	Feet	A4		60	2			armor=530,healing=27,intellect=11,mp5=4,spellDamage=8,stamina=27		PvP
-274252	Premier Warlord's Lamellar Chestplate	4	Chest	A4		60	2			armor=792,crit=0.5,healing=34,intellect=14,mp5=5,spellDamage=11,stamina=34		PvP
-274253	Premier Warlord's Lamellar Faceguard	4	Head	A4		60	2			armor=626,healing=30,intellect=15,mp5=5,spellDamage=10,stamina=35		PvP
-274254	Premier General's Lamellar Legplates	4	Legs	A4		60	2			armor=693,crit=0.5,healing=34,intellect=19,spellDamage=11,stamina=35		PvP
-274255	Premier General's Lamellar Pauldrons	4	Shoulders	A4		60	2			armor=578,healing=25,intellect=12,mp5=4,spellDamage=8,stamina=27		PvP
-274256	Premier Lamellar Gauntlets	3	Hands	A4	?	55	2			armor=392,healing=18,intellect=9,spellDamage=6,stamina=20		PvP
+274230	Premier Scaled Breastplate	3	Chest	A4	h	55	2			armor=627,crit=0.5,intellect=11,stamina=25,strength=11		PvP
+274231	Premier Scaled Headguard	3	Head	A4	h	55	2			armor=509,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=25,strength=11		PvP
+274232	Premier Scaled Leggings	3	Legs	A4	h	55	2			armor=548,crit=0.5,healing=7,spellDamage=7,stamina=25,strength=13		PvP
+274233	Premier Scaled Shoulders	3	Shoulders	A4	h	55	2			armor=470,healing=7,intellect=5,spellDamage=7,stamina=19,strength=11		PvP
+274234	Premier Legionnaire's Scaled Armguards	4	Wrists	A4	h	60	2			armor=337,intellect=7,stamina=21,strength=12		PvP
+274235	Premier Legionnaire's Scaled Belt	4	Waist	A4	h	60	2			armor=433,intellect=10,stamina=27,strength=17		PvP
+274236	Premier Champion's Scaled Gloves	4	Hands	A4	h?	60	2			armor=482,crit=0.5,healing=7,intellect=7,spellDamage=7,stamina=27,strength=13		PvP
+274237	Premier Centurion's Scaled Boots	4	Feet	A4	h	60	2			armor=530,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
+274238	Premier Warlord's Scaled Chestplate	4	Chest	A4	h	60	2			armor=792,crit=1.07,intellect=13,stamina=35,strength=16		PvP
+274239	Premier Warlord's Scaled Faceguard	4	Head	A4	h	60	2			armor=626,crit=1,healing=14,intellect=8,spellDamage=14,stamina=35,strength=12		PvP
+274240	Premier General's Scaled Legplates	4	Legs	A4	h	60	2			armor=693,crit=1.07,healing=15,spellDamage=15,stamina=35,strength=16		PvP
+274241	Premier General's Scaled Pauldrons	4	Shoulders	A4	h	60	2			armor=578,healing=14,intellect=8,spellDamage=14,stamina=27,strength=12		PvP
+274244	Premier Lamellar Breastplate	3	Chest	A4	h	55	2			armor=627,healing=22,intellect=7,mp5=4,spellDamage=7,stamina=26		PvP
+274245	Premier Lamellar Leggings	3	Legs	A4	h	55	2			armor=548,healing=22,intellect=14,spellDamage=7,stamina=25		PvP
+274246	Premier Lamellar Headguard	3	Head	A4	h	55	2			armor=509,healing=24,intellect=9,mp5=4,spellDamage=8,stamina=25		PvP
+274247	Premier Lamellar Shoulders	3	Shoulders	A4	h	55	2			armor=470,healing=18,intellect=4,mp5=4,spellDamage=6,stamina=19		PvP
+274248	Premier Legionnaire's Lamellar Armguards	4	Wrists	A4	h	60	2			armor=337,healing=19,intellect=12,spellDamage=6,stamina=21		PvP
+274249	Premier Legionnaire's Lamellar Belt	4	Waist	A4	h	60	2			armor=433,healing=25,intellect=11,mp5=4,spellDamage=8,stamina=27		PvP
+274250	Premier Champion's Lamellar Gloves	4	Hands	A4	h?	60	2			armor=482,healing=27,intellect=12,spellDamage=8,stamina=29		PvP
+274251	Premier Centurion's Lamellar Boots	4	Feet	A4	h	60	2			armor=530,healing=27,intellect=11,mp5=4,spellDamage=8,stamina=27		PvP
+274252	Premier Warlord's Lamellar Chestplate	4	Chest	A4	h	60	2			armor=792,crit=0.5,healing=34,intellect=14,mp5=5,spellDamage=11,stamina=34		PvP
+274253	Premier Warlord's Lamellar Faceguard	4	Head	A4	h	60	2			armor=626,healing=30,intellect=15,mp5=5,spellDamage=10,stamina=35		PvP
+274254	Premier General's Lamellar Legplates	4	Legs	A4	h	60	2			armor=693,crit=0.5,healing=34,intellect=19,spellDamage=11,stamina=35		PvP
+274255	Premier General's Lamellar Pauldrons	4	Shoulders	A4	h	60	2			armor=578,healing=25,intellect=12,mp5=4,spellDamage=8,stamina=27		PvP
+274256	Premier Lamellar Gauntlets	3	Hands	A4	h?	55	2			armor=392,healing=18,intellect=9,spellDamage=6,stamina=20		PvP
 274257	Premier Lamellar Armsplints	3	Wrists	A4		55	2			armor=274,healing=11,intellect=9,spellDamage=4,stamina=14		PvP
-274258	Premier Lamellar Sabatons	3	Feet	A4		55	2			armor=431,healing=22,intellect=10,spellDamage=7,stamina=19		PvP
+274258	Premier Lamellar Sabatons	3	Feet	A4	h	55	2			armor=431,healing=22,intellect=10,spellDamage=7,stamina=19		PvP
 274259	Premier Lamellar Cinch	3	Waist	A4		55	2			armor=353,healing=13,intellect=7,mp5=4,spellDamage=4,stamina=19		PvP
 274265	Brush Cutter	2	Main hand	W1	1	0			33.93	stamina=5	meleeEffect=2.21	Quest: Celastrus the Bitter
 274270	Weed Whacker	2	Main hand	W1	2	0			44.19	strength=12	meleeEffect=2.31	Quest: Celastrus the Bitter
@@ -6171,8 +6171,8 @@ NS.itemData=[[
 277979	Mauler's Mutton	2	Main hand	W4	1	1			25.83	spirit=6,stamina=5		Quest: The Offense of Grom'gol
 277980	Ogre Bone	2	Off hand	W5		1				intellect=4,stamina=8		Quest: The Offense of Grom'gol
 277981	Souvenir Ogre Tooth	2	Neck			1				agility=5,stamina=8		Quest: The Offense of Grom'gol
-278157	Premier Grand Marshal's Tome of Restoration	4	Off hand	W5		60				healing=18,intellect=12,spellDamage=6,spirit=12,stamina=12		PvP
-278158	Premier Grand Marshal's Tome of Power	4	Off hand	W5		60				healing=15,intellect=12,spellDamage=15,stamina=19		PvP
+278157	Premier Grand Marshal's Tome of Restoration	4	Off hand	W5	a	60				healing=18,intellect=12,spellDamage=6,spirit=12,stamina=12		PvP
+278158	Premier Grand Marshal's Tome of Power	4	Off hand	W5	a	60				healing=15,intellect=12,spellDamage=15,stamina=19		PvP
 278202	Dreampiercer	4	Main hand	W6	2?	60			67.03	spirit=15,stamina=19,strength=22		Bandalar, Summit Guardian - Hyjal Summit
 278203	Moonwoven Leggings	4	Legs	A1		60				armor=88,healing=22,intellect=15,mp5=12,spellDamage=7,stamina=22		Bandalar, Summit Guardian - Hyjal Summit
 278204	Wildkeeper's Cord	4	Waist	A2		60				armor=111,healing=16,hit=1.5,intellect=11,mp5=5,spellDamage=16,stamina=13		Bandalar, Summit Guardian - Hyjal Summit
@@ -6323,8 +6323,8 @@ NS.itemData=[[
 278461	Secare'alas, Edge of Shattering Skies	4	Main hand	W2	1	60			51.25	hit=1.3,stamina=8	meleeEffect=2.95	Nythus the Dreambound - Hyjal Summit
 278463	Shriekstep Slippers	4	Feet	A1		60				armor=74,hit=1.3,intellect=19,shadowDamage=36		Kathris - Hyjal Summit
 278464	Gloves of Bitter Service	4	Hands	A2		60				armor=134,defense=10,expertise=0.8,hit=1.1,stamina=15,strength=19		Nythus the Dreambound - Hyjal Summit
-278468	Premier Grand Marshal's Barricade	4	Off hand	W7		60				armor=2575,blockValue=47,healing=18,intellect=12,spellDamage=6,stamina=19		PvP
-278469	Premier High Warlord's Barricade	4	Off hand	W7		60				armor=2575,blockValue=47,healing=18,intellect=12,spellDamage=6,stamina=19		PvP
+278468	Premier Grand Marshal's Barricade	4	Off hand	W7	a	60				armor=2575,blockValue=47,healing=18,intellect=12,spellDamage=6,stamina=19		PvP
+278469	Premier High Warlord's Barricade	4	Off hand	W7	h	60				armor=2575,blockValue=47,healing=18,intellect=12,spellDamage=6,stamina=19		PvP
 278473	Sky-Shorn Bracers	4	Wrists	A3		60				agility=15,armor=201,intellect=13,stamina=5		Nythus the Dreambound - Hyjal Summit
 278474	Legplates of Mourning	4	Legs	A4		60				armor=693,healing=40,intellect=26,mp5=8,spellDamage=13,stamina=15		Kathris - Hyjal Summit
 278475	Gorget of Remorse	4	Neck			60				expertise=1.1,hit=0.5,spirit=-5,stamina=14,strength=17		Nythus the Dreambound - Hyjal Summit
