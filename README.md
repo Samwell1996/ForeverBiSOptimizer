@@ -18,7 +18,7 @@ A profile says what each stat is worth to you. Every specialization of your clas
 
 Hovering an item shows a small card under its tooltip: its score, the difference to what you wear, and the specializations of all classes that have it in their top ten, with the place and, in brackets, the share of the best item's score (*BiS* is the best one; for rings and trinkets, the best two). If wearing the item breaks or completes a set bonus, the card says so. Your own profile uses your weights, the others use the starting weights. The card inside the addon shows how far an item is behind the best one. Character Info (C) shows the total of your equipped gear under the lower trinket; an asterisk means an item could not be read. It is scored with the profile of your active talents.
 
-*Primary* and *Secondary* at the top right show which profile goes with each of your talent sets; the green dot marks the active one. By default it is the specialization with the most talent points. To change it, click *Primary* or *Secondary* and then a profile. When you switch talents in the game, the profile and all numbers follow.
+*Primary* and *Secondary* at the top right show which profile goes with each of your talent sets; the green dot marks the active one. By default it is the specialization with the most talent points. The addon asks once when you first open it: keep *By talents* or choose a profile yourself. Click *Primary* or *Secondary* to change it later. A chosen profile stays until those talents move to another specialization. When you switch talents in the game, the profile and all numbers follow. The profile buttons at the top left only show a profile; they do not change your talents or the total in Character Info.
 
 ### Formula
 

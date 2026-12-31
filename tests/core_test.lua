@@ -142,18 +142,22 @@ do
     assert(table.concat(names,",")=="Balance,Feral,Resto Druid,Bear",table.concat(names,","))
     follow(2); assert(active()=="Feral")
     follow(3); assert(active()=="Resto Druid")
-    M.select(t,"d","spec-DRUID-Balance"); follow(3); assert(active()=="Balance","the user's pick stays")
-    follow(2); M.select(t,"d","spec-DRUID-Bear")
-    follow(nil); follow(3); follow(2); assert(active()=="Bear","back to the last one")
-    -- Primary and secondary talents have a profile each, and the user can change either.
-    assert(M.follow(t,"d","DRUID",{3,2},2) and active()=="Bear" and active(1)=="Resto Druid")
-    M.select(t,"d","spec-DRUID-Feral",2); M.select(t,"d","spec-DRUID-Balance",1); M.follow(t,"d","DRUID",{3,2},2); assert(active()=="Feral")
-    assert(M.follow(t,"d","DRUID",{3,2},1) and active()=="Balance" and active(2)=="Feral" and not M.follow(t,"d","DRUID",{3,2},1))
-    M.follow(t,"d","DRUID",{1,3},1); assert(active()=="Balance" and active(2)=="Resto Druid",active(2))
+    -- The user can pick another profile for the primary or the secondary talents, or go back to the automatic one.
+    local bear,cat="spec-DRUID-Bear","spec-DRUID-Feral"
+    M.follow(t,"d","DRUID",{3,2},1); assert(active(1)=="Resto Druid" and active(2)=="Feral")
+    M.assign(t,"d","DRUID",2,bear); assert(active()=="Resto Druid" and active(2)=="Bear" and select(3,M.active(t,"d","DRUID",2)))
+    assert(M.follow(t,"d","DRUID",{3,2},2) and active()=="Bear" and not M.follow(t,"d","DRUID",{3,2},2))
+    M.assign(t,"d","DRUID",1,"spec-DRUID-Balance"); assert(active(1)=="Balance" and active()=="Bear")
+    M.assign(t,"d","DRUID",1,nil); assert(active(1)=="Resto Druid" and not select(3,M.active(t,"d","DRUID",1)))
+    M.assign(t,"d","DRUID",2,cat); assert(active(2)=="Feral")
+    -- A pick ends when the talents of the group change to another tree; unreadable talents change nothing.
+    M.assign(t,"d","DRUID",1,bear); M.follow(t,"d","DRUID",{},1); assert(active(1)=="Bear")
+    M.follow(t,"d","DRUID",{1,2},1); assert(active(1)=="Balance"); M.follow(t,"d","DRUID",{3,2},1); assert(active()=="Resto Druid")
     -- A specialization keeps at least one profile, whichever it is.
-    local cat="spec-DRUID-Feral"
     for _,k in ipairs(M.visible(t,"DRUID","d")) do assert(not M.canRemove(t,k,"DRUID")) end
     local own,key=M.create(t,"d",NS.specs.DRUID[2],"Feral","DRUID")
+    assert(active(2)=="Feral" and active(1)=="Resto Druid"); M.assign(t,"d","DRUID",2,nil)
+    assert(active(2)=="Feral 2")
     assert(own.name=="Feral 2" and own.weights~=NS.specs.DRUID[2].weights)
     assert(M.canRemove(t,key,"DRUID") and M.canRemove(t,cat,"DRUID"))
     M.remove(t,cat); assert(not M.canRemove(t,key,"DRUID"))
@@ -267,7 +271,7 @@ local old={version=1,active="tier-1",nextID=4,profiles={
 -- Seeds with user points on any set count as edited, so clear the custom one here.
 old.profiles["pre-raid"].sets["My Set"]=nil
 old=M.init(old,NS.sets)
-assert(old.version==4 and not old.profiles["pre-raid"] and old.profiles["tier-1"].class=="DRUID" and old.profiles["custom-3"])
+assert(old.version==5 and not old.profiles["pre-raid"] and old.profiles["tier-1"].class=="DRUID" and old.profiles["custom-3"])
 eq(old.profiles["tier-1"].weights.spirit,3); eq(old.profiles["tier-1"].setPoints[GROVE][5],75)
 eq(old.profiles["custom-3"].setPoints["My Set"][2],12); assert(old.sets["My Set"].members[9] and old.sets["My Set"].class=="MAGE")
 assert(not old.profiles["spec-MAGE-Fire"]); eq(old.profiles["spec-MAGE-Frost"].weights.frostDamage,4)

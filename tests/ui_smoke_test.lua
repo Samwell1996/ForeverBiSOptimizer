@@ -90,10 +90,23 @@ function UnitFactionGroup() return "Alliance" end
 function UnitLevel() return 60 end
 function UnitGUID() return "Player-1" end
 C_Timer={After=function(_,fn) fn() end,NewTicker=function(_,fn) local t={}; function t:Cancel() self.done=true end; for _=1,3 do fn(t) end; return t end}
--- Two talent groups. Like the game, it answers for the first one unless the active one is passed.
-local groups,active={3,2},1
-C_SpecializationInfo={GetActiveSpecGroup=function() return active end,
-    GetSpecializationInfo=function(i,_,_,_,_,group) return i,"n","d",1,"r",1,i==groups[group or 1] and 31 or 5 end}
+-- Primary and secondary talents as Forever gives them: a config each, the trees as groups of one trait tree in any
+-- order, and no answer for a tree without points. The class has a single specialization without points.
+local spentIn,active={[101]={0,5,46},[102]={5,46,0}},1
+C_SpecializationInfo={GetActiveSpecGroup=function() return active end,GetSpecialization=function() return 1 end,
+    GetSpecializationInfo=function() return 1484,"Druid","",1,"DAMAGER",1,0 end,
+    GetCombatConfigIDForSpecGroup=function(group) return 100+group end}
+C_Traits={GetConfigInfo=function(config) return {ID=config,treeIDs={501}} end,
+    GetGroupDisplayInfoByTreeID=function(t) assert(t==501); return {{groupID=33,orderIndex=3},{groupID=11,orderIndex=1},{groupID=22,orderIndex=2}} end,
+    GetGroupCurrencyInfo=function(config,ids)
+        local out={}
+        for _,id in ipairs(ids) do
+            local n=spentIn[config][id/11]
+            if n>0 then out[#out+1]={traitNodeGroupID=id,currencyInfos={{traitCurrencyID=1,quantity=0,spent=n}}} end
+        end
+        return out
+    end}
+function GetNumSpecGroups() return 2 end
 local postCall
 Enum={TooltipDataType={Item=0}}
 TooltipDataProcessor={AddTooltipPostCall=function(_,fn) postCall=fn end}
@@ -138,6 +151,10 @@ local function choose(label)
     error("no choice "..label)
 end
 SlashCmdList.FOREVERBISPLANNER()
+-- The first time, it asks whose talents score the gear: primary, then secondary.
+assert(U.prompt.shown and U.prompt.title.text=="Primary talents  0 / 5 / 46" and U.prompt.grid[1].label.text=="By talents"); dump("intro")
+choose("By talents"); assert(U.prompt.shown and U.prompt.title.text=="Secondary talents  5 / 46 / 0")
+click(U.prompt.cancel); SlashCmdList.FOREVERBISPLANNER(); SlashCmdList.FOREVERBISPLANNER(); assert(U.frame.shown and not U.prompt.shown,"asks once")
 
 -- Every specialization of the class has a button before "+", and the talents choose the active one.
 for i,spec in ipairs(NS.specs[class]) do
@@ -204,13 +221,21 @@ do
     for slot in pairs(worn) do worn[slot]=before[slot] end
 end
 active=1; fire("ACTIVE_TALENT_GROUP_CHANGED"); assert(NS.trees[1]==3 and number(NS.characterSum.text.text)==sum)
--- The secondary talents can be looked at and given a profile without touching the active ones.
-assert(U.talents[1].label.text=="Primary · Resto Druid" and U.talents[2].label.text=="Secondary · Feral" and U.talents[1].dot.shown and not U.talents[2].dot.shown)
+-- Looking at another profile changes neither the talents nor Character Info.
+local function chip(group) return U.talents[group].label.text end
+assert(chip(1)=="Primary · Resto Druid" and chip(2)=="Secondary · Feral" and U.talents[1].dot.shown and not U.talents[2].dot.shown)
 dump("talents")
-click(U.talents[2]); assert(NS.profile().name=="Feral" and number(NS.characterSum.text.text)==sum,"Character Info keeps to the active talents")
-click(named("Bear")); assert(U.talents[2].label.text=="Secondary · Bear" and U.talents[1].label.text=="Primary · Resto Druid" and number(NS.characterSum.text.text)==sum)
+click(named("Balance")); assert(NS.profile().name=="Balance" and chip(1)=="Primary · Resto Druid" and number(NS.characterSum.text.text)==sum)
+-- Primary and Secondary open a dialog to choose.
+click(U.talents[2]); assert(U.prompt.shown); dump("choose"); choose("Bear")
+assert(chip(2)=="Secondary · Bear" and chip(1)=="Primary · Resto Druid" and NS.profile().name=="Bear" and number(NS.characterSum.text.text)==sum)
 active=2; fire("ACTIVE_TALENT_GROUP_CHANGED"); assert(NS.profile().name=="Bear" and U.talents[2].dot.shown and number(NS.characterSum.text.text)~=sum)
-click(named("Feral")); active=1; fire("ACTIVE_TALENT_GROUP_CHANGED"); assert(NS.profile().name=="Resto Druid" and number(NS.characterSum.text.text)==sum)
+click(U.talents[2]); choose("By talents"); assert(chip(2)=="Secondary · Bear")
+click(U.talents[2]); choose("Feral"); active=1; fire("ACTIVE_TALENT_GROUP_CHANGED")
+assert(NS.profile().name=="Resto Druid" and number(NS.characterSum.text.text)==sum)
+-- Other talents in the same group bring their profile, too.
+spentIn[101]={41,0,10}; fire("TRAIT_CONFIG_UPDATED"); assert(NS.profile().name=="Balance" and chip(1)=="Primary · Balance")
+spentIn[101]={0,5,46}; fire("TRAIT_CONFIG_UPDATED"); assert(chip(1)=="Primary · Resto Druid" and number(NS.characterSum.text.text)==sum)
 -- The card of the worn item, and better ones below it.
 assert(g.card.best.text:find("^Best: Living Crown") and g.card.share.text=="80%",g.card.share.text)
 assert(g.card.name.text=="Grovekeeper Cover" and g.card.sub.text:find("Onyxia"))
@@ -276,8 +301,7 @@ click(U.tabs.Sets); assert(U.pages.Sets.list.rows[1].label.text=="Battlegear of 
 assert(hover(7922).mine.shown and not hover(7922).rows[1].shown,"a score, but not in the top ten")
 click(U.tabs.Gear); assert(g.list.rows[1].shown)
 assert(math.abs(U.colors.accent[3]-0x6D/255)<0.01,"the window takes the class color"); dump("custom2")
-local other=NS.characterSum.text.text
-click(named("Resto Druid")); assert(NS.characterSum.text.text~=other,"Character Info follows the active profile")
+click(named("Resto Druid"))
 assert(NS.Core.class=="DRUID" and not hover(7922).shown)
 for i=1,12 do click(plus()); choose("Druid"); choose("Empty") end
 assert(U.frame.h>694 and NS.profile().weights.healing==0,"profile buttons wrap, empty profile")

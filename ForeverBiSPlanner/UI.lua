@@ -654,11 +654,11 @@ local function askSpec(class)
     local rows={}
     local function add(spec,on)
         rows[#rows+1]={label=spec and spec.name or "Empty",color=spec and classColor(class),on=on,pick=function()
-            M.create(NS.db,NS.char(),spec,spec and spec.name or className(class),class,NS.group())
+            NS.viewed=select(2,M.create(NS.db,NS.char(),spec,spec and spec.name or className(class),class))
             closePrompt(); U.tab="Weights"; notice(); U.refresh()
         end}
     end
-    for i,spec in ipairs(NS.specs[class]) do add(spec,class==NS.class() and i==(NS.trees or {})[NS.group()]) end
+    for i,spec in ipairs(NS.specs[class]) do add(spec,class==NS.class() and i==(NS.trees or {})[NS.activeGroup or 1]) end
     add(nil,false)
     choices(d,rows)
 end
@@ -671,6 +671,38 @@ function askClass()
     choices(U.prompt,rows)
     U.prompt:Show()
 end
+-- Secondary talents are left out until the character has them.
+local function dualTalents()
+    if NS.activeGroup==2 or (NS.points or {})[2] then return true end
+    local ok,n=pcall(function() return GetNumSpecGroups() end)
+    return ok and type(n)=="number" and n>1
+end
+-- Asks which profile scores the gear with the primary or secondary talents. With first set, it is the
+-- introduction: the question for the secondary talents follows.
+local function askTalents(group,first)
+    local d=U.prompt
+    local points=(NS.points or {})[group]
+    promptMode(d,"talents",(group==1 and "Primary" or "Secondary").." talents"..(points and "  "..table.concat(points," / ") or ""),
+        "Which profile scores your gear with these talents?")
+    local _,current,picked=M.active(NS.db,NS.char(),NS.class(),group)
+    local rows={}
+    local function add(label,color,key)
+        rows[#rows+1]={label=label,color=color,on=picked and key==current or not picked and not key,pick=function()
+            M.assign(NS.db,NS.char(),NS.class(),group,key)
+            closePrompt(); NS.viewed=nil; notice()
+            if group~=(NS.activeGroup or 1) then NS.viewed=select(2,M.active(NS.db,NS.char(),NS.class(),group)) end
+            U.refresh()
+            if first and group==1 and dualTalents() then askTalents(2,true) end
+        end}
+    end
+    add("By talents",C.accent)
+    for _,key in ipairs(M.visible(NS.db,NS.class(),NS.char())) do
+        local p=NS.db.profiles[key]
+        add(p.name,classColor(p.class),key)
+    end
+    choices(d,rows); d:Show()
+end
+U.askTalents=askTalents
 local function editProfile(key)
     local d=U.prompt
     promptMode(d,"edit","Edit profile")
@@ -710,24 +742,19 @@ local function buildPrompt(f)
     d.delete:SetPoint("BOTTOMLEFT",22,20); primary(d.delete,false,C.red)
     d:Hide(); return d
 end
--- The secondary talents are left out for characters that have none.
 local function drawTalents()
-    local points=NS.points or {}
-    local function spent(group) local t=points[group] or {}; return (t[1] or 0)+(t[2] or 0)+(t[3] or 0) end
-    local single=spent(1)>0 and spent(2)==0 and NS.activeGroup~=2
-    local x=22
+    local dual,x=dualTalents(),22
     for group=2,1,-1 do
         local b=U.talents[group]
         local p=M.active(NS.db,NS.char(),NS.class(),group)
-        b:SetShown(p~=nil and not (single and group==2))
+        b:SetShown(p~=nil and (group==1 or dual))
         if p and b:IsShown() then
             b.label:SetText((group==1 and "Primary" or "Secondary").." · "..p.name)
             local active=group==(NS.activeGroup or 1)
             b.dot:SetShown(active); b.label:ClearAllPoints(); b.label:SetPoint("CENTER",active and 7 or 0,0)
             local w=math.ceil(b.label:GetStringWidth() or 60)+(active and 40 or 26)
             b:SetWidth(w); b:ClearAllPoints(); b:SetPoint("TOPRIGHT",-x,-6); x=x+w+8
-            local on=group==NS.group()
-            paint(b,on and mix(C.slot,C.accent,0.28) or C.slot,on and C.white or C.muted); tint(b.edge,C.accent,0.8)
+            paint(b,active and mix(C.slot,C.accent,0.28) or C.slot,active and C.white or C.muted); tint(b.edge,C.accent,0.8)
         end
     end
 end
@@ -755,7 +782,7 @@ function U.drawProfiles()
             hideTooltip()
             if not p then askClass()
             elseif mouse=="RightButton" then editProfile(key)
-            else M.select(NS.db,NS.char(),key,NS.group()); notice(); U.refresh() end
+            else NS.viewed=key; notice(); U.refresh() end
         end)
         b:SetScript("OnEnter",function(self) hint(self,not p and "New profile"
                 or M.canRemove(NS.db,key,NS.class()) and "Right-click to rename or delete" or "Right-click to rename") end)
@@ -848,13 +875,13 @@ local function build()
     -- Which profile goes with the primary and the secondary talents.
     U.talents={}
     for group=1,2 do
-        local b=button(U.tabBar,60,32,"",function() NS.viewed=group; notice(); U.refresh() end)
+        local b=button(U.tabBar,60,32,"",function() hideTooltip(); askTalents(group) end)
         b.dot=shape(b,"Fill12",C.green); b.dot:ClearAllPoints(); b.dot:SetSize(8,8); b.dot:SetPoint("LEFT",12,0)
         b.label:SetFont(MEDIA.."Manrope-SemiBold.ttf",12,""); b.press=nil
         b:SetScript("OnEnter",function(self)
             local points=(NS.points or {})[group]
             hint(self,(group==1 and "Primary" or "Secondary").." talents"..(points and " "..table.concat(points,"/") or "")
-                ..(group==(NS.activeGroup or 1) and ", active now" or "")..".\nClick, then choose the profile above that scores your gear with them.")
+                ..(group==(NS.activeGroup or 1) and ", active now" or "")..".\nClick to choose the profile that scores your gear with them.")
         end)
         b:SetScript("OnLeave",hideTooltip); U.talents[group]=b
     end
@@ -868,4 +895,7 @@ function U.open()
     if not U.frame then build()
     elseif U.frame:IsShown() then U.frame:Hide(); return end
     NS.viewed=nil; NS.followTalents(); U.frame:Show(); U.refresh()
+    -- Once per character: use the talents, or choose.
+    local saved=NS.db.chars[NS.char()]
+    if saved and not saved.asked and NS.profile() then saved.asked=true; askTalents(1,true) end
 end

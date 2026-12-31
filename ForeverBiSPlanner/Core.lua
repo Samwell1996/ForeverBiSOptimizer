@@ -308,11 +308,11 @@ function M.init(db,sets)
     for _,p in pairs(db.profiles) do fill(p) end
     if (db.version or 0)<4 then
         pointsToValues(db)
-        for _,saved in pairs(db.chars) do
-            saved.groups=saved.groups or {{profile=saved.profile}}; saved.profile=nil
-        end
+    elseif db.version<5 then
+        -- Version 4 read the talents wrongly and changed the profile of a group by merely looking at another.
+        for _,saved in pairs(db.chars) do saved.groups,saved.group,saved.last=nil,nil,nil end
     end
-    db.version=4
+    db.version=5
     return db
 end
 -- Whether another profile was made for the same specialization.
@@ -345,70 +345,75 @@ function M.visible(db,class,char)
     end)
     return keys
 end
--- Whether a profile was made for a talent tree. Bear shares the tree of Feral.
-local function madeFor(p,class,tree)
-    if not p or p.class~=class or not p.base then return false end
+-- The talent tree a profile was made for, if any. Bear shares the tree of Feral.
+local function treeOf(p,class)
+    if not p or p.class~=class or not p.base then return end
     for i,spec in ipairs(NS.specs[class] or {}) do
-        if spec.name==p.base then return (spec.tree or i)==tree end
-    end
-    return false
-end
--- The profile for a talent tree: the last one used with it, or else the first.
-local function profileFor(db,char,class,tree)
-    local saved=db.chars[char]
-    local key=saved.last and saved.last[tree]
-    if key and madeFor(db.profiles[key],class,tree) then return key end
-    for _,k in ipairs(M.visible(db,class,char)) do
-        if madeFor(db.profiles[k],class,tree) then return k end
+        if spec.name==p.base then return spec.tree or i end
     end
 end
--- Each character has a profile for its primary (1) and one for its secondary (2) talents:
--- groups[n]={profile=key,tree=talent tree with the most points}, and group is the active one.
+-- Each character has primary (1) and secondary (2) talents, saved in groups[n]={tree=,pick=}: the talent tree
+-- with the most points, and the profile the user picked, if any. group is the active one, and last[tree] the
+-- profile that was made or picked last for a tree.
 local function talents(db,char,group)
     local saved=db.chars[char]
     if not saved then
-        saved={groups={{profile=db.legacyActive}}}; db.chars[char]=saved; db.legacyActive=nil
+        saved={profile=db.legacyActive}; db.chars[char]=saved; db.legacyActive=nil
     end
     saved.groups=saved.groups or {}
+    if saved.profile then
+        -- Before version 4 there was one profile per character. One without a specialization was a choice.
+        local p=db.profiles[saved.profile]
+        local tree=treeOf(p,p and p.class)
+        if tree then saved.last={[tree]=saved.profile} else saved.groups[1]={pick=saved.profile} end
+        saved.profile=nil
+    end
     group=group or saved.group or 1
     saved.groups[group]=saved.groups[group] or {}
     return saved.groups[group],saved
 end
--- The profile of a talent group, the active one by default. Returns nil if the class has none.
+-- The profile that belongs to a talent tree, or the first one if there is none.
+local function byTalents(db,char,class,tree)
+    local keys,last=M.visible(db,class,char),db.chars[char].last
+    local key=tree and last and last[tree]
+    if key and treeOf(db.profiles[key],class)==tree then return key end
+    for _,k in ipairs(keys) do if tree and treeOf(db.profiles[k],class)==tree then return k end end
+    return keys[1]
+end
+-- The profile for a talent group, the active one by default: the user's pick, or else the one that belongs to
+-- its talents. The third value tells whether it was picked. Returns nil if the class has no profile.
 function M.active(db,char,class,group)
     local own=talents(db,char,group)
-    if not usable(db.profiles[own.profile or ""],class,char) then
-        own.profile=own.tree and profileFor(db,char,class,own.tree) or M.visible(db,class,char)[1]
-    end
-    return own.profile and db.profiles[own.profile],own.profile
+    local picked=usable(db.profiles[own.pick or ""],class,char)
+    local key=picked and own.pick or byTalents(db,char,class,own.tree)
+    return key and db.profiles[key],key,picked
 end
--- What the user picks for a talent group stays until its talents change to another specialization.
-function M.select(db,char,key,group)
+-- Use a profile for a talent group, or the one that belongs to its talents if key is nil.
+function M.assign(db,char,class,group,key)
     local own,saved=talents(db,char,group)
-    own.profile=key
-    if own.tree then saved.last=saved.last or {}; saved.last[own.tree]=key end
+    own.pick=key
+    local tree=key and treeOf(db.profiles[key],class)
+    if tree then saved.last=saved.last or {}; saved.last[tree]=key end
 end
--- Call with the talent tree of each group and the active group. A group whose tree changed gets a profile
--- made for it. Returns true if the active group changed.
+-- Call with the talent tree of each group and the active group. A pick ends when its talents change to another
+-- tree. Returns true if anything changed.
 function M.follow(db,char,class,trees,active)
+    local changed=false
     for group=1,2 do
-        local tree=trees[group]
         local own=talents(db,char,group)
+        local tree=trees[group]
         if tree and own.tree~=tree then
-            local first,p=own.tree==nil,db.profiles[own.profile or ""]
-            own.tree=tree
-            -- A profile without a specialization was chosen on purpose before talents were followed.
-            local keep=first and p and (not p.base or p.class~=class)
-            if not keep and not madeFor(p,class,tree) then own.profile=profileFor(db,char,class,tree) end
+            if own.tree then own.pick=nil end
+            own.tree=tree; changed=true
         end
     end
     local _,saved=talents(db,char,1)
-    local changed=(saved.group or 1)~=active
+    if (saved.group or 1)~=active then changed=true end
     saved.group=active
     return changed
 end
 -- spec is a starting point from NS.specs, or nil for an empty profile.
-function M.create(db,char,spec,name,class,group)
+function M.create(db,char,spec,name,class)
     while db.profiles["custom-"..db.nextID] do db.nextID=db.nextID+1 end
     local key="custom-"..db.nextID
     local taken,plain,n={},name,1
@@ -417,7 +422,11 @@ function M.create(db,char,spec,name,class,group)
     local p=fill{name=name,class=class,char=char,base=spec and spec.name,role=spec and spec.role,
         source=spec and (spec.source or "WoWSims Forever"),weights=M.copy(spec and spec.weights),order=db.nextID}
     db.nextID=db.nextID+1
-    db.profiles[key]=p; M.select(db,char,key,group)
+    db.profiles[key]=p
+    -- From now on it is used for its talents.
+    local _,saved=talents(db,char)
+    local tree=treeOf(p,class)
+    if tree then saved.last=saved.last or {}; saved.last[tree]=key end
     return p,key
 end
 -- The last profile of a specialization stays.
@@ -428,6 +437,6 @@ end
 function M.remove(db,key)
     db.profiles[key]=nil
     for _,saved in pairs(db.chars) do
-        for _,own in pairs(saved.groups or {}) do if own.profile==key then own.profile=nil end end
+        for _,own in pairs(saved.groups or {}) do if own.pick==key then own.pick=nil end end
     end
 end

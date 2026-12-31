@@ -6,25 +6,38 @@ function NS.score(n) return string.format("%.0f",n or 0) end
 
 -- Class and profile -------------------------------------------------------
 
--- For the primary and the secondary talents: the tree with the most points, and the points of each tree.
--- Also returns which of the two is active. The game answers for the primary ones unless told otherwise.
-local function readTalents()
-    local api=C_SpecializationInfo
-    local trees,points={},{{0,0,0},{0,0,0}}
-    if not api or not api.GetSpecializationInfo then return trees,points,1 end
-    local known,active=pcall(api.GetActiveSpecGroup or GetActiveTalentGroup or function() end)
-    active=known and active==2 and 2 or 1
-    for group=1,2 do
-        local most=0
-        for i=1,3 do
-            local ok,_,_,_,_,_,_,spent=pcall(api.GetSpecializationInfo,i,false,false,nil,nil,group)
-            if ok and type(spent)=="number" then points[group][i]=spent end
-            if points[group][i]>most then trees[group],most=i,points[group][i] end
+-- The points in the three talent trees of a talent group, read like the game's own talent window does it: every
+-- class has one trait tree, the talent trees are its groups. Trees without points can be missing in the answer.
+local function readPoints(group)
+    local config=C_SpecializationInfo.GetCombatConfigIDForSpecGroup(group)
+    local info=config and C_Traits.GetConfigInfo(config)
+    if not info then return end
+    local shown,ids,place={},{},{}
+    for _,tree in ipairs(C_Traits.GetGroupDisplayInfoByTreeID(info.treeIDs[1])) do shown[#shown+1]=tree end
+    table.sort(shown,function(a,b) return a.orderIndex<b.orderIndex end)
+    for i,tree in ipairs(shown) do ids[i]=tree.groupID; place[tree.groupID]=i end
+    local points={0,0,0}
+    for _,tree in ipairs(C_Traits.GetGroupCurrencyInfo(config,ids)) do
+        local i=place[tree.traitNodeGroupID]
+        for _,currency in ipairs(tree.currencyInfos) do
+            if points[i] then points[i]=math.max(points[i],currency.spent) end
         end
     end
-    if not trees[active] and api.GetSpecialization then
-        local ok,index=pcall(api.GetSpecialization,false,false,active)
-        if ok and type(index)=="number" and index>=1 and index<=3 then trees[active]=index end
+    return points
+end
+-- The tree with the most points and the points for primary and secondary talents, and which of them is active.
+-- A group that does not exist or cannot be read has neither.
+local function readTalents()
+    local trees,points,active={},{},1
+    local ok,group=pcall(function() return C_SpecializationInfo.GetActiveSpecGroup() end)
+    if ok and group==2 then active=2 end
+    for n=1,2 do
+        local read,spent=pcall(readPoints,n)
+        if read and spent then
+            points[n]=spent
+            local most=0
+            for i=1,3 do if spent[i]>most then trees[n],most=i,spent[i] end end
+        end
     end
     return trees,points,active
 end
@@ -37,11 +50,11 @@ local function useClass(wanted)
     D.setup(wanted,UnitFactionGroup and UnitFactionGroup("player"),level)
     R.clear(); I.clear(); equipCache=nil
 end
--- The window can show the profile of the other talents (NS.viewed); everything else uses the active ones.
-function NS.group() return NS.viewed or NS.activeGroup or 1 end
+-- The profile that the window shows (NS.viewed), or the one for the active talents.
 function NS.profile()
     if not ready then return end
-    local p,key=M.active(NS.db,char,class,NS.group())
+    local p,key=M.active(NS.db,char,class)
+    if NS.viewed and NS.db.profiles[NS.viewed] then p,key=NS.db.profiles[NS.viewed],NS.viewed end
     useClass(p and p.class or class)
     return p,key
 end
@@ -301,7 +314,7 @@ f:SetScript("OnEvent",function(self,event,arg)
             for group=1,2 do
                 local p=M.active(NS.db,char,class,group)
                 print("ForeverBiSPlanner: talents "..group..(group==active and " (active)" or "")..", points "
-                    ..table.concat(points[group],"/")..", profile "..tostring(p and p.name))
+                    ..(points[group] and table.concat(points[group],"/") or "unknown")..", profile "..tostring(p and p.name))
             end
         end
         if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
@@ -309,7 +322,7 @@ f:SetScript("OnEvent",function(self,event,arg)
         elseif GameTooltip then
             GameTooltip:HookScript("OnTooltipSetItem",function(t) onItem(t) end)
         end
-        for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_EQUIPMENT_CHANGED","PLAYER_TALENT_UPDATE","TRAIT_CONFIG_UPDATED",
+        for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_EQUIPMENT_CHANGED","PLAYER_TALENT_UPDATE","TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED",
             "ACTIVE_TALENT_GROUP_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CHARACTER_POINTS_CHANGED","GET_ITEM_INFO_RECEIVED","PLAYER_LEVEL_UP"}) do
             pcall(self.RegisterEvent,self,name)
         end

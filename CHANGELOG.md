@@ -9,7 +9,7 @@
 - A thin bar under each slot shows how close your item is to the best one.
 - Sets lists only the sets for the role of the profile: no tank or feral sets for Resto Druid.
 - Your points for an effect or a set bonus now replace the calculated value instead of adding to it. Existing points are converted, so totals stay the same.
-- *Primary* and *Secondary* show which profile is used with each talent set. The addon picks the specialization with the most points; click one and then a profile to choose yourself.
+- *Primary* and *Secondary* show which profile is used with each talent set. The addon picks the specialization with the most points or lets you choose: it asks when you first open it, and again when you click one. Looking at another profile changes neither.
 - PvP and Arathi Basin sets with all pieces and bonuses. Honor gear of the other faction is no longer suggested.
 - The total in Character Info moved under the lower trinket and follows your talents: changing your specialization switches to your profile for it.
 - Every specialization of your class has a ready profile, now with one button each. Every specialization keeps at least one profile; the others can be deleted, and all can be renamed. "+" adds your own: it asks for a class and a specialization and opens its starting weights, ready to change.
