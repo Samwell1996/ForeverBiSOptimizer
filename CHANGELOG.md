@@ -1,5 +1,10 @@
 ## 0.3.0
 
+- Weapon and trinket effects of all Rogue and Warlock specializations, Shadow Priest and Balance Druid were measured again: three-minute fights, two gear sets each.
+- Rogue: Rumination no longer counts its effect twice in the main hand for Combat. Deathbringer, Thrash Blade, Bloodfist and other weapons have their own, lower value in the off hand. Flurry Axe now has a measured value, also for Warriors, Retribution and Enhancement.
+- Warlock: Soulrip Staff counts for Affliction, and Prism of Duality and Eye of the Beast for Destruction. Blade of Eternal Darkness counts for Warlocks, Shadow and Balance.
+- The ready Restoration Druid profile is now called Resto.
+
 - The default Arcane BiS now accounts for the head-to-head three-minute sim results for Key to the Kingdom and Royal Seal of Eldre'Thalas. Soulrip Staff and Weakness Analyzer edge ahead with the default weights. Item breakdowns show the simulated adjustment.
 
 - Updated Mage and Rogue weapon and trinket effect scores using three-minute raid simulations on two gear sets per specialization. Blade of Eternal Darkness now uses a measured value for each Mage specialization. Frost also scores Draconic Infused Emblem, Darkmoon Card: Blue Dragon and Weakness Analyzer.

@@ -99,7 +99,7 @@ do
 
     local assassination = Profiles.fromSpec(NS.specs.ROGUE[1])
     local felstriker, secare = Database.any(12590), Database.any(278461)
-    assert(Scoring.simulatedDps(secare, assassination, "Off hand") == 5.4)
+    assert(Scoring.simulatedDps(secare, assassination, "Off hand") == 5.5)
     assert(Scoring.item(secare, assassination, "Main hand") + Scoring.item(felstriker, assassination, "Off hand")
         > Scoring.item(felstriker, assassination, "Main hand") + Scoring.item(secare, assassination, "Off hand"))
 
@@ -195,7 +195,7 @@ eq(
 local db = SavedData.load(nil)
 play("DRUID", "Alliance", 60)
 local resto, key = TalentProfiles.active(db, "me", "DRUID")
-assert(key == "spec-11-3" and resto.name == "Resto Druid" and #Profiles.visible(db, "DRUID") == 1)
+assert(key == "spec-11-3" and resto.name == "Resto" and #Profiles.visible(db, "DRUID") == 1)
 assert(TalentProfiles.active(db, "alt", "WARRIOR") == nil and #Profiles.visible(db, "WARRIOR") == 0)
 local fury, furyKey = Profiles.create(db, "alt", NS.specs.WARRIOR[2], "Fury", "WARRIOR")
 assert(
@@ -489,7 +489,8 @@ do
     eq(Scoring.item(weapon(3.5), ret) - Scoring.item(weapon(2.5), ret), 70 * 5.65)
     -- Measured effects and set bonuses count for those the simulator knows, and points of the user still win.
     local combat = profile("ROGUE", 2)
-    eq(Scoring.effect(Database.any(17068), combat), 20.6 * 2.5)
+    eq(Scoring.effect(Database.any(17068), combat), 18.9 * 2.5)
+    eq(Scoring.effect(Database.any(17068), combat, "Off hand"), 8.4 * 2.5)
     assert(Scoring.effect(Database.any(17067), combat) == 0, "a skeleton once in 15 minutes")
     local five = sets["Shadowcraft Armor"].bonuses[5]
     eq(SetBonuses.value(combat, "Shadowcraft Armor", 5, five), five.sim.ROGUE2 * 2.5)
@@ -862,17 +863,17 @@ do
     for _, k in ipairs(Profiles.visible(t, "DRUID", "d")) do
         names[#names + 1] = t.profiles[k].name
     end
-    assert(table.concat(names, ",") == "Balance,Feral,Resto Druid,Bear", table.concat(names, ","))
+    assert(table.concat(names, ",") == "Balance,Feral,Resto,Bear", table.concat(names, ","))
     follow(2)
     assert(active() == "Feral")
     follow(3)
-    assert(active() == "Resto Druid")
+    assert(active() == "Resto")
     -- The user can pick another profile for the primary or the secondary talents, or go back to the automatic one.
     local bear, cat = "spec-11-4", "spec-11-2"
     TalentProfiles.follow(t, "d", { 3, 2 }, 1)
-    assert(active(1) == "Resto Druid" and active(2) == "Feral")
+    assert(active(1) == "Resto" and active(2) == "Feral")
     TalentProfiles.assign(t, "d", "DRUID", 2, bear)
-    assert(active() == "Resto Druid" and active(2) == "Bear" and select(3, TalentProfiles.active(t, "d", "DRUID", 2)))
+    assert(active() == "Resto" and active(2) == "Bear" and select(3, TalentProfiles.active(t, "d", "DRUID", 2)))
     assert(
         TalentProfiles.follow(t, "d", { 3, 2 }, 2)
             and active() == "Bear"
@@ -881,7 +882,7 @@ do
     TalentProfiles.assign(t, "d", "DRUID", 1, "spec-11-1")
     assert(active(1) == "Balance" and active() == "Bear")
     TalentProfiles.assign(t, "d", "DRUID", 1, nil)
-    assert(active(1) == "Resto Druid" and not select(3, TalentProfiles.active(t, "d", "DRUID", 1)))
+    assert(active(1) == "Resto" and not select(3, TalentProfiles.active(t, "d", "DRUID", 1)))
     TalentProfiles.assign(t, "d", "DRUID", 2, cat)
     assert(active(2) == "Feral")
     -- A pick ends when the talents of the group change to another tree; unreadable talents change nothing.
@@ -891,13 +892,13 @@ do
     TalentProfiles.follow(t, "d", { 1, 2 }, 1)
     assert(active(1) == "Balance")
     TalentProfiles.follow(t, "d", { 3, 2 }, 1)
-    assert(active() == "Resto Druid")
+    assert(active() == "Resto")
     -- A specialization keeps at least one profile, whichever it is.
     for _, k in ipairs(Profiles.visible(t, "DRUID", "d")) do
         assert(not Profiles.canRemove(t, k, "DRUID"))
     end
     local own, key = Profiles.create(t, "d", NS.specs.DRUID[2], "Feral", "DRUID")
-    assert(active(2) == "Feral" and active(1) == "Resto Druid")
+    assert(active(2) == "Feral" and active(1) == "Resto")
     TalentProfiles.assign(t, "d", "DRUID", 2, nil)
     assert(select(2, TalentProfiles.active(t, "d", "DRUID", 2)) == key)
     assert(own.name == "Feral" and own.weights ~= NS.specs.DRUID[2].weights)
@@ -1110,7 +1111,7 @@ local old = {
 old.profiles["pre-raid"].sets["My Set"] = nil
 old = SavedData.load(old)
 assert(
-    old.version == 7
+    old.version == 8
         and not old.profiles["pre-raid"]
         and old.profiles["tier-1"].class == "DRUID"
         and old.profiles["custom-3"]
@@ -1125,7 +1126,7 @@ assert(old.profiles["spec-8-3"].name == "Frost" and not old.profiles["spec-8-3"]
 eq(old.profiles["spec-11-3"].weights.spirit, 1.5)
 assert(select(2, TalentProfiles.active(old, "me", "DRUID")) == "tier-1", "keeps the active profile")
 
--- Version 2 data: untouched spec profiles go, changed ones stay, edits to Restoration move to Resto Druid.
+-- Version 2 data: untouched spec profiles go, changed ones stay, edits to Restoration move to Resto.
 local v2 = {
     version = 2,
     nextID = 2,
@@ -1161,7 +1162,7 @@ eq(count2, 2)
 local kept, keptKey = TalentProfiles.active(v2, "a", "DRUID")
 assert(
     keptKey == "spec-11-3"
-        and kept.name == "Resto Druid"
+        and kept.name == "Resto"
         and math.abs(kept.adjustments[19288] - 5 - Stats.score(Database.any(19288).effect, kept)) < 0.001
 )
 eq(kept.weights.spirit, 2)
@@ -1184,6 +1185,15 @@ do
     assert(Scoring.item(sword, fury, "Off hand") < Scoring.item(sword, fury, "Main hand"))
     local staff = { dps = 1, staff = true, stats = {} }
     eq(Scoring.item(staff, fire, "Main hand") - Scoring.item({ dps = 1, stats = {} }, fire, "Main hand"), 20)
+end
+
+-- Version 7 data: the ready Restoration profile gets its shorter name, names the user gave stay.
+for before, after in pairs({ ["Resto Druid"] = "Resto", ["My trees"] = "My trees" }) do
+    local v7 = SavedData.load({
+        version = 7,
+        profiles = { ["spec-11-3"] = { name = before, class = "DRUID", specID = 3, weights = {} } },
+    })
+    assert(v7.profiles["spec-11-3"].name == after)
 end
 
 -- Version 5 data: Destruction gets its corrected weights, but only where nobody changed them.
