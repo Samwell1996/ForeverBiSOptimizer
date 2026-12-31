@@ -73,11 +73,21 @@ do
     assert(n > 10000, n)
 end
 
--- Proc DPS counts for Arcane. A shield-dependent mana buff needs an encounter-specific value.
+-- Proc DPS counts for each Mage specialization. A shield-dependent mana buff needs an encounter-specific value.
 do
+    local staff = Database.any(278229)
+    for i, dps in ipairs({ 5.6, 5, 3.9 }) do
+        local spec = NS.specs.MAGE[i]
+        eq(Scoring.calculatedEffect(staff, spec, "Main hand"), dps * spec.weights.effectDamage)
+    end
     local arcane = NS.specs.MAGE[1]
-    eq(Scoring.calculatedEffect(Database.any(278229), arcane, "Main hand"), 5.6 * arcane.weights.effectDamage)
     eq(Scoring.calculatedEffect(Database.any(272438), arcane, "Trinket 1"), 1.1 * arcane.weights.effectDamage)
+
+    local assassination = Profiles.fromSpec(NS.specs.ROGUE[1])
+    local felstriker, secare = Database.any(12590), Database.any(278461)
+    assert(Scoring.simulatedDps(secare, assassination, "Off hand") == 5.4)
+    assert(Scoring.item(secare, assassination, "Main hand") + Scoring.item(felstriker, assassination, "Off hand")
+        > Scoring.item(felstriker, assassination, "Main hand") + Scoring.item(secare, assassination, "Off hand"))
 
     local holy = { weights = NS.specs.PALADIN[1].weights, role = "HEALER", adjustments = {} }
     local mark = Database.any(13143)

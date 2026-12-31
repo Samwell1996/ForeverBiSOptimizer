@@ -269,6 +269,8 @@ for item in sorted(db["items"], key=lambda i: i["id"]):
         note = "mana regeneration while the on-use shield holds"
     elif item["id"] == 278229:  # Soulrip Staff
         note = "extra proc damage against Undead and mana gained from targets with mana"
+    elif item["id"] == 278461:  # Secare'alas, Edge of Shattering Skies
+        note = "extra proc damage against Dragonkin and Winged enemies"
     # Only who is hit in a fight gets these.
     if average and any(re.search(r"when struck", t) for t in texts):
         flags += "t"
