@@ -16,13 +16,18 @@ def number(key, text):
 
 class Effects:
     def __init__(self, tooltips, spells):
-        self.items = json.load(open(tooltips))["items"]
+        data = json.load(open(tooltips))
+        self.items, self.texts = data["items"], data["spells"]
         self.spells = {}
         text = open(spells).read()
         for m in re.finditer(r'^\t\{ID: (\d+), Name: "(?:\\.|[^"])*"(.*?)(?=^\t\{ID: |\Z)', text, re.M | re.S):
             head, _, rest = m[2].partition("Effects: []Effect{")
             rows = [line for line in rest.split("\n") if line.strip().startswith("{ID:")]
             self.spells[int(m[1])] = (head, rows, "VersusBonus" in rest)
+
+    def seated(self, spell):
+        """Whether it is a drink or food: nobody sits down in a fight."""
+        return "remain seated" in json.dumps(self.texts.get(str(spell), {}).get("d", ""))
 
     def amounts(self, spell, seen=()):
         """(damage, mana, seconds, spells involved) of one activation."""
@@ -63,6 +68,8 @@ class Effects:
         out, valued = {}, set()
         rate = item.get("procRate")
         for kind, spell, cooldown, *_ in ([*e, 0, 0][:3] for e in self.items.get(str(item["id"]), {}).get("e", [])):
+            if self.seated(spell):
+                continue
             damage, mana, lasts, used = self.amounts(spell)
             if not damage and not mana:
                 continue

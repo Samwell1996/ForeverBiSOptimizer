@@ -41,6 +41,7 @@ PROFESSIONS = {n: label for label, n in enum("Profession").items()}
 ZONES = {z["id"]: z["name"] for z in db["zones"]}
 NPCS = {n["id"]: n["name"] for n in db["npcs"]}
 FACTIONS = {f["id"]: f["name"] for f in db["factions"]}
+LEFT_OUT = {4696}  # useless in a fight, never suggested
 SECONDS_PER_TRIGGER = 2  # assumed time between casts or hits, for "x% chance on ..." effects
 
 
@@ -102,7 +103,7 @@ def dps(item, base):
 lines = []
 for item in sorted(db["items"], key=lambda i: i["id"]):
     # Phase 2 marks Classic items that are not in the live game.
-    if item["phase"] != 1 or "type" not in item:
+    if item["phase"] != 1 or "type" not in item or item["id"] in LEFT_OUT:
         continue
     kind, flags, slot = "", "", ""
     base = item["scalingOptions"]["0"]
@@ -132,7 +133,7 @@ for item in sorted(db["items"], key=lambda i: i["id"]):
     average, valued = effects.average(item, SECONDS_PER_TRIGGER)
     unknown = False
     for effect in item.get("itemEffects", []):
-        share = uptime(effect)
+        share = 0 if effects.seated(effect.get("buffId")) else uptime(effect)
         gained = convert(effect.get("scalingOptions", {}).get("0", {}).get("stats"), share or 0)
         spells = {effect.get("buffId"), *map(int, re.findall(r"\((\d+)\)$", effect.get("buffName", "")))}
         if "mp5" in gained and spells & valued:

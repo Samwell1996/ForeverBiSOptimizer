@@ -105,6 +105,8 @@ local worn={items={},plan={Head=280977,Shoulders=280976,Chest=280974}}
 for _,id in pairs(worn.plan) do worn.items[id]=D.get(id) end
 local q=M.view(resto,worn)
 local rate=R.rate(resto,D.get(280977))
+-- Drinking is no use in a fight.
+D.any(0); assert(not D.any(4696) and not next(D.any(273137).effect or {}))
 local list=R.list(resto,"Head")
 assert(rate.place>1 and rate.place<=rate.count and list[rate.place].item.id==280977 and rate.best==list[1] and rate.percent<100)
 eq(R.rate(resto,list[1].item).percent,100); eq(R.rate(resto,list[1].item).place,1)

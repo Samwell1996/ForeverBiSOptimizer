@@ -266,7 +266,6 @@ NS.itemData=[[
 4550	Coldwater Ring	2	Ring			0				intellect=3,spirit=9		Quest: Death From Below
 4652	Salbac Shield	2	Off hand	W7		0				armor=1408,blockValue=20,spirit=3,strength=9		Quest: Scrounging
 4653	Ironheel Boots	2	Feet	A3		0				armor=171,stamina=9,strength=10		Quest: Scrounging
-4696	Lapidis Tankard of Tidesippe	3	Off hand	W5		54				agility=-15,intellect=5,spirit=16	mp5=20.75	World Drop
 4725	Chief Brigadier Pauldrons	2	Shoulders	A3		35				armor=173,spirit=8,strength=8		World Drop
 4733	Blackforge Pauldrons	2	Shoulders	A3		41				armor=190,intellect=10,spirit=9		World Drop
 4734	Mistscape Mantle	2	Shoulders	A1		38				armor=42,intellect=11,spirit=5		World Drop
@@ -5512,7 +5511,7 @@ NS.itemData=[[
 273084	Cloak of Hermitic Bliss	3	Back		?	17				armor=20		Kresh - Wailing Caverns
 273088	Snake Eye Kaleidoscope	3	Neck			17				agility=1,intellect=1,spirit=1,stamina=1,strength=1		Lady Anacondra - Wailing Caverns
 273089	Slither Cord	3	Waist	A1	?	17				armor=22,mp5=3		Lord Pythas - Wailing Caverns
-273137	Skum's Bucket	3	Off hand	W5		17				healing=10,spellDamage=3,stamina=3	mp5=8.72	Skum - Wailing Caverns
+273137	Skum's Bucket	3	Off hand	W5	?	17				healing=10,spellDamage=3,stamina=3		Skum - Wailing Caverns
 273289	Ogre Loincloth	3	Legs	A1		17				armor=35,healing=18,spellDamage=6,stamina=6,strength=4		Rhahk'Zor - The Deadmines
 273293	Bandsaw Wristbands	3	Wrists	A3	?	16				armor=82,stamina=5		Sneed - The Deadmines
 273297	Goblin Hammer	3	Main hand	W4		18			15.25	armor=20,stamina=4		Gilnid - The Deadmines
