@@ -27,56 +27,59 @@ local function caster(int,spirit,critPercent,hit,haste,schools)
 end
 NS.specs={
     WARRIOR={
-        {name="Arms",role="MELEE",weights=w{strength=2.2,agility=1.76,attackPower=1,hit=5.03,haste=1.29,crit=2.32,expertise=1.57,weaponDps=16.71}},
-        {name="Fury",role="MELEE",weights=w{strength=2.2,agility=1.7,attackPower=1,hit=1.69,haste=1.76,crit=2.26,expertise=2.35,weaponDps=12.59,offhandDps=2.66}},
-        {name="Protection",role="TANK",weights=w{stamina=1.15,strength=0.62,agility=0.56,attackPower=0.27,hit=0.04,crit=0.44,haste=0.27,expertise=2.16,defense=0.32,blockValue=0.74,dodge=0.09,parry=0.11,armor=0.07,weaponDps=1.39}}
+        {name="Arms",effect=3.3,role="MELEE",weights=w{strength=2.2,agility=1.76,attackPower=1,hit=5.03,haste=1.29,crit=2.32,expertise=1.57,weaponDps=16.71}},
+        {name="Fury",effect=3,role="MELEE",weights=w{strength=2.2,agility=1.7,attackPower=1,hit=1.69,haste=1.76,crit=2.26,expertise=2.35,weaponDps=12.59,offhandDps=2.66}},
+        {name="Protection",effect=0.9,role="TANK",weights=w{stamina=1.15,strength=0.62,agility=0.56,attackPower=0.27,hit=0.04,crit=0.44,haste=0.27,expertise=2.16,defense=0.32,blockValue=0.74,dodge=0.09,parry=0.11,armor=0.07,weaponDps=1.39}}
     },
     PALADIN={
         -- Haste is an estimate.
         {name="Holy",role="HEALER",source="BisBeard and Swing Timer",weights=w{healing=1,intellect=1.79,spirit=0.48,mp5=2.61,crit=1.69,haste=0.5}},
         -- Published on a scale ten times larger.
-        {name="Protection",role="TANK",weights=w{stamina=0.034,strength=0.141,spellDamage=0.425,holyDamage=0.425,agility=1.38,attackPower=0.046,hit=0.172,haste=0.402,crit=0.308,expertise=1.478,defense=3.034,block=0.577,blockValue=1.127,dodge=1.558,parry=1.29,armor=0.1,weaponDps=0.585}},
-        {name="Retribution",role="MELEE",weights=w{strength=2.4,agility=1.79,intellect=1.11,spellDamage=1.46,holyDamage=1.46,attackPower=1,hit=6.726,crit=2.458,haste=2.067,expertise=5.341,mp5=0.03,weaponDps=14.25}}
+        {name="Protection",effect=0.2,role="TANK",weights=w{stamina=0.034,strength=0.141,spellDamage=0.425,holyDamage=0.425,agility=1.38,attackPower=0.046,hit=0.172,haste=0.402,crit=0.308,expertise=1.478,defense=3.034,block=0.577,blockValue=1.127,dodge=1.558,parry=1.29,armor=0.1,weaponDps=0.585}},
+        {name="Retribution",effect=4.8,role="MELEE",weights=w{strength=2.4,agility=1.79,intellect=1.11,spellDamage=1.46,holyDamage=1.46,attackPower=1,hit=6.726,crit=2.458,haste=2.067,expertise=5.341,mp5=0.03,weaponDps=14.25}}
     },
     HUNTER={
-        {name="Beast Mastery",role="RANGED",weights=hunter(0.84)},
-        {name="Marksmanship",role="RANGED",weights=hunter(0.84)},
-        {name="Survival",role="RANGED",weights=hunter(0.68)}
+        {name="Beast Mastery",effect=1.55,role="RANGED",weights=hunter(0.84)},
+        {name="Marksmanship",effect=1.4,role="RANGED",weights=hunter(0.84)},
+        {name="Survival",effect=1.5,role="RANGED",weights=hunter(0.68)}
     },
     ROGUE={
-        {name="Assassination",role="MELEE",weights=rogue(2.06,2.02,1.93,2.8,2.77,8.44,4.16)},
-        {name="Combat",role="MELEE",weights=rogue(1.96,1.7,1.72,2.42,2.55,10.57,2.93)},
-        {name="Subtlety",role="MELEE",weights=rogue(1.93,1.63,1.43,2.12,2.42,10.47,2.27)}
+        {name="Assassination",effect=3.2,role="MELEE",weights=rogue(2.06,2.02,1.93,2.8,2.77,8.44,4.16)},
+        {name="Combat",effect=2.5,role="MELEE",weights=rogue(1.96,1.7,1.72,2.42,2.55,10.57,2.93)},
+        {name="Subtlety",effect=2.5,role="MELEE",weights=rogue(1.93,1.63,1.43,2.12,2.42,10.47,2.27)}
     },
     PRIEST={
         {name="Discipline",role="HEALER",weights=w{healing=1,crit=0.7,haste=0.15,intellect=0.2,spirit=0.15,mp5=0.4}},
         {name="Holy",role="HEALER",weights=w{healing=1,crit=0.3,haste=0.5,intellect=0.35,spirit=0.3,mp5=0.6}},
-        {name="Shadow",role="CASTER",weights=w{spellDamage=1,shadowDamage=1,intellect=0.26,hit=1.2,crit=0.99,mp5=0.01}}
+        {name="Shadow",effect=1.8,role="CASTER",weights=w{spellDamage=1,shadowDamage=1,intellect=0.26,hit=1.2,crit=0.99,mp5=0.01}}
     },
     SHAMAN={
-        {name="Elemental",role="CASTER",weights=w{spellDamage=1,fireDamage=0.31,natureDamage=0.69,intellect=0.19,spirit=0.02,hit=1.18,crit=0.61,haste=1.23,mp5=0.04}},
-        {name="Enhancement",role="MELEE",weights=w{strength=2.2,agility=1.54,intellect=2.21,spirit=0.28,attackPower=1,hit=7.7,crit=2.91,haste=2.52,expertise=5.02,spellDamage=1.38,fireDamage=0.69,natureDamage=0.69,weaponDps=14.44}},
+        {name="Elemental",effect=1.6,role="CASTER",weights=w{spellDamage=1,fireDamage=0.31,natureDamage=0.69,intellect=0.19,spirit=0.02,hit=1.18,crit=0.61,haste=1.23,mp5=0.04}},
+        {name="Enhancement",effect=4.5,role="MELEE",weights=w{strength=2.2,agility=1.54,intellect=2.21,spirit=0.28,attackPower=1,hit=7.7,crit=2.91,haste=2.52,expertise=5.02,spellDamage=1.38,fireDamage=0.69,natureDamage=0.69,weaponDps=14.44}},
         -- Haste is an estimate.
         {name="Restoration",role="HEALER",source="BisBeard and Swing Timer",weights=w{healing=1,intellect=2.5,spirit=0.79,mp5=2.68,crit=1.16,haste=0.5}}
     },
     MAGE={
-        {name="Arcane",role="CASTER",source=SIMS,weights=caster(1.15,0.28,12.1,1.87,1.08,{arcaneDamage=1})},
-        {name="Fire",role="CASTER",source=SIMS,weights=caster(0.38,0.02,12.8,1.74,0.84,{fireDamage=1})}, -- haste is an estimate
-        {name="Frost",role="CASTER",source=SIMS,weights=caster(0.2,0.02,10.1,1.77,1.03,{frostDamage=1})}
+        {name="Arcane",effect=1.8,role="CASTER",source=SIMS,weights=caster(1.15,0.28,12.1,1.87,1.08,{arcaneDamage=1})},
+        {name="Fire",effect=1.4,role="CASTER",source=SIMS,weights=caster(0.38,0.02,12.8,1.74,0.84,{fireDamage=1})}, -- haste is an estimate
+        {name="Frost",effect=1.45,role="CASTER",source=SIMS,weights=caster(0.2,0.02,10.1,1.77,1.03,{frostDamage=1})}
     },
     WARLOCK={
-        {name="Affliction",role="CASTER",source=SIMS,weights=caster(0.33,0.01,10.8,0.59,0.7,{shadowDamage=1})}, -- haste is an estimate
-        {name="Demonology",role="CASTER",source=SIMS,weights=caster(0.53,0.1,13.2,1.42,0.7,{shadowDamage=0.91,fireDamage=0.09})}, -- haste is an estimate
-        {name="Destruction",role="CASTER",source=SIMS,weights=caster(0.43,0.15,10.1,1.1,0.74,{shadowDamage=0.73,fireDamage=0.23})}
+        {name="Affliction",effect=1.15,role="CASTER",source=SIMS,weights=caster(0.33,0.01,10.8,0.59,0.7,{shadowDamage=1})}, -- haste is an estimate
+        {name="Demonology",effect=1.2,role="CASTER",source=SIMS,weights=caster(0.53,0.1,13.2,1.42,0.7,{shadowDamage=0.91,fireDamage=0.09})}, -- haste is an estimate
+        {name="Destruction",effect=1.25,role="CASTER",source=SIMS,weights=caster(0.43,0.15,10.1,1.1,0.74,{shadowDamage=0.73,fireDamage=0.23})}
     },
     DRUID={
-        {name="Balance",role="CASTER",weights=w{spellDamage=1,arcaneDamage=0.62,natureDamage=0.38,intellect=0.23,spirit=0.02,hit=1.15,crit=0.72,haste=1,mp5=0.08}},
-        {name="Feral",role="MELEE",weights=w{strength=0.6,agility=0.68,intellect=0.05,spirit=0.02,attackPower=0.24,hit=0.58,crit=0.53,haste=0.21,expertise=0.55,mp5=0.07,weaponDps=2.17}},
+        {name="Balance",effect=1.2,role="CASTER",weights=w{spellDamage=1,arcaneDamage=0.62,natureDamage=0.38,intellect=0.23,spirit=0.02,hit=1.15,crit=0.72,haste=1,mp5=0.08}},
+        {name="Feral",effect=0.83,role="MELEE",weights=w{strength=0.6,agility=0.68,intellect=0.05,spirit=0.02,attackPower=0.24,hit=0.58,crit=0.53,haste=0.21,expertise=0.55,mp5=0.07,weaponDps=2.17}},
         -- The addon author's own numbers, already per percent.
         {name="Restoration",role="HEALER",source="the addon's author",weights={healing=1,spirit=1.5,mp5=2,intellect=0.7,stamina=0.2,crit=10,haste=7}},
-        {name="Bear",role="TANK",weights=w{strength=0.46,agility=0.44,stamina=1.11,attackPower=0.21,hit=0.73,crit=0.35,haste=0.15,expertise=2.15,defense=1.87,dodge=0.22,armor=0.2,weaponDps=2.92}}
+        {name="Bear",tree=2,effect=0.7,role="TANK",weights=w{strength=0.46,agility=0.44,stamina=1.11,attackPower=0.21,hit=0.73,crit=0.35,haste=0.15,expertise=2.15,defense=1.87,dodge=0.22,armor=0.2,weaponDps=2.92}}
     }
 }
+-- "effect" is what 1 damage per second of an item effect is worth: the weight of attack power or spell
+-- damage divided by the DPS that one point of it brings, from the results published by Swing Timer.
+for _,list in pairs(NS.specs) do for _,spec in ipairs(list) do spec.weights.effectDamage=spec.effect end end
 -- The Weights page lists only what a class can use.
 local caster={"spellDamage","intellect","spirit","stamina","mp5","crit","hit","haste"}
 local heal={"healing"}
@@ -96,6 +99,7 @@ local useful={
 }
 function NS.usefulStats(class)
     local wanted,out={},{}
+    wanted.effectDamage=true
     for _,list in ipairs(useful[class] or {}) do for _,key in ipairs(list) do wanted[key]=true end end
     for _,stat in ipairs(NS.Core.stats) do
         if wanted[stat[1]] or not useful[class] then out[#out+1]=stat end

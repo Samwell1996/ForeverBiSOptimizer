@@ -1,15 +1,19 @@
 """Build ForeverBiSPlanner/ItemData.lua from the wowsims/forever item database (MIT).
 
-python3 tools/build_items.py path/to/db.json path/to/common.proto
-Source: https://github.com/wowsims/forever, assets/database/db.json and its common.proto
+python3 tools/build_items.py path/to/wowsims-forever
+Source: a checkout of https://github.com/wowsims/forever
 """
 import json
 import re
 import sys
 from pathlib import Path
 
-db = json.load(open(sys.argv[1]))
-proto = open(sys.argv[2]).read()
+from spell_effects import Effects
+
+repo = Path(sys.argv[1])
+db = json.load(open(repo / "assets/database/db.json"))
+proto = open(repo / "proto/common.proto").read()
+effects = Effects(repo / "assets/database/tooltips.json", repo / "sim/core/spelldata/spells_auto_gen.go")
 
 
 def enum(name):
@@ -90,6 +94,11 @@ def source(item):
     return ""
 
 
+def dps(item, base):
+    """As in the item tooltip. The database's own DPS field ignores special damage and rounding."""
+    return (base.get("weaponDamageMin", 0) + base["weaponDamageMax"]) / 2 / item["weaponSpeed"]
+
+
 lines = []
 for item in sorted(db["items"], key=lambda i: i["id"]):
     # Phase 2 marks Classic items that are not in the live game.
@@ -112,11 +121,15 @@ for item in sorted(db["items"], key=lambda i: i["id"]):
     if item.get("randomSuffixOptions"):
         flags += "s"
     flags += {1: "a", 2: "h"}.get(item.get("factionRestriction"), "")
-    average, unknown = {}, False
+    average, valued = effects.average(item, SECONDS_PER_TRIGGER)
+    unknown = False
     for effect in item.get("itemEffects", []):
         share = uptime(effect)
         gained = convert(effect.get("scalingOptions", {}).get("0", {}).get("stats"), share or 0)
-        if not any(v > 0 for v in gained.values()):
+        spells = {effect.get("buffId"), *map(int, re.findall(r"\((\d+)\)$", effect.get("buffName", "")))}
+        if "mp5" in gained and spells & valued:
+            average.pop("mp5", None)  # already in the database
+        if not any(v > 0 for v in gained.values()) and not spells & valued:
             unknown = True
         for k, v in gained.items():
             average[k] = average.get(k, 0) + v
@@ -126,7 +139,7 @@ for item in sorted(db["items"], key=lambda i: i["id"]):
         item["id"], item["name"], item["quality"], slot, kind, flags, item.get("reqLvl", 0),
         ",".join(map(str, item.get("classAllowlist", []))),
         item["limitCategory"] if item.get("limitQuantity") == 1 else "",
-        f"{base.get('unroundedDps', 0):.1f}".replace("0.0", "", 1) if item["type"] >= 13 else "",
+        f"{dps(item, base):.4g}" if base.get("weaponDamageMax") else "",
         pack(convert(base.get("stats"))), pack(average), source(item),
     ]
     text = "\t".join(str(f) for f in fields)

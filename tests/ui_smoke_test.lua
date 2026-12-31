@@ -34,6 +34,12 @@ function methods:SetPoint(...)
     for i,a in ipairs(self.anchors) do if a[1]==new[1] then self.anchors[i]=new; return end end
     self.anchors[#self.anchors+1]=new
 end
+function CreateColor(r,g,b,a) return {r,g,b,a or 1} end
+function methods:SetGradient(way,low,high) assert(way=="VERTICAL"); self.low,self.high=low,high end
+RAID_CLASS_COLORS={}
+for name,c in pairs({WARRIOR="C69B6D",PALADIN="F48CBA",HUNTER="AAD372",ROGUE="FFF468",PRIEST="FFFFFF",SHAMAN="0070DD",MAGE="3FC7EB",WARLOCK="8788EE",DRUID="FF7C0A"}) do
+    RAID_CLASS_COLORS[name]={r=tonumber(c:sub(1,2),16)/255,g=tonumber(c:sub(3,4),16)/255,b=tonumber(c:sub(5,6),16)/255}
+end
 function methods:CreateMaskTexture() return widget("MaskTexture",self) end
 function methods:SetVertexColor(r,g,b,a) assert(r and g and b); self.tint={r,g,b,a or 1} end
 function methods:SetFont(path,size) assert(size); self.size,self.bold=size,path:find("ExtraBold")~=nil; return true end
@@ -83,8 +89,9 @@ function UnitClass() return class,class end
 function UnitFactionGroup() return "Alliance" end
 function UnitLevel() return 60 end
 function UnitGUID() return "Player-1" end
-C_Timer={After=function(_,fn) fn() end}
-C_SpecializationInfo={GetSpecializationInfo=function(i) return i,"n","d",1,"r",1,i==3 and 31 or 5 end}
+C_Timer={After=function(_,fn) fn() end,NewTicker=function(_,fn) local t={}; function t:Cancel() self.done=true end; for _=1,3 do fn(t) end; return t end}
+local tree=3
+C_SpecializationInfo={GetSpecializationInfo=function(i) return i,"n","d",1,"r",1,i==tree and 31 or 5 end}
 local postCall
 Enum={TooltipDataType={Item=0}}
 TooltipDataProcessor={AddTooltipPostCall=function(_,fn) postCall=fn end}
@@ -130,15 +137,17 @@ local function choose(label)
 end
 SlashCmdList.FOREVERBISPLANNER()
 
--- Only druids start with a profile. Everyone else sees no scores until they add one.
+-- Every specialization of the class has a button before "+", and the talents choose the active one.
+for i,spec in ipairs(NS.specs[class]) do
+    assert(U.profiles[i].shown and U.profiles[i].label.text==(class=="DRUID" and i==3 and "Resto Druid" or spec.name),spec.name)
+end
+assert(U.profiles[#NS.specs[class]+1]==plus() and NS.profile().base==NS.specs[class][3].name)
 if class~="DRUID" then
-    assert(not NS.profile() and U.start.shown and not U.doll.sum.shown and not U.pages.Gear.shown)
-    assert(not hover(280977) and not (NS.characterSum and NS.characterSum.shown))
     dump("start")
-    click(U.start.create); assert(U.prompt.shown and #U.prompt.grid==9); dump("class")
+    click(plus()); assert(U.prompt.shown and #U.prompt.grid==9); dump("class")
     choose(class:sub(1,1)..class:sub(2):lower()); dump("spec")
     click(U.prompt.back); choose(class:sub(1,1)..class:sub(2):lower()); choose(NS.specs[class][1].name)
-    assert(U.tab=="Weights" and U.pages.Weights.note.text:find("^Starting numbers from ") and NS.profile().name==NS.specs[class][1].name)
+    assert(U.tab=="Weights" and U.pages.Weights.note.text:find("^Starting numbers from ") and NS.profile().name==NS.specs[class][1].name.." 2")
     type_(U.pages.Weights.name,"Mine"); assert(named("Mine"))
     assert( NS.profile().role==NS.specs[class][1].role and not U.prompt.shown)
 end
@@ -157,32 +166,63 @@ for _,row in ipairs(U.pages.Sets.list.rows) do if row.shown then
 end end
 click(U.doll.slots.Head); assert(U.tab=="Gear" and U.slot=="Head","a slot leads back to Gear")
 if class~="DRUID" then
-    -- Deleting the last profile brings back the start page.
-    click(named("Mine"),"RightButton"); click(U.prompt.delete); click(U.prompt.delete)
-    assert(not NS.profile() and U.start.shown)
+    -- A specialization keeps one profile: the ready one can go only while there is an own one. Any can be renamed.
+    local count,first=#NS.specs[class],NS.specs[class][1].name
+    click(U.profiles[2],"RightButton"); assert(U.prompt.shown and not U.prompt.delete.shown); click(U.prompt.cancel)
+    click(named(first),"RightButton"); click(U.prompt.delete); click(U.prompt.delete); assert(not named(first))
+    fire("PLAYER_ENTERING_WORLD"); assert(#NS.Core.visible(NS.db,class)==count,"stays deleted")
+    click(named("Mine"),"RightButton"); assert(not U.prompt.delete.shown,"the last one stays")
+    type_(U.prompt.input,"Only"); click(U.prompt.save); assert(named("Only") and not U.start.shown)
     print("UI smoke test passed for "..class); return
 end
 
 local p,key=NS.profile()
-assert(key=="resto-druid" and p.name=="Resto Druid" and named("Resto Druid") and #NS.Core.visible(NS.db,class)==1)
+assert(key=="resto-druid" and p.name=="Resto Druid" and named("Resto Druid") and #NS.Core.visible(NS.db,class)==4)
 local sum=number(U.doll.total.text)
 assert(number(NS.characterSum.text.text)==sum,"the same sum in Character Info")
+-- New talents change the total by themselves, and changing back restores it.
+tree=2; fire("PLAYER_TALENT_UPDATE"); assert(number(NS.characterSum.text.text)~=sum,"follows talents")
+NS.characterSum.scripts.OnEnter(NS.characterSum); assert(GameTooltip.lines[1]=="Feral")
+-- After the change of talents, healer gear is worth little and feral gear raises the total.
+do
+    local before,inHealerGear={},number(NS.characterSum.text.text)
+    for slot,item in pairs(worn) do before[slot]=item end
+    for slot,name in pairs({[1]="Head",[3]="Shoulders",[5]="Chest",[7]="Legs"}) do
+        local pool,best=NS.Data.pool(name)
+        for _,item in ipairs(pool) do
+            local n=NS.Core.itemScore(item,{weights=NS.specs.DRUID[2].weights,role="MELEE",adjustments={}},name)
+            if not best or n>best.n then best={n=n,id=item.id} end
+        end
+        worn[slot]=best.id
+    end
+    fire("PLAYER_EQUIPMENT_CHANGED")
+    local inFeralGear=number(NS.characterSum.text.text)
+    assert(inFeralGear>inHealerGear*1.4,inHealerGear.." -> "..inFeralGear)
+    if UI_TEST_DUMP then print("feral total",inHealerGear,inFeralGear) end
+    for slot in pairs(worn) do worn[slot]=before[slot] end
+end
+tree=3; fire("PLAYER_TALENT_UPDATE"); assert(NS.specIndex==3 and number(NS.characterSum.text.text)==sum)
 -- The card of the worn item, and better ones below it.
+assert(g.card.best.text:find("^Best: Living Crown") and g.card.share.text=="71%",g.card.share.text)
 assert(g.card.name.text=="Grovekeeper Cover" and g.card.sub.text:find("Onyxia"))
 assert(g.list.rows[1].delta.text:find("^%+%d"))
+assert(g.list.rows[1].name.text~="Living Crown" or g.list.rows[1].stats.text=="73 Healing · 14 Spirit · 18 Intellect")
+assert(U.doll.slots.Head.track.shown and not U.doll.slots.Neck.track.shown)
 -- Mini tooltip: rank, score and comparison, without touching the item tooltip.
 GameTooltip.lines={}
 local card=hover(278940)
-assert(card.shown and card.title.text:find("^#%d+ for Head$") and card.score.text=="104" and #GameTooltip.lines==0,card.score.text)
-assert(card.best.text:find("^Best") and card.delta.text:find("^[+-]%d"))
-if UI_TEST_DUMP then card.parent=nil; card.scripts.OnUpdate(card,1); UI_TEST_DUMP("tip",card,all) end
+assert(card.shown and card.score.text=="104" and card.delta.text:find("^%+%d") and #GameTooltip.lines==0,card.score.text)
+assert(card.rows[1].name.text=="Resto Druid" and card.rows[1].place.text:find("^#2 .+%(%d+%%%)") and card.rows[1].icon.texture:find("ClassIcon_DRUID"))
+for i=2,7 do assert(not card.rows[i].shown or card.rows[i].name.text~="Restoration" or not card.rows[i].icon.texture:find("DRUID")) end
+GameTooltip.w=260; if UI_TEST_DUMP then card.parent=nil; card.scripts.OnUpdate(card,1); UI_TEST_DUMP("tip",card,all) end
 GameTooltip.bottom=20; card.scripts.OnUpdate(card,1); assert(card.anchors[1][1]=="BOTTOMLEFT","moves above without room below")
 GameTooltip.bottom=nil
-assert(hover(280977).versus.text=="Equipped")
+assert(hover(280977).delta.text=="equipped")
+assert(hover(14553).mine.shown and not hover(14553).rows[1].shown or hover(14553).rows[1].place.text:find("^BiS") or tonumber(hover(14553).rows[1].place.text:match("^#(%d+)"))<=10,"top ten only")
 GameTooltip.scripts.OnTooltipCleared(); assert(not card.shown)
-hover(280977); assert(not hover(7922).shown,"plate is not for druids")
+assert(not hover(7922).shown,"nobody wants it")
 -- An unknown item is read from its tooltip, its set is learned, and its effect asks for points.
-assert(hover(999001).note.text~="" and NS.db.sets["Test Pair"].members[999001])
+assert(hover(999001).delta.text=="effect not counted" and NS.db.sets["Test Pair"].members[999001])
 -- Planning an item changes the sum; going back restores it.
 click(g.list.rows[1]); assert(p.plan.Head and g.reset.shown and U.doll.change.text~="" and g.card.sub.text:find("^Planned"))
 assert(number(NS.characterSum.text.text)==sum,"plans do not change Character Info")
@@ -196,7 +236,12 @@ click(U.doll.slots["Trinket 2"]); type_(g.card.points,"25")
 assert(p.adjustments[19288]==25 and number(U.doll.total.text)==sum+25)
 click(U.tabs.Sets)
 for _,row in ipairs(U.pages.Sets.list.rows) do if row.shown and row.label.text=="Grovekeeper Raiment" then click(row) end end
+for _,row in ipairs(U.pages.Sets.list.rows) do
+    for _,other in ipairs({"Rage","Eclipse","Ferocity"}) do assert(not row.shown or row.label.text~="Grovekeeper "..other,"sets of other roles") end
+end
 local bonus=U.pages.Sets.bonuses[2]
+assert(bonus.points.text=="" and bonus.auto.text=="?")
+type_(bonus.points,"0"); assert(p.setPoints["Grovekeeper Raiment"][3]==0 and bonus.auto.text=="0","0 is an answer")
 type_(bonus.points,"40"); assert(p.setPoints["Grovekeeper Raiment"][3]==40)
 assert(number(U.doll.total.text)==sum+65)
 type_(bonus.points,"abc"); assert(p.setPoints["Grovekeeper Raiment"][3]==40)
@@ -217,9 +262,12 @@ assert(not named("Raid") and select(2,NS.profile())=="resto-druid")
 click(plus()); choose("Warrior"); choose("Fury")
 assert(U.pages.Weights.fields.offhandDps and not U.pages.Weights.fields.healing and U.pages.Weights.fields.strength.text=="2.2")
 click(U.tabs.Sets); assert(U.pages.Sets.list.rows[1].label.text=="Battlegear of Valor")
-assert(hover(7922).shown and hover(7922).profile.text=="Fury")
+assert(hover(7922).mine.shown and not hover(7922).rows[1].shown,"a score, but not in the top ten")
 click(U.tabs.Gear); assert(g.list.rows[1].shown)
-click(named("Resto Druid")); assert(NS.Core.class=="DRUID" and not hover(7922).shown)
+assert(math.abs(U.colors.accent[3]-0x6D/255)<0.01,"the window takes the class color"); dump("custom2")
+local other=NS.characterSum.text.text
+click(named("Resto Druid")); assert(NS.characterSum.text.text~=other,"Character Info follows the active profile")
+assert(NS.Core.class=="DRUID" and not hover(7922).shown)
 for i=1,12 do click(plus()); choose("Druid"); choose("Empty") end
 assert(U.frame.h>694 and NS.profile().weights.healing==0,"profile buttons wrap, empty profile")
 print("UI smoke test passed for "..class)

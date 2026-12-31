@@ -1,14 +1,18 @@
 ## 0.3.0
 
-- New look for the whole window.
+- New look for the whole window. Its accent color is the class color of the active profile.
 - Built-in database of about 7,000 items of the live game. Click a slot to see which ones are better for you, by how much and where they come from. Search finds any item by name.
-- Item tooltips get a small card below them: rank for the slot, score, distance to the best item and difference to your equipped item. It replaces the Item Score line and the Shift comparison.
-- Use and proc effects that give stats are scored by their average value. Other effects are marked and wait for your points.
-- The total in Character Info moved under the lower trinket.
-- The ready-made specialization profiles are gone, except Resto Druid. "+" asks for a class and a specialization and opens its starting weights, ready to change.
+- Item tooltips get a small card below them: your score, the difference to your equipped item, and which specializations of all classes have the item in their top ten, with the share of the best item's score. It replaces the Item Score line and the Shift comparison.
+- Use and proc effects that give stats, damage or mana are scored by their average value. Other effects are marked and wait for your points.
+- Set bonuses that work by chance are scored the same way. Suggestions and the tooltip card say when an item breaks or completes a set bonus, even one without points.
+- The item in the slot and every suggestion list the stats that count for you, as they are on the item.
+- A thin bar under each slot shows how close your item is to the best one.
+- Sets lists only the sets for the role of the profile: no tank or feral sets for Resto Druid.
+- The total in Character Info moved under the lower trinket and follows your talents: changing your specialization switches to your profile for it.
+- Every specialization of your class has a ready profile, now with one button each. Every specialization keeps at least one profile; the others can be deleted, and all can be renamed. "+" adds your own: it asks for a class and a specialization and opens its starting weights, ready to change.
 - Newer starting weights for mages, warlocks, Holy Paladin and Restoration Shaman.
 
-Upgrading keeps your own profiles and every specialization profile you changed. Unchanged ones are removed.
+Upgrading keeps your own profiles and every specialization profile you changed. Unchanged ones get the new starting weights.
 
 ## 0.2.0
 

@@ -52,14 +52,14 @@ end
 
 -- Mini tooltip ------------------------------------------------------------
 
--- A card under the item tooltip. The tooltip itself, and what other addons add to it, stays untouched.
+-- A card under the item tooltip: the user's score, and which specializations want the item.
+-- The tooltip itself, and what other addons add to it, stays untouched.
 local cards={}
-local GAP=4
+local GAP,ROW,ROWS=4,21,10
 local function place(card)
     local tip=card.tip
     local width,bottom=tip:GetWidth(),tip:GetBottom()
-    card:SetWidth(math.max(250,width or 0))
-    card.bar:SetWidth(math.max(1,(card:GetWidth()-32)*card.percent/100))
+    card:SetWidth(math.max(220,width or 0))
     local above=bottom~=nil and bottom<card:GetHeight()+GAP
     if card.above==above then return end
     card.above=above; card:ClearAllPoints()
@@ -69,24 +69,22 @@ local function createCard(tip)
     local U=NS.UI
     local C=U.colors
     local card=CreateFrame("Frame",nil,UIParent)
-    card.tip=tip; card:SetFrameStrata("TOOLTIP"); card:SetSize(250,146)
-    U.shape(card,"Fill12",C.window,nil,0.97); U.shape(card,"Line12",C.orange,"BORDER")
-    local function line(y,size,color,bold)
-        local left,right=U.text(card,size,color,nil,"LEFT",bold),U.text(card,size,C.white,nil,"RIGHT",true)
-        left:SetPoint("TOPLEFT",16,-y); right:SetPoint("TOPRIGHT",-16,-y); return left,right
+    card.tip=tip; card:SetFrameStrata("TOOLTIP"); card:SetSize(220,60)
+    U.shape(card,"Fill12",C.window,nil,0.97); U.shape(card,"Line12",C.line,"BORDER")
+    card.mine=CreateFrame("Frame",nil,card); card.mine:SetHeight(22)
+    card.mine:SetPoint("TOPLEFT",12,-9); card.mine:SetPoint("TOPRIGHT",-12,-9)
+    local gem=U.diamond(card.mine,16); gem:SetPoint("LEFT")
+    card.score=U.text(card.mine,16,C.sum,nil,"LEFT",true); card.score:SetPoint("LEFT",gem,"RIGHT",5,0)
+    card.delta=U.text(card.mine,13,C.white,nil,"RIGHT",true); card.delta:SetPoint("RIGHT")
+    card.sets=U.text(card,12,C.white); card.sets:SetPoint("TOPLEFT",12,-33); card.sets:SetHeight(15)
+    card.rows={}
+    for i=1,ROWS do
+        local row=CreateFrame("Frame",nil,card); row:SetHeight(ROW)
+        row.icon=row:CreateTexture(nil,"ARTWORK"); row.icon:SetSize(16,16); row.icon:SetPoint("LEFT"); row.icon:SetTexCoord(0.07,0.93,0.07,0.93)
+        row.place=U.text(row,13,C.white,nil,"RIGHT",true); row.place:SetPoint("RIGHT")
+        row.name=U.text(row,12,C.white); row.name:SetPoint("LEFT",24,0)
+        card.rows[i]=row
     end
-    card.title,card.score=line(14,16,C.white,true)
-    card.score:SetTextColor(unpack(C.sum))
-    U.diamond(card,16):SetPoint("RIGHT",card.score,"LEFT",-4,0)
-    card.profile=line(38,12,C.muted)
-    local back=CreateFrame("Frame",nil,card); back:SetHeight(8); back:SetPoint("TOPLEFT",16,-62); back:SetPoint("TOPRIGHT",-16,-62)
-    U.shape(back,"Fill4",C.line)
-    card.bar=CreateFrame("Frame",nil,back); card.bar:SetSize(1,8); card.bar:SetPoint("LEFT")
-    U.shape(card.bar,"Fill4",C.orange)
-    card.best,card.share=line(80,12,C.soft)
-    card.best:SetWordWrap(false); card.best:SetPoint("RIGHT",card.share,"LEFT",-8,0)
-    card.versus,card.delta=line(104,12,C.soft)
-    card.note=line(126,12,C.score)
     card.wait=0
     -- The tooltip can still grow or move after it is filled.
     card:SetScript("OnUpdate",function(self,elapsed)
@@ -102,30 +100,55 @@ local function createCard(tip)
 end
 local function describe(tip,data)
     local p=NS.profile()
-    if not p then return end
     local value=data and (data.hyperlink or data.id)
     if not value and tip.GetItem then local _,link=tip:GetItem(); value=link end
     if not value or (issecretvalue and issecretvalue(value)) then return end
-    local item=I.read(value,data)
+    local item=p and I.read(value,data)
     local rate=item and R.rate(p,item)
-    if not rate then return end
+    local known=D.any(I.id(value)) or item
+    if not known then return end
+    local rows,group=R.specs(known)
+    -- The user's own profile comes first and replaces its specialization in the list.
+    local list={}
+    if rate and rate.place<=R.TOP then list[1]={class=p.class,name=p.name,place=rate.place,percent=rate.percent} end
+    for _,row in ipairs(rows) do
+        if not (rate and row.class==p.class and row.spec.name==p.base) and #list<ROWS then
+            list[#list+1]={class=row.class,name=row.spec.name,place=row.place,percent=row.percent}
+        end
+    end
+    if #list==0 and not rate then return end
     local U,card=NS.UI,cards[tip] or createCard(tip)
     local C=U.colors
-    local equip=NS.equipped()
-    local change,slot=R.compare(M.view(p,equip,true),item)
-    card.percent=math.min(100,rate.percent)
-    card.title:SetText("#"..rate.place.." for "..U.slotName(rate.group))
-    card.score:SetText(NS.score(rate.score))
-    card.profile:SetText(p.name)
-    card.best:SetText(rate.best and rate.best.item.id~=item.id and "Best: "..U.itemName(rate.best.item) or "Best in slot")
-    card.share:SetText(string.format("%.0f%%",math.floor(card.percent)))
-    local delta=change and change.delta
-    card.versus:SetText(delta and "Compared with equipped" or slot and "Equipped" or "Does not fit your equipped gear")
-    card.delta:SetText(delta and string.format("%+.0f",delta) or "")
-    card.delta:SetTextColor(unpack((delta or 0)>0.05 and C.green or (delta or 0)<-0.05 and C.red or C.muted))
-    local ask=item.unknown and not p.adjustments[item.id]
-    card.note:SetText(ask and "Its effect needs your points" or "")
-    card:SetHeight(ask and 152 or 130)
+    card.mine:SetShown(rate~=nil)
+    local sets
+    if rate then
+        local change,slot=R.compare(M.view(p,NS.equipped(),true),item)
+        local delta=change and change.delta
+        sets=change and U.setChange(change)
+        card.score:SetText(NS.score(rate.score))
+        if item.unknown and not p.adjustments[item.id] then
+            card.delta:SetText("effect not counted"); card.delta:SetTextColor(unpack(C.muted))
+        else
+            card.delta:SetText(delta and string.format("%+.0f",delta) or slot and "equipped" or "")
+            card.delta:SetTextColor(unpack((delta or 0)>0.05 and C.green or (delta or 0)<-0.05 and C.red or C.muted))
+        end
+    end
+    card.sets:SetShown(sets~=nil); card.sets:SetText(sets or "")
+    local top=(rate and 34 or 8)+(sets and 20 or 0)
+    for i,row in ipairs(card.rows) do
+        local entry=list[i]
+        row:SetShown(entry~=nil)
+        if entry then
+            row:SetPoint("TOPLEFT",12,-top-(i-1)*ROW); row:SetPoint("TOPRIGHT",-12,-top-(i-1)*ROW)
+            row.icon:SetTexture("Interface\\Icons\\ClassIcon_"..(entry.class or NS.class()))
+            row.name:SetText(entry.name); row.name:SetTextColor(unpack(U.classColor(entry.class)))
+            local best=R.isBest(group,entry.place)
+            local percent=math.floor(math.min(100,entry.percent))
+            row.place:SetText((best and "BiS" or "#"..entry.place)..(percent<100 and string.format(" |cff9a9aa5(%d%%)|r",percent) or ""))
+            row.place:SetTextColor(unpack(best and C.sum or entry.place<=5 and C.white or C.muted))
+        end
+    end
+    card:SetHeight(#list==0 and top+6 or top+#list*ROW+8)
     card.above=nil; place(card); card:Show()
 end
 local busy=false
@@ -151,7 +174,7 @@ local function refreshCharacter()
     if not sum then
         local U=NS.UI
         sum=CreateFrame("Frame",nil,anchor); NS.characterSum=sum
-        sum:SetSize(80,20); sum:SetPoint("TOPRIGHT",anchor,"BOTTOMRIGHT",0,-6)
+        sum:SetSize(80,20); sum:SetPoint("TOPRIGHT",anchor,"BOTTOMRIGHT",0,-16)
         sum:SetFrameLevel(anchor:GetFrameLevel()+5)
         sum.text=U.text(sum,17,U.colors.sum,nil,"RIGHT",true); sum.text:SetPoint("RIGHT")
         U.diamond(sum,16):SetPoint("RIGHT",sum.text,"LEFT",-4,0)
@@ -227,6 +250,8 @@ local function refreshSoon()
     pending=true
     C_Timer.After(0.3,function()
         pending=false; equipCache=nil
+        NS.specIndex=specIndex()
+        M.follow(NS.db,char,class,NS.specIndex)
         refreshCharacter()
         if NS.UI.frame and NS.UI.frame:IsShown() then NS.UI.refresh(true) end
     end)
@@ -247,7 +272,8 @@ f:SetScript("OnEvent",function(self,event,arg)
         elseif GameTooltip then
             GameTooltip:HookScript("OnTooltipSetItem",function(t) onItem(t) end)
         end
-        for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_EQUIPMENT_CHANGED","PLAYER_TALENT_UPDATE","TRAIT_CONFIG_UPDATED","GET_ITEM_INFO_RECEIVED","PLAYER_LEVEL_UP"}) do
+        for _,name in ipairs({"PLAYER_ENTERING_WORLD","PLAYER_EQUIPMENT_CHANGED","PLAYER_TALENT_UPDATE","TRAIT_CONFIG_UPDATED",
+            "ACTIVE_TALENT_GROUP_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CHARACTER_POINTS_CHANGED","GET_ITEM_INFO_RECEIVED","PLAYER_LEVEL_UP"}) do
             pcall(self.RegisterEvent,self,name)
         end
         if CharacterFrame then CharacterFrame:HookScript("OnShow",refreshCharacter) end
@@ -257,15 +283,20 @@ f:SetScript("OnEvent",function(self,event,arg)
         ready=class~=nil and char~=nil
         level=UnitLevel and UnitLevel("player")
         M.class=nil
-        NS.specIndex=specIndex()
+        if ready then M.seed(NS.db,class) end
         createMinimapButton()
         refreshSoon()
+        -- Rank items for every specialization in the background, a little at a time.
+        if C_Timer.NewTicker and not NS.preparing then
+            NS.preparing=C_Timer.NewTicker(0.1,function(ticker)
+                if not (InCombatLockdown and InCombatLockdown()) and not R.prepare() then ticker:Cancel() end
+            end)
+        end
     elseif event=="GET_ITEM_INFO_RECEIVED" then
         local open=NS.UI.frame and NS.UI.frame:IsShown()
         if open or (equipCache and equipCache.missing>0) then refreshSoon() end
     else
-        if event=="PLAYER_LEVEL_UP" then level,M.class=arg,nil
-        elseif event~="PLAYER_EQUIPMENT_CHANGED" then NS.specIndex=specIndex() end
+        if event=="PLAYER_LEVEL_UP" then level,M.class=arg,nil end
         refreshSoon()
     end
 end)

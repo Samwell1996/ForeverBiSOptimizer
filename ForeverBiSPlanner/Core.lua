@@ -13,7 +13,7 @@ M.stats = {
     {"crit","Crit %"}, {"hit","Hit %"}, {"haste","Haste %"}, {"expertise","Expertise %"},
     {"weaponDps","Weapon DPS"}, {"offhandDps","Off hand DPS"}, {"rangedDps","Ranged DPS"},
     {"armor","Armor"}, {"defense","Defense"}, {"dodge","Dodge %"}, {"parry","Parry %"},
-    {"block","Block %"}, {"blockValue","Block value"}
+    {"block","Block %"}, {"blockValue","Block value"}, {"effectDamage","Effect DPS"}
 }
 M.slots = {
     {"Head",1},{"Neck",2},{"Shoulders",3},{"Back",15},{"Chest",5},
@@ -36,7 +36,10 @@ end
 local restricted = {
     spellCrit={"crit",{HEALER=true,CASTER=true}}, meleeCrit={"crit",{MELEE=true,TANK=true}},
     rangedCrit={"crit",{RANGED=true}}, spellHit={"hit",{HEALER=true,CASTER=true}},
-    meleeHit={"hit",{MELEE=true,TANK=true}}, rangedHit={"hit",{RANGED=true}}
+    meleeHit={"hit",{MELEE=true,TANK=true}}, rangedHit={"hit",{RANGED=true}},
+    -- Damage of item effects, by what sets them off.
+    meleeEffect={"effectDamage",{MELEE=true,TANK=true}}, rangedEffect={"effectDamage",{RANGED=true}},
+    attackEffect={"effectDamage",{MELEE=true,TANK=true,RANGED=true}}, spellEffect={"effectDamage",{HEALER=true,CASTER=true}}
 }
 function M.score(stats,p)
     local total=0
@@ -67,10 +70,21 @@ function M.eachSet(fn)
         if not (M.builtin and M.builtin[key]) then offer(key,set) end
     end
 end
+-- Whether a set was made for the profile's role. Sets learned from tooltips have no known role.
+function M.setSuits(p,set)
+    return not p.role or not set.shown or set.shown.ANY~=nil or set.shown[p.role]~=nil
+end
 -- Stat bonuses follow the weights; the user's points are added on top.
 function M.bonusValue(p,key,threshold,rule)
     local points=p.setPoints[key] and p.setPoints[key][threshold]
-    return M.score(rule.stats,p)+(M.finite(points) and points or 0)
+    return M.score(rule.stats,p)+M.score(rule.effect,p)+(M.finite(points) and points or 0)
+end
+-- A bonus that no stat describes, such as a shorter cooldown, is worth nothing until the user gives it points.
+function M.needsPoints(p,key,threshold,rule)
+    local points=p.setPoints[key] and p.setPoints[key][threshold]
+    if points or next(rule.stats or {}) or next(rule.effect or {}) then return false end
+    local label=rule.label or ""
+    return not label:find("All Resistances",1,true) and not label:find("^When struck")
 end
 function M.total(p,plan)
     plan=plan or p.plan
@@ -101,7 +115,8 @@ function M.total(p,plan)
             if count>=threshold then
                 local value=M.bonusValue(p,key,threshold,rule)
                 out.bonus=out.bonus+value
-                out.active[#out.active+1]={set=key,threshold=threshold,points=value}
+                out.active[#out.active+1]={set=key,threshold=threshold,points=value,
+                    open=M.needsPoints(p,key,threshold,rule)}
             end
         end
     end)
@@ -111,13 +126,26 @@ function M.total(p,plan)
     end
     out.total=out.raw+out.bonus; return out
 end
+-- The bonuses that are active in one result and not in the other, or nil.
+local function missing(from,other)
+    local has,out={},nil
+    for _,b in ipairs(other.active) do has[b.set..b.threshold]=true end
+    for _,b in ipairs(from.active) do
+        if not has[b.set..b.threshold] and (b.open or math.abs(b.points)>0.05) then
+            out=out or {points=0,open=false}
+            out[#out+1]=b.threshold; out.points=out.points+b.points; out.open=out.open or b.open
+        end
+    end
+    if out then table.sort(out) end
+    return out
+end
 function M.evaluate(p,slot,id)
     local candidate=M.copy(p.plan); candidate[slot]=id
     local item=p.items[id]
     if slot=="Main hand" and item and item.twoHand then candidate["Off hand"]=nil end
     local now,after=M.total(p),M.total(p,candidate)
     return {item=item,plan=candidate,delta=after.total-now.total,
-        bonusDelta=after.bonus-now.bonus,result=after,
+        bonusDelta=after.bonus-now.bonus,result=after,lost=missing(now,after),gained=missing(after,now),
         valid=#after.invalid==0,complete=after.unknown==0 and now.unknown==0}
 end
 -- The profile's planned items laid over what is equipped.
@@ -145,8 +173,14 @@ end
 
 -- Profiles ----------------------------------------------------------------
 
+local function template(class,name)
+    for _,spec in ipairs(NS.specs[class] or {}) do if spec.name==name then return spec end end
+end
 local function fill(p)
     p.weights=p.weights or {}
+    -- A stat that is new in this version starts with the value of the profile's specialization.
+    local spec=p.base and template(p.class,p.base)
+    if spec and p.weights.effectDamage==nil and next(p.weights) then p.weights.effectDamage=spec.weights.effectDamage end
     for _,s in ipairs(M.stats) do if not M.finite(p.weights[s[1]]) then p.weights[s[1]]=0 end end
     p.items=p.items or {}; p.plan=p.plan or {}; p.adjustments=p.adjustments or {}; p.setPoints=p.setPoints or {}
     return p
@@ -195,9 +229,6 @@ local function migrate(db)
 end
 -- Version 2 had a profile for every specialization. Keep the ones that were changed as own profiles.
 local PRESET="resto-druid"
-local function template(class,name)
-    for _,spec in ipairs(NS.specs[class] or {}) do if spec.name==name then return spec end end
-end
 local function weightsChanged(p,spec)
     local zero,same=true,true
     for stat,w in pairs(p.weights) do
@@ -238,16 +269,34 @@ function M.init(db,sets)
     if (db.version or 0)<2 then migrate(db) end
     if (db.version or 0)<3 then
         dropSpecs(db)
-        -- The one ready profile. It is only added once, so deleting it is final.
+        -- The other specializations come from M.seed.
         local spec=template("DRUID","Restoration")
         local p=db.profiles[PRESET] or {class="DRUID",role=spec.role,weights=M.copy(spec.weights)}
-        p.name,p.order,p.source="Resto Druid",0,spec.source
+        p.name,p.order,p.source,p.base="Resto Druid",0,spec.source,spec.name
         db.profiles[PRESET]=p
     end
     db.sets=db.sets or {}; db.nextID=db.nextID or 1
     for _,p in pairs(db.profiles) do fill(p) end
     db.version=3
     return db
+end
+-- Whether another profile was made for the same specialization.
+local function hasOther(db,key,class,base)
+    for k,p in pairs(db.profiles) do if k~=key and p.class==class and p.base==base then return true end end
+    return false
+end
+-- Every specialization of a class always has a profile, in talent order.
+function M.seed(db,class)
+    for i,spec in ipairs(NS.specs[class] or {}) do
+        local resto=class=="DRUID" and spec.name=="Restoration"
+        local key=resto and PRESET or "spec-"..class.."-"..spec.name
+        if not db.profiles[key] and not hasOther(db,key,class,spec.name) then
+            db.profiles[key]=fill{name=resto and "Resto Druid" or spec.name,class=class,role=spec.role,
+                source=spec.source or "WoWSims Forever",weights=M.copy(spec.weights)}
+        end
+        local p=db.profiles[key]
+        if p then p.order,p.base=i/10,spec.name end
+    end
 end
 -- A profile belongs to its class, and to the character that made it for another class.
 local function usable(p,class,char) return p~=nil and (p.class==class or not p.class or p.char~=nil and p.char==char) end
@@ -261,25 +310,75 @@ function M.visible(db,class,char)
     end)
     return keys
 end
+-- Whether a profile was made for a talent tree. Bear shares the tree of Feral.
+local function madeFor(p,class,tree)
+    if not p or p.class~=class or not p.base then return false end
+    for i,spec in ipairs(NS.specs[class] or {}) do
+        if spec.name==p.base then return (spec.tree or i)==tree end
+    end
+    return false
+end
+-- The profile for a talent tree: the last one used with it, or else the first.
+local function profileFor(db,char,class,tree)
+    local saved=db.chars[char]
+    local key=saved.last and saved.last[tree]
+    if key and madeFor(db.profiles[key],class,tree) then return key end
+    for _,k in ipairs(M.visible(db,class,char)) do
+        if madeFor(db.profiles[k],class,tree) then return k end
+    end
+end
 -- The active profile is stored per character. Returns nil if the class has none.
 function M.active(db,char,class)
     local saved=db.chars[char]
     if not saved then
         saved={profile=db.legacyActive}; db.chars[char]=saved; db.legacyActive=nil
     end
-    if not usable(db.profiles[saved.profile or ""],class,char) then saved.profile=M.visible(db,class,char)[1] end
+    if not usable(db.profiles[saved.profile or ""],class,char) then
+        saved.profile=saved.spec and profileFor(db,char,class,saved.spec) or M.visible(db,class,char)[1]
+    end
     return saved.profile and db.profiles[saved.profile],saved.profile
 end
-function M.select(db,char,key) db.chars[char]={profile=key} end
+-- What the user picks stays until the talents change to another specialization.
+function M.select(db,char,key)
+    local saved=db.chars[char] or {}
+    db.chars[char]=saved
+    saved.profile=key
+    if saved.spec then saved.last=saved.last or {}; saved.last[saved.spec]=key end
+end
+-- Call with the talent tree that has the most points. Switches to a profile for it, if there is one.
+-- Returns true if the tree changed.
+function M.follow(db,char,class,tree)
+    if not tree then return false end
+    local p=M.active(db,char,class)
+    local saved=db.chars[char]
+    if saved.spec==tree then return false end
+    local first=saved.spec==nil
+    saved.spec=tree
+    -- A profile without a specialization was chosen on purpose before talents were followed.
+    if first and p and (not p.base or p.class~=class) then return true end
+    if madeFor(p,class,tree) then return true end
+    local key=profileFor(db,char,class,tree)
+    if key then saved.profile=key
+    elseif p and p.class~=class then saved.profile=nil end
+    return true
+end
 -- spec is a starting point from NS.specs, or nil for an empty profile.
 function M.create(db,char,spec,name,class)
     while db.profiles["custom-"..db.nextID] do db.nextID=db.nextID+1 end
     local key="custom-"..db.nextID
-    local p=fill{name=name,class=class,char=char,role=spec and spec.role,
+    local taken,plain,n={},name,1
+    for _,k in ipairs(M.visible(db,class,char)) do taken[db.profiles[k].name]=true end
+    while taken[name] do n=n+1; name=plain.." "..n end
+    local p=fill{name=name,class=class,char=char,base=spec and spec.name,role=spec and spec.role,
         source=spec and (spec.source or "WoWSims Forever"),weights=M.copy(spec and spec.weights),order=db.nextID}
     db.nextID=db.nextID+1
     db.profiles[key]=p; M.select(db,char,key)
     return p,key
+end
+-- The last profile of a specialization stays.
+function M.canRemove(db,key,class)
+    local p=db.profiles[key]
+    return p.class~=class or not p.base or hasOther(db,key,class,p.base)
 end
 function M.remove(db,key)
     db.profiles[key]=nil

@@ -28,6 +28,13 @@ for class,list in pairs(NS.specs) do
     end
 end
 
+-- Every specialization sees the sets of its role only: one per tier.
+for class,list in pairs(NS.specs) do for _,spec in ipairs(list) do
+    local seen={T0=0,["T0.5"]=0,T1=0}
+    for _,set in pairs(NS.sets) do if set.class==class and M.setSuits(spec,set) then seen[set.tier]=seen[set.tier]+1 end end
+    for tier,n in pairs(seen) do assert(n==1,class.." "..spec.name.." "..tier..": "..n) end
+end end
+
 -- New database: one ready profile, for druids only.
 local db=M.init(nil,NS.sets)
 D.setup("DRUID","Alliance",60)
@@ -47,6 +54,7 @@ eq(M.itemScore(D.get(278940),resto),104.2)
 eq(D.get(19288).effect.spirit,33.75); eq(M.itemScore(D.get(19288),resto),50.625)
 assert(D.get(280977).source:find("Onyxia") and not D.get(7922) and D.cannotUse(7922).name=="Steel Plate Helm")
 assert(not D.get(16921),"raids that are not in the game are left out")
+assert(math.abs(D.get(2243).dps-29.7)<0.2 and math.abs(D.cannotUse(13952).dps-20.4)<0.2,"DPS as in the item tooltip")
 local total=0
 for class,specs in pairs(NS.specs) do
     D.setup(class,"Horde",60); M.dualWield=D.dualWield(class); R.clear()
@@ -80,8 +88,45 @@ local change,slot=R.compare(q,D.get(278940)); assert(slot=="Head"); eq(change.de
 assert(R.compare(q,D.get(280977))==nil and select(2,R.compare(q,D.get(280977)))=="Head")
 local parts,all=R.parts(resto,D.get(280977),"Head"),0
 for _,part in ipairs(parts) do all=all+part[2] end
-assert(math.abs(all-M.itemScore(D.get(280977),resto))<1 and parts[1][1]=="Healing")
+assert(math.abs(all-M.itemScore(D.get(280977),resto))<1 and parts[1][1]=="34 Healing")
+assert(R.parts(resto,D.get(252561),"Head")[2][1]=="14 Spirit","item stats, not points")
 assert(#D.search("blue dragon")>=1 and #D.search("no such item")==0)
+
+-- Which specializations want an item.
+local wants,group=R.specs(D.any(252561))
+assert(group=="Head" and wants[1].class=="DRUID" and wants[1].spec.name=="Restoration" and wants[1].place==1 and R.isBest(group,1))
+for i,w in ipairs(wants) do assert(w.place<=10 and (i==1 or wants[i-1].place<=w.place)); assert(D.usable(D.any(252561),w.class)) end
+assert(#R.specs(D.any(7922))==0)
+eq(wants[1].percent,100); for _,w in ipairs(wants) do assert(w.percent>0 and w.percent<=100 and (w.place>1 or w.percent==100)) end
+local covered={}
+for id,item in pairs(D.all) do for _,w in ipairs(R.specs(item)) do if w.place==1 then covered[w.class..w.spec.name]=(covered[w.class..w.spec.name] or 0)+1 end end end
+for class,list in pairs(NS.specs) do for _,spec in ipairs(list) do assert((covered[class..spec.name] or 0)>=13,class..spec.name) end end
+while R.prepare() do end
+
+-- Every specialization of the class has a profile, and talents choose the active one.
+do
+    local t=M.init(nil,NS.sets)
+    local function active() return M.active(t,"d","DRUID").name end
+    M.seed(t,"DRUID"); M.seed(t,"MAGE")
+    local names={}
+    for _,k in ipairs(M.visible(t,"DRUID","d")) do names[#names+1]=t.profiles[k].name end
+    assert(table.concat(names,",")=="Balance,Feral,Resto Druid,Bear",table.concat(names,","))
+    assert(M.follow(t,"d","DRUID",2) and active()=="Feral" and not M.follow(t,"d","DRUID",2))
+    M.follow(t,"d","DRUID",3); assert(active()=="Resto Druid")
+    M.select(t,"d","spec-DRUID-Balance"); assert(not M.follow(t,"d","DRUID",3) and active()=="Balance","the user's pick stays")
+    M.follow(t,"d","DRUID",2); M.select(t,"d","spec-DRUID-Bear")
+    M.follow(t,"d","DRUID",nil); M.follow(t,"d","DRUID",3); M.follow(t,"d","DRUID",2); assert(active()=="Bear","back to the last one")
+    -- A specialization keeps at least one profile, whichever it is.
+    local cat="spec-DRUID-Feral"
+    for _,k in ipairs(M.visible(t,"DRUID","d")) do assert(not M.canRemove(t,k,"DRUID")) end
+    local own,key=M.create(t,"d",NS.specs.DRUID[2],"Feral","DRUID")
+    assert(own.name=="Feral 2" and own.weights~=NS.specs.DRUID[2].weights)
+    assert(M.canRemove(t,key,"DRUID") and M.canRemove(t,cat,"DRUID"))
+    M.remove(t,cat); assert(not M.canRemove(t,key,"DRUID"))
+    M.seed(M.init(t,NS.sets),"DRUID"); assert(not t.profiles[cat] and #M.visible(t,"DRUID","d")==4)
+    t.profiles[key]=nil; M.seed(t,"DRUID"); assert(t.profiles[cat],"a missing specialization comes back")
+    local _,empty=M.create(t,"d",nil,"Empty","DRUID"); assert(M.canRemove(t,empty,"DRUID"))
+end
 
 -- Set bonuses and points.
 local function view() return M.view(resto,{items={},plan={}}) end
@@ -93,7 +138,23 @@ local e=M.evaluate(view(),"Legs",280971)
 eq(e.bonusDelta,60); assert(e.valid)
 resto.plan=e.plan
 eq(sum().bonus,101)
-eq(M.evaluate(view(),"Head",278318).bonusDelta,-60)
+e=M.evaluate(view(),"Head",278318)
+eq(e.bonusDelta,-60); assert(#e.lost==1 and e.lost[1]==5 and not e.lost.open and not e.gained)
+-- Breaking a bonus that has no points yet is still reported.
+resto.setPoints={}
+e=M.evaluate(view(),"Head",278318)
+eq(e.bonusDelta,0); assert(e.lost[1]==5 and e.lost.open)
+resto.setPoints[GROVE]={[5]=60}
+-- Bonuses that work by chance count with their average; resistances never ask for points.
+local wild=NS.sets["Wildheart Raiment"]
+eq(M.bonusValue(resto,"Wildheart Raiment",5,wild.bonuses[5]),33.4)
+eq(NS.sets["The Elements"].bonuses[5].effect.healing,10.8); assert(not next(NS.sets["The Elements"].bonuses[5].stats or {}))
+assert(not M.needsPoints(resto,"Wildheart Raiment",2,wild.bonuses[2]) and M.needsPoints(resto,GROVE,3,NS.sets[GROVE].bonuses[3]))
+-- Damage of item effects counts for those who can set it off.
+local prism=D.any(278304)
+eq(M.score(prism.effect,NS.specs.MAGE[3]),6.77*1.45); eq(M.score(prism.effect,NS.specs.WARRIOR[1]),0)
+eq(M.score(D.any(17068).effect,NS.specs.WARRIOR[1]),4.67*3.3); assert(not D.any(17068).unknown)
+assert(D.any(278990).unknown and not D.any(278990).effect,"works against demons only")
 resto.weights.spirit=2; eq(sum().bonus,106); resto.weights.spirit=1.5
 resto.plan["Ring 1"]=275983
 assert(not M.evaluate(view(),"Ring 2",275979).valid)

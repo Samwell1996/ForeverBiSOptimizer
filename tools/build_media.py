@@ -39,6 +39,9 @@ rounded("Icon", 64, 15)  # stretched over an item icon
 mask, draw = canvas(64)
 draw.rounded_rectangle((16 * SCALE, 16 * SCALE, 48 * SCALE, 48 * SCALE), 12 * SCALE, fill=200)
 save("Shadow", mask.filter(ImageFilter.GaussianBlur(6 * SCALE)))
+mask, draw = canvas(128)
+draw.ellipse((28 * SCALE, 28 * SCALE, 100 * SCALE, 100 * SCALE), fill=255)
+save("Glow", mask.filter(ImageFilter.GaussianBlur(13 * SCALE)))
 mask, draw = canvas(32)
 half, wide = 16 * SCALE, 13 * SCALE
 draw.polygon([(half, 0), (half + wide, half), (half, 32 * SCALE - 1), (half - wide, half)], fill=255)

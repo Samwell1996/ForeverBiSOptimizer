@@ -7,13 +7,24 @@ local order={
     T1={"Head","Shoulders","Chest","Hands","Legs","Feet"},
     other={"Head","Shoulders","Chest","Wrists","Hands","Waist","Legs","Feet"}
 }
+-- Average value of bonuses that are set off by chance, by part of their text. Rates are from wowsims/forever
+-- (MIT); a chance per cast or hit assumes one every 2 seconds, as in the item database.
+local average={
+    ["5% chance to energize you for 200 mana"]={mp5=25},
+    ["Chance on spellcast to restore 200 Mana"]={mp5=16.7}, -- once per minute
+    ["up to 65 for 10 sec"]={healing=10.8,spellDamage=10.8} -- once per minute
+}
+local function effect(label)
+    for part,stats in pairs(average) do if label:find(part,1,true) then return stats end end
+end
 local count=0
 local function add(name,class,tier,setID,ids,texts,shown)
     count=count+1
     local set={class=class,tier=tier,id=setID,order=count,members={},bonuses={},shown={}}
     for _,id in ipairs(ids) do set.members[id]=true end
     for threshold,lines in pairs(texts) do
-        set.bonuses[threshold]={label=table.concat(lines,"\n"),stats=NS.Items.parse(lines)}
+        local label=table.concat(lines,"\n")
+        set.bonuses[threshold]={label=label,stats=NS.Items.parse(lines),effect=effect(label)}
     end
     for role,pieces in pairs(shown) do
         local bySlot={}

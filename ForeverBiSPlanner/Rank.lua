@@ -64,7 +64,7 @@ function R.upgrades(p,q,slot)
         seen[item.id]=true
         local e=R.evaluate(q,slot,item)
         if e.valid and e.delta>0.05 then
-            out[#out+1]={item=item,score=row.score,delta=e.delta,bonusDelta=e.bonusDelta}
+            out[#out+1]={item=item,score=row.score,delta=e.delta,lost=e.lost,gained=e.gained}
         end
     end
     local groups=slot=="Main hand" and {"One-hand","Two-hand"} or {slot=="Off hand" and slot or M.group(slot)}
@@ -98,22 +98,104 @@ function R.compare(q,item)
     end
     return best,slot
 end
--- What an item's score is made of, largest first: {label, points} rows.
+-- What an item's score is made of, largest first: {text, points} rows. Stats read as on the item.
 function R.parts(p,item,slot)
     local labels={spellCrit="Crit %",meleeCrit="Crit %",rangedCrit="Crit %",spellHit="Hit %",meleeHit="Hit %",rangedHit="Hit %"}
     for _,s in ipairs(M.stats) do labels[s[1]]=s[2] end
     local out,rest={},M.itemScore(item,p,slot)
-    local function add(label,points)
+    local function add(text,points)
         rest=rest-points
-        if math.abs(points)>=0.5 then out[#out+1]={(label:gsub(" %%$","")),points} end
+        if math.abs(points)>=0.05 then out[#out+1]={text,points} end
     end
-    for key,n in pairs(item.stats) do add(labels[key] or key,M.score({[key]=n},p)) end
-    if item.effect then add("Effect",M.score(item.effect,p)) end
-    add("Your points",p.adjustments[item.id] or 0)
-    add("Weapon damage",rest)
+    for key,n in pairs(item.stats) do
+        local name,percent=(labels[key] or key):gsub(" %%$","")
+        add(string.format("%.4g",n)..(percent>0 and "% " or " ")..name,M.score({[key]=n},p))
+    end
+    local effect=item.effect and M.score(item.effect,p) or 0
+    add(string.format("Effect worth %.0f",effect),effect)
+    local own=p.adjustments[item.id] or 0
+    add(string.format("Your points %.0f",own),own)
+    add(string.format("%.4g DPS",item.dps or 0),rest)
     table.sort(out,function(a,b)
         if a[2]~=b[2] then return a[2]>b[2] end
         return a[1]<b[1]
     end)
     return out
+end
+
+-- Every specialization -------------------------------------------------------
+
+-- The best items of a slot for one specialization with its own weights, for the list in tooltips.
+local TOP=10
+R.TOP=TOP
+local tops,groups={},nil
+local function top(class,spec,group)
+    local key=class..spec.name..group
+    if tops[key] then return tops[key] end
+    if not groups then
+        groups={}
+        D.any(0)
+        for _,item in pairs(D.all or {}) do
+            if D.offered(item) then
+                local g=R.group(item)
+                groups[g]=groups[g] or {}; table.insert(groups[g],item)
+            end
+        end
+    end
+    local p={weights=spec.weights,role=spec.role,adjustments={}}
+    local slot,rows=slotOf(group),{}
+    for _,item in ipairs(groups[group] or {}) do
+        if D.usable(item,class) then
+            local score=M.itemScore(item,p,slot)
+            if score>0 and (#rows<TOP or score>rows[#rows].score) then
+                local at=#rows+1
+                while at>1 and (rows[at-1].score<score or rows[at-1].score==score and rows[at-1].id>item.id) do at=at-1 end
+                table.insert(rows,at,{id=item.id,score=score}); rows[TOP+1]=nil
+            end
+        end
+    end
+    local places={}
+    for i,row in ipairs(rows) do
+        local tie=i>1 and row.score==rows[i-1].score
+        places[row.id]={place=tie and places[rows[i-1].id].place or i,percent=row.score/rows[1].score*100}
+    end
+    tops[key]=places
+    return places
+end
+function R.isBest(group,place) return place==1 or place==2 and (group=="Ring" or group=="Trinket") end
+-- The specializations that have the item in their top ten: {class=,spec=,place=,percent=} rows, best first.
+function R.specs(item)
+    local out={}
+    if not item.mask then return out,R.group(item) end
+    local group=R.group(item)
+    for class,list in pairs(NS.specs) do
+        if D.usable(item,class) then
+            for i,spec in ipairs(list) do
+                local found=top(class,spec,group)[item.id]
+                if found then out[#out+1]={class=class,spec=spec,place=found.place,percent=found.percent,order=i} end
+            end
+        end
+    end
+    table.sort(out,function(a,b)
+        if a.place~=b.place then return a.place<b.place end
+        if (a.class==M.class)~=(b.class==M.class) then return a.class==M.class end
+        if a.class~=b.class then return a.class<b.class end
+        return a.order<b.order
+    end)
+    return out,group
+end
+-- One small piece of the lists above, so that hovering never has to wait. Returns false when done.
+local jobs
+function R.prepare()
+    if not jobs then
+        jobs={}
+        for class,list in pairs(NS.specs) do for _,spec in ipairs(list) do
+            for _,group in ipairs({"Head","Neck","Shoulders","Back","Chest","Wrists","Hands","Waist","Legs","Feet","Ring","Trinket","One-hand","Two-hand","Off hand","Relic"}) do
+                jobs[#jobs+1]={class,spec,group}
+            end
+        end end
+    end
+    local job=table.remove(jobs)
+    if job then top(job[1],job[2],job[3]) end
+    return #jobs>0
 end

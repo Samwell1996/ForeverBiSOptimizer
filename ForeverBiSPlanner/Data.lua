@@ -14,12 +14,10 @@ local DUAL_WIELD=77
 local function allows(mask,class) return math.floor(mask/2^(CLASS[class]-1))%2==1 end
 function D.dualWield(class) return CLASS[class]~=nil and allows(DUAL_WIELD,class) end
 
--- Choose whose items to load. Loading waits until an item is needed.
+-- Choose whose items to offer. The database itself is read when the first item is needed.
 function D.setup(class,faction,level)
     faction=faction=="Alliance" and "a" or faction=="Horde" and "h" or nil
-    if D.class~=class or D.faction~=faction then D.items=nil end
-    if D.items==nil or D.level~=level then D.pools={} end
-    D.class,D.faction,D.level=class,faction,level
+    D.class,D.faction,D.level,D.pools=class,faction,level,{}
 end
 local function stats(text)
     if text=="" then return end
@@ -29,43 +27,57 @@ local function stats(text)
 end
 local field="([^\t]*)"
 local row="^"..field..("\t"..field):rep(12).."$"
+local ANYONE=1503
 local function load()
-    D.items,D.unusable={},{}
-    local class=","..CLASS[D.class]..","
-    local other=D.faction=="a" and "h" or D.faction=="h" and "a"
+    D.all={}
     for line in NS.itemData:gmatch("[^\n]+") do
         local id,name,quality,slot,kind,flags,level,classes,group,dps,passive,effect,source=line:match(row)
         id=tonumber(id)
         local two=flags:find("2",1,true)~=nil
-        local mask=two and TWO_HAND[kind] or WIELD[kind]
+        local mask=two and TWO_HAND[kind] or WIELD[kind] or ANYONE
         local dual=slot=="Off hand" and (kind=="W2" or kind=="W3" or kind=="W9")
-        local usable=not (mask and not allows(mask,D.class) or dual and not D.dualWield(D.class)
-            or classes~="" and not (","..classes..","):find(class,1,true))
-        local item={id=id,name=name,quality=tonumber(quality),slot=slot,level=tonumber(level),
+        local item={id=id,name=name,quality=tonumber(quality),slot=slot,level=tonumber(level),mask=mask,dual=dual,
             twoHand=two or nil,oneHand=flags:find("1",1,true) and true or nil,unique=flags:find("u",1,true) and true or nil,
             suffix=flags:find("s",1,true)~=nil,unknown=flags:find("?",1,true)~=nil,
+            side=flags:find("a",1,true) and "a" or flags:find("h",1,true) and "h" or nil,
             uniqueGroup=group~="" and group or nil,dps=tonumber(dps),stats=stats(passive) or {},effect=stats(effect),
-            source=source~="" and source or nil,
-            -- Items without a known source are scored but not recommended.
-            listed=source~="" and not (other and flags:find(other,1,true))}
-        if usable then D.items[id]=item else D.unusable[id]=item end
+            source=source~="" and source or nil}
+        if classes~="" then
+            item.classes={}
+            for class in classes:gmatch("%d+") do item.classes[tonumber(class)]=true end
+        end
+        D.all[id]=item
     end
 end
 local function ready()
-    if not D.class or not CLASS[D.class] or not NS.itemData then return false end
-    if not D.items then load() end
+    if not NS.itemData then return false end
+    if not D.all then load() end
     return true
 end
-function D.get(id) return ready() and D.items[id] or nil end
+function D.usable(item,class)
+    return CLASS[class]~=nil and allows(item.mask,class) and (not item.dual or D.dualWield(class))
+        and (not item.classes or item.classes[CLASS[class]]==true)
+end
+-- Items without a known source, or of the other faction, are scored but not recommended.
+function D.offered(item) return item.source~=nil and (not item.side or not D.faction or item.side==D.faction) end
+-- Any item of the game, whoever can use it.
+function D.any(id) return ready() and D.all[id] or nil end
+function D.get(id)
+    local item=D.class and D.any(id)
+    return item and D.usable(item,D.class) and item or nil
+end
 -- An item the class cannot use, or nil.
-function D.cannotUse(id) return ready() and D.unusable[id] or nil end
+function D.cannotUse(id)
+    local item=D.class and D.any(id)
+    return item and not D.usable(item,D.class) and item or nil
+end
 -- Every recommended item that fits a slot and that the character can equip at this level.
 function D.pool(slot)
-    if not ready() then return {} end
+    if not D.class or not ready() then return {} end
     if not D.pools[slot] then
         local out={}
-        for _,item in pairs(D.items) do
-            if item.listed and M.fits(item,slot) and item.level<=(D.level or 60) then out[#out+1]=item end
+        for _,item in pairs(D.all) do
+            if M.fits(item,slot) and item.level<=(D.level or 60) and D.offered(item) and D.usable(item,D.class) then out[#out+1]=item end
         end
         D.pools[slot]=out
     end
@@ -74,10 +86,10 @@ end
 -- Items whose name contains the text, for any slot.
 function D.search(text)
     local out={}
-    if not ready() then return out end
+    if not D.class or not ready() then return out end
     text=text:lower()
-    for _,item in pairs(D.items) do
-        local at=item.name:lower():find(text,1,true)
+    for _,item in pairs(D.all) do
+        local at=D.usable(item,D.class) and item.name:lower():find(text,1,true)
         if at then out[#out+1]={item=item,at=at} end
     end
     return out
