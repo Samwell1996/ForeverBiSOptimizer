@@ -8,7 +8,10 @@ local unpack=unpack or table.unpack
 local B={kinds={"best","tier","raw"}}
 NS.Builds=B
 local cache=setmetatable({},{__mode="k"})
-function B.clear() cache=setmetatable({},{__mode="k"}) end
+local worker
+function B.clear() cache=setmetatable({},{__mode="k"}); worker=nil end
+-- In the background the work is done in small steps, so that the game never has to wait for it.
+local function rest() if worker and coroutine.running()==worker then coroutine.yield() end end
 
 local SINGLE={"Head","Neck","Shoulders","Back","Chest","Wrists","Hands","Waist","Legs","Feet","Relic"}
 
@@ -173,40 +176,112 @@ local function search(all,sets,first)
     return best and planOf(best)
 end
 
--- {plan=,total=,raw=,bonus=,active=,percent=of the best,set=T1 set} or nil if the character cannot have it.
-function B.get(p,kind)
-    local found=cache[p]
-    if not found then
-        found={}; cache[p]=found
-        local has={}
-        for _,slot in ipairs(M.slots) do for _,item in ipairs(D.pool(slot[1])) do has[item.id]=item end end
-        local sets,tier=usefulSets(p,has)
+-- The profile with other prices for stats that have a cap, and with its full weights otherwise.
+local function cheaper(p,prices)
+    local weights=M.copy(p.weights)
+    for stat,price in pairs(prices) do weights[stat]=(weights[stat] or 0)*price end
+    return {weights=weights,role=p.role,sim=p.sim,adjustments=p.adjustments,setPoints=p.setPoints}
+end
+local function result(p,plan)
+    local q=M.view(p,{items={},plan=plan})
+    local t=M.total(q)
+    return {plan=plan,items=q.items,total=t.total,raw=t.raw,bonus=t.bonus,active=t.active,counts=t.counts,have=t.have,over=t.over}
+end
+-- One change at a time, as long as it raises the total.
+local function polish(p,build,keep)
+    for _=1,6 do
+        local best,gain
+        local q=M.view(p,{items={},plan=build.plan})
+        for _,slot in ipairs(M.slots) do
+            rest()
+            local up=R.upgrades(p,q,slot[1],12)
+            for _,u in ipairs(up) do
+                if u.why or u.delta<=0.05 or gain and u.delta<=gain then break end
+                local e=R.evaluate(q,slot[1],u.item)
+                if not keep or e.result.counts[keep.key]>=keep.most then best,gain=e.plan,u.delta; break end
+            end
+        end
+        if not best then return build end
+        build=result(p,best)
+    end
+    return build
+end
+-- The best outfit of a kind. Points for hit and expertise end at a cap, which the search does not see. So while
+-- an outfit is over a cap, it is searched again with a lower price for that stat, and the best total wins.
+local function find(p,has,kind)
+    local best,used
+    local function try(prices)
+        rest()
+        local priced=cheaper(p,prices)
+        local sets,tier=usefulSets(priced,has)
+        if kind=="tier" and not tier then return end
         local marked={unpack(sets)}
         if tier then
             local known=false
             for _,set in ipairs(sets) do known=known or set==tier end
             if not known then marked[#marked+1]=tier end
         end
-        local all=places(p,marked)
-        local function result(plan)
-            if not plan then return end
-            local q=M.view(p,{items={},plan=plan})
-            local total=M.total(q)
-            return {plan=plan,items=q.items,total=total.total,raw=total.raw,bonus=total.bonus,active=total.active,counts=total.counts}
-        end
-        found.best=result(search(all,sets))
-        found.tier=tier and result(search(all,sets,tier))
-        if found.tier then found.tier.set,found.tier.need=tier.key,tier.most end
-        found.raw=result(planOf((solve(all,{}))))
-        for _,b in pairs(found) do
-            b.percent=found.best.total>0 and math.min(100,b.total/found.best.total*100) or 100
+        local plan=search(places(priced,marked),sets,kind=="tier" and tier or nil)
+        if not plan then return end
+        local build=result(p,plan)
+        if kind=="tier" then build.set,build.need=tier.key,tier.most; used=tier end
+        if not best or build.total>best.total then best=build end
+        return build
+    end
+    local build=try({})
+    if not build then return end
+    local prices={}
+    for _,stat in ipairs({"hit","expertise"}) do
+        if build.over[stat] then
+            local low,high=0,1
+            for _=1,4 do
+                prices[stat]=(low+high)/2
+                build=try(prices) or build
+                if build.over[stat] then high=prices[stat] else low=prices[stat] end
+            end
+            prices[stat]=low; build=try(prices) or build
         end
     end
-    return found[kind]
+    if next(prices) then
+        local set,need=best.set,best.need
+        best=polish(p,best,used); best.set,best.need=set,need
+    end
+    return best
 end
--- Whether an item is part of the best outfit.
+-- {plan=,total=,raw=,bonus=,active=,have=,percent=of the best,set=T1 set} or nil if the character cannot have it.
+function B.get(p,kind)
+    local found=cache[p]
+    if not found then found={}; cache[p]=found end
+    if found[kind]==nil then
+        local has={}
+        for _,slot in ipairs(M.slots) do for _,item in ipairs(D.pool(slot[1])) do has[item.id]=item end end
+        if kind=="raw" then found.raw=result(p,planOf((solve(places(cheaper(p,{}),{}),{}))))
+        else found[kind]=find(p,has,kind) or false end
+        local b,best=found[kind],kind=="best" and found.best or B.get(p,"best")
+        -- The search is not exhaustive near a cap.
+        if b and b.total>best.total then best.plan,best.items,best.total,best.raw,best.bonus,best.active,best.counts,best.have,best.over=
+            b.plan,b.items,b.total,b.raw,b.bonus,b.active,b.counts,b.have,b.over end
+        if b then b.percent=best.total>0 and math.min(100,b.total/best.total*100) or 100 end
+    end
+    return found[kind] or nil
+end
+function B.ready(p,kind) return cache[p]~=nil and cache[p][kind]~=nil end
+-- One step of working out the outfits of a profile. Returns true when all are done.
+function B.step(p)
+    if not worker or coroutine.status(worker)=="dead" then
+        local missing=false
+        for _,kind in ipairs(B.kinds) do missing=missing or not B.ready(p,kind) end
+        if not missing then return true end
+        worker=coroutine.create(function() for _,kind in ipairs(B.kinds) do B.get(p,kind) end end)
+    end
+    local job=worker
+    local ok,err=coroutine.resume(job)
+    if not ok then worker=nil; error(err) end
+    return false
+end
+-- Whether an item is part of the best outfit, as soon as that is known.
 function B.wants(p,id)
-    local best=B.get(p,"best")
+    local best=B.ready(p,"best") and B.get(p,"best")
     for _,wanted in pairs(best and best.plan or {}) do if wanted==id then return true end end
     return false
 end

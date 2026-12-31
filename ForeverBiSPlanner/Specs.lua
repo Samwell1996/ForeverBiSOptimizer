@@ -77,9 +77,22 @@ NS.specs={
         {name="Bear",tree=2,effect=0.7,role="TANK",weights=w{strength=0.46,agility=0.44,stamina=1.11,attackPower=0.21,hit=0.73,crit=0.35,haste=0.15,expertise=2.15,defense=1.87,dodge=0.22,armor=0.2,weaponDps=2.92}}
     }
 }
+-- The best gear reaches the caps of hit and expertise without trying, so an item with more of them helps less than
+-- its weight says. This share of the weight counts when items are ranked. It is the price at which the best outfit
+-- of the specialization ends at the cap, found with Builds.lua. Specs that stay below their caps count in full.
+local price={
+    WARRIOR={{hit=0.3},{},{expertise=0.8}}, PALADIN={{},{},{hit=0.55,expertise=0.75}}, HUNTER={{hit=0.6},{hit=0.6},{hit=0.6}},
+    ROGUE={{hit=0.5,expertise=0.8},{hit=0.5,expertise=0.75},{hit=0.55,expertise=0.75}}, SHAMAN={{hit=0.75},{hit=0.45,expertise=0.8},{}},
+    MAGE={{},{},{hit=0.85}}, DRUID={{hit=0.8},{hit=0.95}}
+}
+for class,list in pairs(price) do for i,t in ipairs(list) do NS.specs[class][i].price=next(t) and t or nil end end
 -- "effect" is what 1 damage per second of an item effect is worth: the weight of attack power or spell
 -- damage divided by the DPS that one point of it brings, from the results published by Swing Timer.
-for _,list in pairs(NS.specs) do for _,spec in ipairs(list) do spec.weights.effectDamage=spec.effect end end
+-- "sim" names the simulated character whose trinket effects count for the specialization (NS.trinketDps).
+for class,list in pairs(NS.specs) do for i,spec in ipairs(list) do
+    spec.weights.effectDamage=spec.effect
+    if spec.effect and spec.role~="TANK" then spec.sim=class..i end
+end end
 -- The Weights page lists only what a class can use.
 local caster={"spellDamage","intellect","spirit","stamina","mp5","crit","hit","haste"}
 local heal={"healing"}

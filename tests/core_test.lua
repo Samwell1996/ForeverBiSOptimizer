@@ -34,7 +34,7 @@ do
     D.any(0)
     for line in NS.itemData:gmatch("[^\n]+") do
         local id=tonumber(line:match("^%d+"))
-        local passive,effect=line:match("\t([^\t]*)\t([^\t]*)\t[^\t]*$")
+        local passive,effect=line:match("\t([^\t]*)\t([^\t]*)\t[^\t]*\t[^\t]*$")
         for text,stats in pairs({[passive.." "]=D.any(id).stats,[" "..effect]=D.any(id).effect}) do
             for key,value in text:gmatch("([%w]+)=([^,%s]+)") do n=n+1; assert(stats[key]==tonumber(value),id.." "..key) end
         end
@@ -143,6 +143,74 @@ for _,part in ipairs(parts) do all=all+part[2] end
 assert(math.abs(all-M.itemScore(D.get(280977),resto))<1 and parts[1][1]=="34 Healing")
 assert(R.parts(resto,D.get(252561),"Head")[2][1]=="14 Spirit","item stats, not points")
 assert(#D.search("blue dragon")>=1 and #D.search("no such item")==0)
+
+-- Bonuses that need a certain creature or place are shown, not scored. Chances the database keeps apart are read.
+do
+    local trophy=D.any(278980)
+    assert(trophy.note=="+33 Attack power vs Humanoids" and not trophy.stats.attackPower and D.any(278203).note=="+22 Healing at night")
+    assert(D.any(13255).stats.rangedHit==3 and D.any(13965).stats.rangedCrit==1 and D.any(13968).stats.spellCrit==1)
+    assert(D.any(19120).side=="h" and D.any(270275).side=="a" and not D.any(13965).side and not D.any(19970))
+    local all={weights={agility=1},adjustments={},role="RANGED"}
+    assert(M.effectScore(D.any(17774),all)==0); all.role="TANK"; assert(M.effectScore(D.any(17774),all)>0,"only tanks are struck")
+end
+-- Hit and expertise stop at a cap.
+do
+    local function total(role,hit,two,extra)
+        local item={id=1,slot="Head",stats={hit=hit}}
+        local p={weights={hit=10,expertise=10},role=role,adjustments={},setPoints={},items={item,{id=2,slot="Main hand",oneHand=true,dps=10,stats={}},
+            {id=3,slot="Off hand",dps=10,stats={}},{id=4,slot="Neck",stats=extra or {}}},plan={Head=1,Neck=4}}
+        if two then p.plan["Main hand"],p.plan["Off hand"]=2,3 end
+        return M.total(p).total
+    end
+    eq(total("RANGED",7),70); eq(total("RANGED",12),80); eq(total("CASTER",12),120); eq(total("CASTER",20),170)
+    eq(total("MELEE",12),80); eq(total("MELEE",12,true),100); eq(total("MELEE",40,true),175)
+    eq(total("RANGED",7,false,{spellHit=5}),70); eq(total("MELEE",0,false,{expertise=9}),65); eq(total("TANK",0,false,{expertise=9}),90)
+    eq(total(nil,30),300)
+end
+-- Ready profiles are tied to the simulated character and the prices of their specialization.
+do
+    local db=M.init({},NS.sets); M.seed(db,"HUNTER")
+    local found
+    for _,p in pairs(db.profiles) do if p.base=="Marksmanship" then found=p end end
+    assert(found.sim=="HUNTER2" and found.price.hit==0.6)
+end
+-- What a cap takes away has a reason, for the whole gear and for the item that causes it.
+do
+    local a,b={id=1,slot="Head",stats={hit=7}},{id=2,slot="Neck",stats={hit=3}}
+    local p={weights={hit=10},role="RANGED",adjustments={},setPoints={},items={a,b},plan={Head=1,Neck=2}}
+    local points,lines=M.excess(p); eq(points,20); assert(#lines==1 and lines[1]=="Hit is over the cap: 10.0%, and 8% is enough. -20 points",lines[1])
+    points,lines=M.excess(p,p.plan,"Neck"); eq(points,20); assert(lines[1]:find("with this item"))
+    p.plan={Head=1}; points,lines=M.excess(p); assert(points==0 and #lines==0)
+end
+-- Trinket effects of damage specializations come from the simulator, and what is at a cap counts less in lists.
+do
+    local spec=NS.specs.HUNTER[2]
+    local p={weights=spec.weights,role=spec.role,sim=spec.sim,price=spec.price,adjustments={},setPoints={}}
+    local heart,prism=D.any(22321),D.any(278304)
+    assert(spec.sim=="HUNTER2" and heart.sim.HUNTER2>10 and not NS.specs.DRUID[4].sim and not NS.specs.PRIEST[2].sim)
+    eq(M.effectScore(heart,p),heart.sim.HUNTER2*spec.weights.effectDamage)
+    assert(M.itemScore(prism,p)>M.rankScore(prism,p) and M.rankScore(heart,p)==M.itemScore(heart,p) and M.rankScore(heart,p)>M.rankScore(prism,p))
+    assert(D.any(280032).unknown and not M.unvalued(D.any(280032),p) and M.unvalued(D.any(280032),{weights={},role="HEALER",adjustments={}}))
+    p.adjustments[22321]=3; eq(M.effectScore(heart,p),3)
+    assert(D.any(10725).note:find("once in 30 minutes") and not D.any(10725).sim,"a chicken is not there for every boss")
+end
+-- Hunters shoot with bows, guns and crossbows, and only warriors, hunters and rogues hold two weapons.
+do
+    local spec=NS.specs.HUNTER[2]
+    local p={weights=spec.weights,role=spec.role,adjustments={},setPoints={}}
+    D.setup("HUNTER","Horde",60); M.class,M.dualWield="HUNTER",D.dualWield("HUNTER"); R.clear()
+    for _,row in ipairs(R.list(p,"Relic")) do assert(not row.item.thrown) end
+    for _,row in ipairs(R.list(p,"Trinket")) do assert(row.item.side~="a") end
+    assert(NS.Builds.get(p,"best").have.hit<=8.5 and NS.Builds.get(p,"raw").have.hit>8.5,"the best outfit respects the cap")
+    assert(D.dualWield("HUNTER") and not D.dualWield("SHAMAN"))
+    -- Step by step gives the same outfits.
+    local kinds={}; for _,kind in ipairs(NS.Builds.kinds) do kinds[kind]=NS.Builds.get(p,kind).total end
+    R.clear(); assert(not NS.Builds.wants(p,13965)); local steps=0
+    while not NS.Builds.step(p) do steps=steps+1; assert(steps<2000) end
+    for kind,n in pairs(kinds) do eq(NS.Builds.get(p,kind).total,n) end
+    assert(steps>5 and NS.Builds.wants(p,13965))
+    D.setup("DRUID","Alliance",60); M.class,M.dualWield="DRUID",D.dualWield("DRUID"); R.clear()
+end
 
 -- One hand and off hand together against two-handed weapons, and shields for tanks.
 do
@@ -308,7 +376,7 @@ assert(not M.needsPoints(resto,"Wildheart Raiment",2,wild.bonuses[2]) and M.need
 local prism=D.any(278304)
 eq(M.score(prism.effect,NS.specs.MAGE[3]),6.77*1.45); eq(M.score(prism.effect,NS.specs.WARRIOR[1]),0)
 eq(M.score(D.any(17068).effect,NS.specs.WARRIOR[1]),4.67*3.3); assert(not D.any(17068).unknown)
-assert(D.any(278990).unknown and not D.any(278990).effect,"works against demons only")
+assert(not D.any(278990).unknown and not D.any(278990).effect and D.any(278990).note=="Its effect works on Demons only")
 resto.weights.spirit=2; eq(sum().bonus,106); resto.weights.spirit=1.5
 resto.plan["Ring 1"]=275983
 assert(not M.evaluate(view(),"Ring 2",275979).valid)

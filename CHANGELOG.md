@@ -9,6 +9,14 @@
 - Items with a higher score that would not help you, because they break a set, are listed last with the points you would lose.
 - New BiS page with three outfits: your best total with set bonuses, the best with the complete T1 set, and the best items by raw stats. The first is the 100% your gear is measured against.
 - The window shows what you wear. Items can no longer be tried on.
+- Trinket effects are now measured with the wowsims/forever simulator for all 20 damage specializations. Heart of Wyrmthalak, Darkmoon Card: Maelstrom, Highborne Research Tablet and others take the places they deserve. Your own points still replace the measured value, and "Effect DPS" on the Weights page sets what 1 DPS is worth.
+- Hit and expertise count less in item lists and tooltips for specializations whose best gear reaches the cap anyway.
+- Points for hit and expertise stop at their cap: 8% hit for weapons (more counts half with two weapons), 17% for spells, 6.5% expertise, 14% for tanks. The outfits on the BiS page are chosen with the caps in mind.
+- Gear over a cap shows how many points it loses as a red minus next to the total and on the item. Hover it to see why.
+- The addon has its own minimap icon.
+- Fixed trinkets and other items whose critical strike or hit chance was not read, such as Blackhand's Breadth, Eye of the Beast and Trueaim Gauntlets.
+- Bonuses that only work against some creatures or in some places are shown as "Not counted". Effects that need you to be struck count for tanks only. Effects without use in a raid no longer ask for points.
+- Hunters are no longer offered thrown weapons, Shamans no second weapon, and nobody a fishing pole or a quest reward of the other faction.
 - A two-handed weapon is compared with the best one-handed weapon and off hand together, in both directions. Protection Warriors and Paladins are only offered one-handed weapons and shields.
 - A thin bar under each slot shows how close your item is to the best one.
 - Sets lists only the sets for the role of the profile: no tank or feral sets for Resto Druid.

@@ -25,6 +25,14 @@ class Effects:
             rows = [line for line in rest.split("\n") if line.strip().startswith("{ID:")]
             self.spells[int(m[1])] = (head, rows, "VersusBonus" in rest)
 
+    def descriptions(self, item):
+        """The effects of an item as the game describes them; numbers that depend on the character are left out."""
+        def flat(x):
+            return x if isinstance(x, str) else "".join(map(flat, x)) if isinstance(x, list) else "#"
+
+        spells = [e[1] for e in self.items.get(str(item["id"]), {}).get("e", [])]
+        return [t for s in spells if (t := " ".join(map(flat, self.texts.get(str(s), {}).get("d") or [])))]
+
     def seated(self, spell):
         """Whether it is a drink or food: nobody sits down in a fight."""
         return "remain seated" in json.dumps(self.texts.get(str(spell), {}).get("d", ""))

@@ -177,7 +177,7 @@ local function describe(tip,data)
         sets=change and U.setChange(change)
         if change and change.with then sets=(sets and sets.." · " or "").."With "..U.itemName(change.with) end
         card.score:SetText(NS.score(rate.score))
-        if item.unknown and not p.adjustments[item.id] then
+        if M.unvalued(item,p) and not p.adjustments[item.id] then
             card.delta:SetText("effect not counted"); card.delta:SetTextColor(unpack(C.muted))
         else
             card.delta:SetText(delta and string.format("%+.0f",delta) or slot and "equipped" or "")
@@ -260,6 +260,11 @@ local function refreshCharacter()
             GameTooltip:AddLine(active.name)
             GameTooltip:AddDoubleLine("Items",NS.score(total.raw),1,1,1,1,0.5,0)
             GameTooltip:AddDoubleLine("Set bonuses",NS.score(total.bonus),1,1,1,1,0.5,0)
+            local shown,dual=M.class,M.dualWield
+            M.class=active.class; M.dualWield=D.dualWield(M.class)
+            local _,reasons=M.excess(M.view(active,equip))
+            M.class,M.dualWield=shown,dual
+            for _,line in ipairs(reasons) do GameTooltip:AddLine(line,1,0.42,0.38,true) end
             if equip.missing>0 then GameTooltip:AddLine(equip.missing.." item(s) could not be read",1,0.25,0.2) end
             GameTooltip:Show()
         end)
@@ -281,7 +286,7 @@ local function createMinimapButton()
     b:SetFrameLevel(Minimap:GetFrameLevel()+8)
     local icon=b:CreateTexture(nil,"ARTWORK")
     icon:SetSize(20,20); icon:SetPoint("CENTER")
-    icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
+    icon:SetTexture("Interface\\AddOns\\ForeverBiSPlanner\\Media\\Logo")
     local border=b:CreateTexture(nil,"OVERLAY")
     border:SetSize(54,54); border:SetPoint("TOPLEFT",0,0)
     border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")

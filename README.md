@@ -38,7 +38,15 @@ Your own points for an effect or a set bonus replace its calculated value.
 
 A two-handed weapon competes with the best one-handed weapon and off hand together. While you hold one, every one-handed weapon and off hand is listed with the best other half. Protection Warriors and Paladins need a shield, so two-handed weapons are not offered to them.
 
-An item's own score never includes set bonuses, but gains do. Scores are only comparable within one profile.
+Hit and expertise are worth nothing beyond their cap against a raid boss (level 63, from wowsims/forever): 8% hit for melee and ranged attacks, 17% for spells, 6.5% expertise, and 14% for tanks. With two weapons hit up to 27% still helps automatic attacks and counts half, which is an estimate. Hit from talents and racial bonuses is not known to the addon, so with those you need less from gear.
+
+In lists and tooltips an item is worth less for its hit or expertise if the best gear of the specialization reaches the cap anyway. A Marksmanship Hunter gets 60% of the weight, for example. The shares are in `Specs.lua`.
+
+Trinket effects of damage specializations are measured with the wowsims/forever simulator: the trinket is worn alone, without its own stats, in a three minute fight against one level 63 boss, with the gear and rotation the simulator starts with (`tools/sim_trinkets.py`). Its stats are scored with your weights. Effects that can be used only once in half an hour or less often are not counted. For healers and tanks effects are calculated from the spell data.
+
+Bonuses against one creature type or in certain places are shown as *Not counted*.
+
+An item's own score never includes set bonuses or caps, but gains and totals do. Scores are only comparable within one profile.
 
 ## Limits
 

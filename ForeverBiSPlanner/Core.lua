@@ -52,12 +52,47 @@ function M.score(stats,p)
     return total
 end
 local dpsWeight={["Off hand"]="offhandDps",Relic="rangedDps"}
+-- The DPS that the simulator measured for a trinket's effect with this specialization, or nil if it did not run one.
+function M.simulated(item,p)
+    if p.sim and item.slot=="Trinket" then return item.sim and item.sim[p.sim] or not item.unknown and 0 or nil end
+end
+-- What an effect is worth without a number from the user. Only tanks are struck in a fight.
+function M.calculated(item,p)
+    local dps=M.simulated(item,p)
+    if dps then return dps*(p.weights.effectDamage or 0) end
+    return item.struck and p.role and p.role~="TANK" and 0 or M.score(item.effect,p)
+end
 -- The user's number for an effect replaces the calculated one.
-function M.effectScore(item,p) return p.adjustments[item.id] or M.score(item.effect,p) end
+function M.effectScore(item,p) return p.adjustments[item.id] or M.calculated(item,p) end
+-- Nobody could turn the effect into a number, neither the database nor the simulator.
+function M.unvalued(item,p) return item.unknown and not M.simulated(item,p) or false end
+-- Hit and expertise stop helping once nothing misses, in percent against a raid boss (level 63), from
+-- wowsims/forever. With two weapons hit goes on helping the automatic attacks up to 27%; that counts half.
+-- Talents and racial bonuses that give hit lower what gear needs, but the addon does not know them.
+local CAPS={RANGED={hit=8},MELEE={hit=8,expertise=6.5},TANK={hit=8,expertise=14},CASTER={hit=17},HEALER={hit=17}}
+local TWO_WEAPONS=27
+M.capped={hit={"hit","meleeHit","rangedHit","spellHit"},expertise={"expertise"}}
+function M.cap(p,stat) return p.role and CAPS[p.role][stat] end
+local function sumOf(stats,keys,p)
+    local n=0
+    for _,key in ipairs(keys) do
+        local rule=restricted[key]
+        if stats and stats[key] and (not rule or rule[2][p.role]) then n=n+stats[key] end
+    end
+    return n
+end
 function M.itemScore(item,p,slot)
     if not item or not item.stats then return nil end
     local dps=(item.dps or 0)*(p.weights[dpsWeight[slot or item.slot] or "weaponDps"] or 0)
     return M.score(item.stats,p)+M.effectScore(item,p)+dps
+end
+-- What an item is worth when it is ranked among others: points for a stat with a cap count less, see Specs.lua.
+function M.rankScore(item,p,slot)
+    local score=M.itemScore(item,p,slot)
+    for stat,price in pairs(score and p.price or {}) do
+        score=score-sumOf(item.stats,M.capped[stat],p)*(p.weights[stat] or 0)*(1-price)
+    end
+    return score
 end
 function M.group(slot)
     for _,s in ipairs(M.slots) do if s[1]==slot then return s[3] or s[1] end end
@@ -65,11 +100,14 @@ end
 function M.fits(item,slot)
     return item.slot==M.group(slot) or (slot=="Off hand" and item.oneHand and M.dualWield) or false
 end
--- Tanks that can use a shield need one: no two-handed weapon, and nothing else in the off hand.
+-- Tanks that can use a shield need one: no two-handed weapon, and nothing else in the off hand. Hunters cannot
+-- shoot with thrown weapons. Returns false and the reason if an item does not suit.
 local SHIELD_TANK={WARRIOR=true,PALADIN=true}
 function M.suits(p,item,slot,class)
+    if p.role=="RANGED" and item.thrown then return false,"You cannot shoot with it" end
     if p.role~="TANK" or not SHIELD_TANK[class or M.class or ""] then return true end
-    return not item.twoHand and ((slot or item.slot)~="Off hand" or item.shield==true)
+    if item.twoHand or (slot or item.slot)=="Off hand" and not item.shield then return false,"Tanks need a shield" end
+    return true
 end
 -- The sets of the player's class.
 function M.eachSet(fn)
@@ -109,6 +147,7 @@ function M.total(p,plan)
     plan=plan or p.plan
     local out={raw=0,bonus=0,total=0,unknown=0,counts={},active={},invalid={}}
     local seen,groups={},{}
+    local have,weapons={hit=0,expertise=0},0
     for slot,id in pairs(plan) do
         local item=id and p.items[id]
         if not id then -- An emptied slot.
@@ -117,6 +156,8 @@ function M.total(p,plan)
         else
             local value=M.itemScore(item,p,slot)
             if value then out.raw=out.raw+value else out.unknown=out.unknown+1 end
+            for stat,keys in pairs(M.capped) do have[stat]=have[stat]+sumOf(item.stats,keys,p) end
+            if (slot=="Main hand" or slot=="Off hand") and (item.dps or 0)>0 then weapons=weapons+1 end
             if item.unique and seen[id] then out.invalid[#out.invalid+1]="Duplicate unique item: "..item.name end
             if item.uniqueGroup then
                 if groups[item.uniqueGroup] then out.invalid[#out.invalid+1]="Unique-equipped conflict: "..item.uniqueGroup end
@@ -134,6 +175,9 @@ function M.total(p,plan)
             if count>=threshold then
                 local value=M.bonusValue(p,key,threshold,rule)
                 out.bonus=out.bonus+value
+                if not (p.setPoints[key] and p.setPoints[key][threshold]) then
+                    for stat,keys in pairs(M.capped) do have[stat]=have[stat]+sumOf(rule.stats,keys,p) end
+                end
                 out.active[#out.active+1]={set=key,threshold=threshold,points=value,
                     open=M.needsPoints(p,key,threshold,rule)}
             end
@@ -143,7 +187,38 @@ function M.total(p,plan)
     if main and main.twoHand and plan["Off hand"] then
         out.invalid[#out.invalid+1]="Two-handed weapon conflicts with off hand"
     end
-    out.total=out.raw+out.bonus; return out
+    -- What is over a cap is taken off again.
+    out.have,out.over,out.loss,out.wasted=have,{},{},0
+    for stat,n in pairs(have) do
+        local cap,w=M.cap(p,stat),p.weights[stat]
+        if cap and M.finite(w) and w>0 and n>cap then
+            local over=n-cap
+            if stat=="hit" and weapons==2 and p.role~="CASTER" and p.role~="HEALER" then
+                over=math.max(0,n-TWO_WEAPONS)+(math.min(n,TWO_WEAPONS)-cap)*0.5
+            end
+            out.over[stat],out.loss[stat]=over,over*w; out.wasted=out.wasted+over*w
+        end
+    end
+    out.total=out.raw+out.bonus-out.wasted; return out
+end
+-- Why points are taken off: one line for each stat over its cap, and the points. With a slot, only what the item in
+-- it adds to the excess. Points under 0.5 are not worth a word.
+function M.excess(p,plan,slot)
+    local now,lines,points=M.total(p,plan),{},0
+    local without
+    if slot then
+        local rest=M.copy(plan or p.plan); rest[slot]=nil
+        without=M.total(p,rest)
+    end
+    for _,stat in ipairs({"hit","expertise"}) do
+        local lost=(now.loss[stat] or 0)-(without and without.loss[stat] or 0)
+        if lost>=0.5 then
+            points=points+lost
+            lines[#lines+1]=string.format("%s is over the cap: %.1f%%%s, and %g%% is enough. -%.0f points",
+                stat=="hit" and "Hit" or "Expertise",now.have[stat],slot and " with this item" or "",M.cap(p,stat),lost)
+        end
+    end
+    return points,lines
 end
 -- The bonuses that are active in one result and not in the other, or nil.
 local function missing(from,other)
@@ -171,7 +246,7 @@ function M.evaluate(p,slot,id,also)
 end
 -- Equipped gear, {items=,plan={[slot]=item ID}}, as a profile sees it.
 function M.view(p,equip)
-    return {profile=p,weights=p.weights,role=p.role,adjustments=p.adjustments,setPoints=p.setPoints,plan=equip.plan,
+    return {profile=p,weights=p.weights,role=p.role,sim=p.sim,price=p.price,adjustments=p.adjustments,setPoints=p.setPoints,plan=equip.plan,
         items=setmetatable({},{__index=function(_,id) return equip.items[id] or NS.Data.get(id) end})}
 end
 
@@ -180,10 +255,16 @@ end
 local function template(class,name)
     for _,spec in ipairs(NS.specs[class] or {}) do if spec.name==name then return spec end end
 end
+-- What a profile takes from its specialization besides the weights: see Specs.lua.
+local function link(p)
+    local spec=p.base and template(p.class,p.base)
+    p.sim,p.price=spec and spec.sim,spec and spec.price
+    return spec
+end
 local function fill(p)
     p.weights=p.weights or {}
     -- A stat that is new in this version starts with the value of the profile's specialization.
-    local spec=p.base and template(p.class,p.base)
+    local spec=link(p)
     if spec and p.weights.effectDamage==nil and next(p.weights) then p.weights.effectDamage=spec.weights.effectDamage end
     for _,s in ipairs(M.stats) do if not M.finite(p.weights[s[1]]) then p.weights[s[1]]=0 end end
     p.items=p.items or {}; p.plan=p.plan or {}; p.adjustments=p.adjustments or {}; p.setPoints=p.setPoints or {}
@@ -323,7 +404,7 @@ function M.seed(db,class)
                 source=spec.source or "WoWSims Forever",weights=M.copy(spec.weights)}
         end
         local p=db.profiles[key]
-        if p then p.order,p.base=i/10,spec.name end
+        if p then p.order,p.base=i/10,spec.name; link(p) end
     end
 end
 -- A profile belongs to its class, and to the character that made it for another class.

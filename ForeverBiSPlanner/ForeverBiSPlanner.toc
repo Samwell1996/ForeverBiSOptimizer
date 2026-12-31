@@ -1,7 +1,8 @@
 ## Interface: 16001
 ## Title: Forever BiS Planner
 ## Notes: Item scores, upgrades and set bonuses by your own stat weights.
-## Version: 0.3.0-beta2
+## IconTexture: Interface\AddOns\ForeverBiSPlanner\Media\Logo
+## Version: 0.3.0-beta3
 ## SavedVariables: ForeverBiSPlannerDB
 Core.lua
 Specs.lua

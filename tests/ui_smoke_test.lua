@@ -197,6 +197,21 @@ for _,row in ipairs(U.pages.Sets.list.rows) do if row.shown then
 end end
 click(U.doll.slots.Head); assert(U.tab=="Gear" and U.slot=="Head","a slot leads back to Gear")
 if class~="DRUID" then
+    -- Too much hit: a red minus next to the sum and on the item, with the reason when hovered.
+    if class=="HUNTER" then
+        local mine,before=select(2,NS.profile()),{}
+        for slot,item in pairs(worn) do before[slot]=item end
+        click(named("Marksmanship"))
+        local ids={Head=1,Neck=2,Shoulders=3,Chest=5,Waist=6,Legs=7,Feet=8,Wrists=9,Hands=10,["Ring 1"]=11,["Ring 2"]=12,["Trinket 1"]=13,["Trinket 2"]=14,Back=15,["Main hand"]=16,Relic=18}
+        for slot,id in pairs(NS.Builds.get(NS.profile(),"raw").plan) do if ids[slot] then worn[ids[slot]]=id end end
+        fire("PLAYER_EQUIPMENT_CHANGED"); click(U.doll.slots["Ring 2"])
+        assert(U.doll.over.text:find("^%-%d+$") and g.card.over.text:find("^%-%d+$"),"over the cap")
+        U.doll.sum.scripts.OnEnter(U.doll.sum); assert(GameTooltip.lines[1]:find("^Hit is over the cap: "))
+        dump("over")
+        for _,id in pairs(ids) do worn[id]=before[id] end
+        fire("PLAYER_EQUIPMENT_CHANGED"); click(U.doll.slots.Head); assert(U.doll.over.text=="" and g.card.over.text=="")
+        click(named("Mine")); assert(select(2,NS.profile())==mine)
+    end
     -- A specialization keeps one profile: the ready one can go only while there is an own one. Any can be renamed.
     local count,first=#NS.specs[class],NS.specs[class][1].name
     click(U.profiles[2],"RightButton"); assert(U.prompt.shown and not U.prompt.delete.shown); click(U.prompt.cancel)

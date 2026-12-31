@@ -48,3 +48,19 @@ draw.polygon([(half, 0), (half + wide, half), (half, 32 * SCALE - 1), (half - wi
 colors = Image.new("RGB", mask.size, (255, 138, 31))
 ImageDraw.Draw(colors).rectangle((0, 0, 32 * SCALE, half), fill=(255, 192, 122))
 save("Points", mask, colors)
+# The addon's own icon, for the minimap: the gem of the points, cut in facets, on a dark disc.
+mask, draw = canvas(64)
+draw.ellipse((0, 0, 64 * SCALE - 1, 64 * SCALE - 1), fill=255)
+colors = Image.new("RGB", mask.size, (24, 20, 32))
+draw = ImageDraw.Draw(colors)
+glow = Image.new("L", mask.size, 0)
+ImageDraw.Draw(glow).ellipse((14 * SCALE, 14 * SCALE, 50 * SCALE, 50 * SCALE), fill=150)
+colors.paste((150, 62, 8), mask=glow.filter(ImageFilter.GaussianBlur(9 * SCALE)))
+at = lambda *points: [(x * SCALE, y * SCALE) for x, y in points]
+top, bottom, left, right, inner = (32, 6), (32, 58), (10, 27), (54, 27), ((22, 27), (42, 27))
+for points, color in (
+    ((top, left, inner[0]), (255, 176, 92)), ((top, inner[0], inner[1]), (255, 226, 178)), ((top, inner[1], right), (255, 158, 62)),
+    ((bottom, left, inner[0]), (232, 104, 14)), ((bottom, inner[0], inner[1]), (255, 142, 36)), ((bottom, inner[1], right), (190, 74, 6)),
+):
+    draw.polygon(at(*points), fill=color)
+save("Logo", mask, colors)

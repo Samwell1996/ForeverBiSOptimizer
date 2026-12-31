@@ -25,7 +25,7 @@ function R.list(p,group)
     if lists[group] then return lists[group] end
     local rows,slot={},slotOf(group)
     for _,item in ipairs(D.pool(slot)) do
-        if (slot=="Off hand" or R.group(item)==group) and M.suits(p,item,slot) then rows[#rows+1]={item=item,score=M.itemScore(item,p,slot)} end
+        if (slot=="Off hand" or R.group(item)==group) and M.suits(p,item,slot) then rows[#rows+1]={item=item,score=M.rankScore(item,p,slot)} end
     end
     table.sort(rows,function(a,b)
         if a.score~=b.score then return a.score>b.score end
@@ -53,7 +53,7 @@ end
 function R.rate(p,item,slot)
     local group=slot=="Off hand" and slot or R.group(item)
     local rows=R.list(p,group)
-    local score=M.itemScore(item,p,slot or slotOf(group))
+    local score=M.rankScore(item,p,slot or slotOf(group))
     if not score then return end
     local place=1
     for _,row in ipairs(rows) do
@@ -95,11 +95,12 @@ function R.evaluate(q,slot,item)
 end
 -- What would raise the total the most in a slot, set bonuses included. After that come the items that have a
 -- higher place than the one in the slot but would not help: they break a set, or are worn in the other slot (why).
-function R.upgrades(p,q,slot)
+function R.upgrades(p,q,slot,most)
+    local depth=most or TRY
     local out,seen={},{}
     local counts=M.total(q).counts
     local own=q.plan[slot] and q.items[q.plan[slot]]
-    local mark=own and M.itemScore(own,p,slot)
+    local mark=own and M.rankScore(own,p,slot)
     local worn={}
     for _,id in pairs(q.plan) do worn[id]=true end
     local function try(row)
@@ -117,11 +118,11 @@ function R.upgrades(p,q,slot)
     local groups=slot=="Main hand" and {"One-hand","Two-hand"} or {slot=="Off hand" and slot or M.group(slot)}
     for _,group in ipairs(groups) do
         local rows=R.list(p,group)
-        for i=1,math.min(TRY,#rows) do try(rows[i]) end
+        for i=1,math.min(depth,#rows) do try(rows[i]) end
         -- A weaker piece can still win by completing a set.
         M.eachSet(function(key,set)
             if (counts[key] or 0)>0 then
-                for i=TRY+1,#rows do if set.members[rows[i].item.id] then try(rows[i]) end end
+                for i=depth+1,#rows do if set.members[rows[i].item.id] then try(rows[i]) end end
             end
         end)
     end
@@ -150,17 +151,18 @@ end
 function R.parts(p,item,slot)
     local labels={spellCrit="Crit %",meleeCrit="Crit %",rangedCrit="Crit %",spellHit="Hit %",meleeHit="Hit %",rangedHit="Hit %"}
     for _,s in ipairs(M.stats) do labels[s[1]]=s[2] end
-    local out,rest={},M.itemScore(item,p,slot)
+    local out,rest={},M.rankScore(item,p,slot)
     local function add(text,points)
         rest=rest-points
         if math.abs(points)>=0.05 then out[#out+1]={text,points} end
     end
     for key,n in pairs(item.stats) do
         local name,percent=(labels[key] or key):gsub(" %%$","")
-        add(string.format("%.4g",n)..(percent>0 and "% " or " ")..name,M.score({[key]=n},p))
+        add(string.format("%.4g",n)..(percent>0 and "% " or " ")..name,M.rankScore({slot=item.slot,stats={[key]=n}},p))
     end
     local effect=M.effectScore(item,p)
-    add(string.format(p.adjustments[item.id] and "Effect worth %.0f (yours)" or "Effect worth %.0f",effect),effect)
+    local dps=not p.adjustments[item.id] and M.simulated(item,p)
+    add(dps and string.format("Effect %.0f DPS",dps) or string.format(p.adjustments[item.id] and "Effect worth %.0f (yours)" or "Effect worth %.0f",effect),effect)
     add(string.format("%.4g DPS",item.dps or 0),rest)
     table.sort(out,function(a,b)
         if a[2]~=b[2] then return a[2]>b[2] end
@@ -188,7 +190,7 @@ local function top(class,spec,group)
             end
         end
     end
-    local p={weights=spec.weights,role=spec.role,adjustments={}}
+    local p={weights=spec.weights,role=spec.role,sim=spec.sim,price=spec.price,adjustments={}}
     local function insert(rows,item,score)
         if score>0 and (#rows<TOP or score>rows[#rows].score) then
             local at=#rows+1
@@ -198,7 +200,7 @@ local function top(class,spec,group)
     end
     local function collect(rows,from,slot)
         for _,item in ipairs(groups[from] or {}) do
-            if D.usable(item,class) and M.suits(p,item,slot,class) then insert(rows,item,M.itemScore(item,p,slot)) end
+            if D.usable(item,class) and M.suits(p,item,slot,class) then insert(rows,item,M.rankScore(item,p,slot)) end
         end
         return rows
     end
@@ -208,7 +210,7 @@ local function top(class,spec,group)
         local offs=collect({},"Off hand","Off hand")
         if D.dualWield(class) then
             for _,item in ipairs(groups["One-hand"] or {}) do
-                if item.oneHand and D.usable(item,class) and M.suits(p,item,"Off hand",class) then insert(offs,item,M.itemScore(item,p,"Off hand")) end
+                if item.oneHand and D.usable(item,class) and M.suits(p,item,"Off hand",class) then insert(offs,item,M.rankScore(item,p,"Off hand")) end
             end
         end
         local pair=bestPair(collect({},"One-hand","Main hand"),offs)

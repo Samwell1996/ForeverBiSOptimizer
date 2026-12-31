@@ -125,7 +125,17 @@ end
 local function notice(t) U.notice:SetText(t or "") end
 local function itemTooltip(owner,id)
     GameTooltip:SetOwner(owner,"ANCHOR_RIGHT")
-    GameTooltip:SetHyperlink("item:"..id); GameTooltip:Show()
+    GameTooltip:SetHyperlink("item:"..id)
+    -- Why the item gets fewer points here.
+    for _,line in ipairs(owner.reasons or {}) do GameTooltip:AddLine(line,1,0.42,0.38,true) end
+    GameTooltip:Show()
+end
+-- A red minus for points over a cap, and the reasons for the tooltip of its owner.
+local function showExcess(owner,label,p,plan,slot)
+    local points,lines=0,nil
+    if p then points,lines=M.excess(p,plan,slot) end
+    owner.reasons=lines
+    label:SetText(points>=0.5 and string.format("-%.0f",points) or "")
 end
 local function hint(owner,t)
     GameTooltip:SetOwner(owner,"ANCHOR_BOTTOM"); GameTooltip:AddLine(t,1,1,1); GameTooltip:Show()
@@ -244,7 +254,11 @@ local function buildDoll(parent)
     d.sum=sum
     d.total=text(sum,22,C.sum,nil,"RIGHT",true); d.total:SetPoint("TOPRIGHT",0,-2)
     diamond(sum,20):SetPoint("RIGHT",d.total,"LEFT",-5,0)
+    sum:EnableMouse(true)
+    sum:SetScript("OnEnter",function(self) if self.reasons and self.reasons[1] then hint(self,table.concat(self.reasons,"\n")) end end)
+    sum:SetScript("OnLeave",hideTooltip)
     d.change=text(sum,13,C.green,nil,"RIGHT",true); d.change:SetPoint("TOPRIGHT",0,-31)
+    d.over=text(sum,13,C.red,nil,"RIGHT",true); d.over:SetPoint("TOPRIGHT",0,-31)
     return d
 end
 local function shareColor(n) return n>=0.9 and C.green or n>=0.6 and C.orange or C.red end
@@ -268,7 +282,25 @@ local function setPieces(set,p)
     return out
 end
 -- The outfit chosen on the BiS page while that page is open.
-local function shownBuild(p) return U.tab=="BiS" and B.get(p,U.build) or nil end
+local function shownBuild(p) return U.tab=="BiS" and B.ready(p,U.build) and B.get(p,U.build) or nil end
+-- Work out the outfits of the shown profile step by step, then show them.
+local working=false
+local function workOut()
+    if working then return end
+    working=true
+    local function step()
+        local p=U.frame:IsShown() and NS.profile()
+        if not p or B.step(p) then
+            working=false
+            if p then U.refresh(true) end
+        else C_Timer.After(0.01,step) end
+    end
+    C_Timer.After(0.01,step)
+end
+local function outfitsReady(p)
+    for _,kind in ipairs(B.kinds) do if not B.ready(p,kind) then return false end end
+    return true
+end
 -- The model wears what the character wears, the selected set or the chosen outfit.
 function U.dress()
     local model,p=U.doll.model,NS.profile()
@@ -311,7 +343,7 @@ local function refreshDoll(p,q,scored)
         b.select:SetShown(U.tab=="Gear" and scored and U.slot==name); tint(b.select,C.accent)
         b:SetAlpha(U.tab=="Sets" and not id and 0.3 or 1)
         local item=id and scored and (build and build.items[id] or q.items[id])
-        local score=item and M.itemScore(item,p,name)
+        local score=item and M.rankScore(item,p,name)
         b.score:SetText(score and NS.score(score) or "")
         local rate=item and U.tab~="Sets" and not build and R.rate(p,item,name)
         -- Not while weights are typed: working out the outfits takes a moment.
@@ -353,6 +385,7 @@ local function buildGear(panel)
     card.fill.bar=shape(card.fill,"Fill4",C.accent)
     card.parts=oneLine(text(card,12,C.soft,430)); card.parts:SetPoint("TOPLEFT",card.sub,"BOTTOMLEFT",0,-5)
     card.score=text(card,22,C.score,nil,"RIGHT",true); card.score:SetPoint("TOPRIGHT",-16,-12)
+    card.over=text(card,13,C.red,nil,"RIGHT",true); card.over:SetPoint("TOPRIGHT",card.score,"BOTTOMRIGHT",0,-2)
     card.empty=text(card,14,C.muted); card.empty:SetPoint("CENTER")
     card.points=number(card,64,30,function(n,cleared)
         if card.item then NS.profile().adjustments[card.item]=not cleared and n or nil end
@@ -371,7 +404,8 @@ local function buildGear(panel)
         row.stats=oneLine(text(row,12,C.soft,430)); row.stats:SetPoint("TOPLEFT",row.name,"BOTTOMLEFT",0,-3)
         row.sub:SetPoint("TOPLEFT",row.stats,"BOTTOMLEFT",0,-3); row.sub:SetWidth(430)
         row.delta=text(row,17,C.green,80,"RIGHT",true); row.delta:SetPoint("TOPRIGHT",-14,-12)
-        row.score=text(row,12,C.score,60,"RIGHT",true); row.score:SetPoint("BOTTOMRIGHT",-14,13)
+        row.score=text(row,12,C.score,nil,"RIGHT",true); row.score:SetPoint("BOTTOMRIGHT",-14,13)
+        row.over=text(row,12,C.red,nil,"RIGHT",true); row.over:SetPoint("RIGHT",row.score,"LEFT",-6,0)
         return row
     end)
     g.list:SetPoint("TOPLEFT",0,-191)
@@ -409,11 +443,12 @@ local function drawCard(p,q,full)
     for _,key in ipairs({"place","name","sub","parts","score"}) do card[key]:SetShown(item~=nil) end
     if full then card.item=id end
     -- Effects that cannot be turned into stats need the user's own value.
-    local ask=item and (item.unknown or p.adjustments[id] or M.group(U.slot)=="Trinket") and true or false
+    local ask=item and (M.unvalued(item,p) or p.adjustments[id] or M.group(U.slot)=="Trinket") and true or false
     card.points:SetShown(ask); card.pointsLabel:SetShown(ask)
-    if full and ask then card.points:SetValue(p.adjustments[id],not item.unknown and M.score(item.effect,p) or nil) end
+    if full and ask then card.points:SetValue(p.adjustments[id],not M.unvalued(item,p) and M.calculated(item,p) or nil) end
     card.parts:SetWidth(ask and 285 or 430)
     card.gap:SetShown(rate~=nil)
+    showExcess(card,card.over,item and p.weights and q,q.plan,U.slot)
     if not item then card.square.item=nil; return end
     if rate then
         -- With set bonuses the best item for you can be one that is not the best by itself.
@@ -425,9 +460,9 @@ local function drawCard(p,q,full)
     end
     card.square:SetItem(id)
     card.place:SetText(rate and rate.place or ""); card.name:SetText(itemName(item)); card.name:SetTextColor(nameColor(id))
-    card.sub:SetText("Equipped"..(item.source and " · "..pretty(item.source) or ""))
+    card.sub:SetText("Equipped"..(item.note and " · Not counted: "..item.note or "")..(item.source and " · "..pretty(item.source) or ""))
     card.score:SetText(rate and NS.score(rate.score) or "?")
-    local note=item.unknown and not p.adjustments[id] and "|cffffb25eIts effect needs your points|r · " or ""
+    local note=M.unvalued(item,p) and not p.adjustments[id] and "|cffffb25eIts effect needs your points|r · " or ""
     card.parts:SetText(note..(rate and statLine(p,item,U.slot) or ""))
 end
 -- "Breaks 4-, 5-set -26" for an item that changes which set bonuses are active, or nil.
@@ -449,7 +484,7 @@ local function searchRows(p,query)
         if item then rows[1]={item=item,at=1} else notice(err) end
     elseif #query>=2 then rows=D.search(query) end
     for _,row in ipairs(rows) do
-        row.score=M.itemScore(row.item,p) or 0
+        row.score=M.rankScore(row.item,p) or 0
     end
     table.sort(rows,function(a,b)
         if (a.at==1)~=(b.at==1) then return a.at==1 end
@@ -484,7 +519,8 @@ local function drawGear(p,q,full)
         if not e.delta then
             local result=R.evaluate(q,slot,item)
             e.delta,e.lost,e.gained,e.with,e.why=result.delta,result.lost,result.gained,result.with,result.result.invalid[1]
-            if not M.suits(p,item,slot) then e.why="Tanks need a shield"; e.delta=0 end
+            local suits,reason=M.suits(p,item,slot)
+            if not suits then e.why,e.unsuited=reason,true; e.delta=0 end
         end
         local rate=R.rate(p,item,slot)
         row.square:SetItem(item.id); row.place:SetText(rate and rate.place or "")
@@ -493,9 +529,10 @@ local function drawGear(p,q,full)
         if searching then sub[1]=slotName(M.group(slot)) end
         sub[#sub+1]=U.setChange(e)
         if e.with then sub[#sub+1]="With "..itemName(e.with) end
-        if searching and e.why=="Tanks need a shield" then sub[#sub+1]=e.why end
+        if e.unsuited then sub[#sub+1]=e.why end
+        if item.note then sub[#sub+1]="Not counted: "..item.note end
         if not searching and e.why then sub[#sub+1]="Already equipped" end
-        if item.unknown and not p.adjustments[item.id] then sub[#sub+1]="|cffffb25eEffect not counted|r" end
+        if M.unvalued(item,p) and not p.adjustments[item.id] then sub[#sub+1]="|cffffb25eEffect not counted|r" end
         if U.bags and U.bags[item.id] then sub[#sub+1]="|cff6fdc6aIn your bags|r"
         elseif item.source then sub[#sub+1]=pretty(item.source) end
         row.sub:SetText(table.concat(sub," · ")); row.stats:SetText(statLine(p,item,slot))
@@ -503,6 +540,8 @@ local function drawGear(p,q,full)
         row.delta:SetText((q.plan[slot]==item.id or e.why) and "" or string.format("%+.0f",d))
         row.delta:SetTextColor(unpack(d>0.05 and C.green or d<-0.05 and C.red or C.muted))
         row.score:SetText(NS.score(e.score))
+        local worn=q.plan[slot]==item.id
+        showExcess(row,row.over,not e.why and q,not e.why and (worn and q.plan or R.evaluate(q,slot,item).plan),slot)
     end)
 end
 
@@ -642,6 +681,7 @@ local function buildBis(panel)
         b.share=text(b,14,C.white,nil,"RIGHT",true); b.share:SetPoint("BOTTOMRIGHT",-16,14)
         s.cards[kind]=b
     end
+    s.wait=text(s,14,C.muted,PANEL,"CENTER"); s.wait:SetPoint("TOP",0,-220); s.wait:SetText("Comparing outfits…")
     s.about=text(s,12,C.muted,PANEL); s.about:SetPoint("TOPLEFT",0,-88)
     s.yours=text(s,13,C.soft,nil,"LEFT",true); s.yours:SetPoint("TOPLEFT",0,-126)
     s.share=text(s,13,C.white,nil,"RIGHT",true); s.share:SetPoint("TOPRIGHT",0,-126)
@@ -662,6 +702,11 @@ local function buildBis(panel)
 end
 local function drawBis(p,q,total)
     local s=U.pages.BiS
+    local ready=outfitsReady(p)
+    s.wait:SetShown(not ready)
+    for _,part in ipairs({s.about,s.yours,s.share,s.track,s.list}) do part:SetShown(ready) end
+    for _,b in pairs(s.cards) do b:SetShown(ready) end
+    if not ready then return end
     if not B.get(p,U.build) then U.build="best" end
     for kind,b in pairs(s.cards) do
         local build=B.get(p,kind)
@@ -683,6 +728,12 @@ local function drawBis(p,q,total)
         for _,a in ipairs(build.active) do if a.open and a.set==build.set then open[#open+1]=a.threshold end end
         if open[1] then about[#about+1]="|cffffb25eIts "..table.concat(open," and ").."-piece bonus has no points yet, see Sets.|r" end
     end
+    for _,stat in ipairs({"hit","expertise"}) do
+        local cap=M.cap(p,stat)
+        if cap and (p.weights[stat] or 0)>0 and build.have[stat]>0 then
+            about[#about+1]=string.format("%s %.1f%% (cap %g%%).",stat=="hit" and "Hit" or "Expertise",build.have[stat],cap)
+        end
+    end
     s.about:SetText(table.concat(about," "))
     local rows,have={},0
     for _,entry in ipairs(M.slots) do
@@ -703,7 +754,7 @@ local function drawBis(p,q,total)
         M.eachSet(function(key,other) if other.members[item.id] then set=key end end)
         local source=U.bags and U.bags[item.id] and "|cff6fdc6aIn your bags|r" or item.source and pretty(item.source)
         row.sub:SetText(slotName(e.slot)..(set and " · "..set or "")..(source and " · "..source or ""))
-        row.score:SetText(NS.score(M.itemScore(item,p,e.slot)))
+        row.score:SetText(NS.score(M.rankScore(item,p,e.slot)))
         row.state:SetText(e.worn and "Equipped" or ""); row.state:SetTextColor(unpack(C.green))
         row:SetScript("OnClick",function()
             U.tab="Gear"; U.slot=e.slot; U.offset.gear=0; hideTooltip(); notice()
@@ -907,17 +958,21 @@ local function refreshScores(full)
         elseif full then drawWeights(p) end
         U.doll.total:SetText(NS.score(total.total)..(equip.missing>0 and "*" or ""))
         U.doll.change:SetText("")
+        showExcess(U.doll.sum,U.doll.over,q,q.plan)
         local build=shownBuild(p)
         if build then
             -- The character on the left wears the outfit, so the sum is that of the outfit.
             local d=build.total-total.total
             U.doll.total:SetText(NS.score(build.total)); U.doll.change:SetText(math.abs(d)>0.5 and string.format("%+.0f",d) or "")
             U.doll.change:SetTextColor(unpack(d>0 and C.green or C.red))
+            showExcess(U.doll.sum,U.doll.over,q,build.plan)
+            U.doll.over:SetText("") -- the search has weighed it already; the reason stays in the tooltip
         end
         if #total.invalid>0 then notice(total.invalid[1]) end
     end
     refreshDoll(p,q,scored)
     if full then refreshModel(p,key,q.plan) end
+    if scored and (U.tab=="Gear" or U.tab=="BiS") and not outfitsReady(p) then workOut() end
     NS.refreshCharacter()
 end
 function U.refreshScores() refreshScores(false) end
