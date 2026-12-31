@@ -96,6 +96,13 @@ SET_EFFECTS = measured("set_dps.json")
 SOURCES = {
     276786: "Umbrinoth, fought with Sonya's Darkened Glaive - The Barrow Deeps",
 }
+CONDITIONAL_PROC_NOTES = {
+    11815: "increased proc chance against Dwarves",
+    13965: "extra critical strike chance against Orcs and Ogres",
+    22268: "extra spell damage against Dragonkin",
+    278229: "extra proc damage against Undead and mana gained from targets with mana",
+    278461: "extra proc damage against Dragonkin and Winged enemies",
+}
 LEFT_OUT = {4696}  # useless in a fight, never suggested
 SECONDS_PER_TRIGGER = 2  # assumed time between casts or hits, for "x% chance on ..." effects
 
@@ -267,10 +274,7 @@ for item in sorted(db["items"], key=lambda i: i["id"]):
         average.pop("mp5", None)
         unknown = True
         note = "mana regeneration while the on-use shield holds"
-    elif item["id"] == 278229:  # Soulrip Staff
-        note = "extra proc damage against Undead and mana gained from targets with mana"
-    elif item["id"] == 278461:  # Secare'alas, Edge of Shattering Skies
-        note = "extra proc damage against Dragonkin and Winged enemies"
+    note = CONDITIONAL_PROC_NOTES.get(item["id"], note)
     # Only who is hit in a fight gets these.
     if average and any(re.search(r"when struck", t) for t in texts):
         flags += "t"

@@ -1,5 +1,8 @@
 ## 0.3.0
 
+- Updated Mage and Rogue weapon and trinket effect scores using three-minute raid simulations on two gear sets per specialization. Blade of Eternal Darkness now uses a measured value for each Mage specialization. Frost also scores Draconic Infused Emblem, Darkmoon Card: Blue Dragon and Weakness Analyzer.
+- Item details show the extra proc benefits of Hand of Justice against Dwarves, Blackhand's Breadth against Orcs and Ogres, and Draconic Infused Emblem against Dragonkin.
+
 - Soulrip Staff now includes its measured proc damage for Arcane, Fire and Frost. Its extra damage against Undead and its mana return are situational.
 - Assassination now scores Felstriker and Secare'alas separately in each hand from the raid simulation. Secare'alas also shows its extra proc damage against Dragonkin and Winged enemies.
 - Mark of the Dragon Lord no longer ranks as a passive 22 MP5 ring. Its mana regeneration lasts while the on-use shield holds, so you can set its value for your encounters.

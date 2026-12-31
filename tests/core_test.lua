@@ -82,6 +82,9 @@ do
     end
     local arcane = NS.specs.MAGE[1]
     eq(Scoring.calculatedEffect(Database.any(272438), arcane, "Trinket 1"), 1.1 * arcane.weights.effectDamage)
+    local frost = Profiles.fromSpec(NS.specs.MAGE[3])
+    eq(Scoring.simulatedDps(Database.any(22268), frost, "Trinket 1"), 6.9)
+    eq(Scoring.simulatedDps(Database.any(17780), frost, "Main hand"), 9)
 
     local assassination = Profiles.fromSpec(NS.specs.ROGUE[1])
     local felstriker, secare = Database.any(12590), Database.any(278461)
@@ -475,7 +478,7 @@ do
     eq(Scoring.item(weapon(3.5), ret) - Scoring.item(weapon(2.5), ret), 70 * 5.65)
     -- Measured effects and set bonuses count for those the simulator knows, and points of the user still win.
     local combat = profile("ROGUE", 2)
-    eq(Scoring.effect(Database.any(17068), combat), 22.8 * 2.5)
+    eq(Scoring.effect(Database.any(17068), combat), 20.6 * 2.5)
     assert(Scoring.effect(Database.any(17067), combat) == 0, "a skeleton once in 15 minutes")
     local five = sets["Shadowcraft Armor"].bonuses[5]
     eq(SetBonuses.value(combat, "Shadowcraft Armor", 5, five), five.sim.ROGUE2 * 2.5)

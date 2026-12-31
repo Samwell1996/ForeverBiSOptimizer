@@ -7,7 +7,7 @@ NS.BuildStore = BuildStore
 
 local getMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
 -- Another version can have other items or another search. Raise SEARCH for a change within a version.
-local SEARCH = 4
+local SEARCH = 5
 local ADDON_VERSION = getMetadata and getMetadata("ForeverBiSPlanner", "Version") or ""
 
 local function addNumbers(out, numbers)
