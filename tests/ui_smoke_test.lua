@@ -264,7 +264,7 @@ GameTooltip.lines={}
 local card=hover(278940)
 assert(card.shown and card.score.text=="104" and card.delta.text:find("^%+%d") and #GameTooltip.lines==0,card.score.text)
 assert(card.rows[1].name.text=="Druid" and card.rows[1].icon.shown and card.rows[1].icon.texture:find("ClassIcon_DRUID") and not card.rows[1].place.shown)
-assert(card.rows[2].name.text=="Resto Druid" and card.rows[2].place.text:find("^#2 .+%(%d+%%%)") and not card.rows[2].icon.shown)
+assert(card.rows[2].name.text=="Resto" and card.rows[1].line.shown and not card.rows[2].line.shown and card.rows[2].place.text:find("^#2 .+%(%d+%%%)") and not card.rows[2].icon.shown)
 do
     -- Every class once, with at least one specialization below it.
     local seen,last={},nil

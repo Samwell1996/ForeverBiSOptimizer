@@ -82,7 +82,7 @@ end
 -- A card under the item tooltip: the user's score, and which specializations want the item.
 -- The tooltip itself, and what other addons add to it, stays untouched.
 local cards={}
-local GAP,ROW,ROWS=4,18,14 -- lines of the card: classes and their specializations
+local GAP,ROW,HEAD,ROWS=4,18,27,14 -- lines of the card: classes and their specializations
 local function place(card)
     local tip=card.tip
     local width,bottom=tip:GetWidth(),tip:GetBottom()
@@ -110,6 +110,8 @@ local function createCard(tip)
         row.icon=row:CreateTexture(nil,"ARTWORK"); row.icon:SetSize(16,16); row.icon:SetPoint("LEFT"); row.icon:SetTexCoord(0.07,0.93,0.07,0.93)
         row.place=U.text(row,13,C.white,nil,"RIGHT",true); row.place:SetPoint("RIGHT")
         row.name=U.text(row,12,C.white)
+        row.line=row:CreateTexture(nil,"ARTWORK"); row.line:SetHeight(1)
+        row.line:SetPoint("BOTTOMLEFT",0,3); row.line:SetPoint("BOTTOMRIGHT",0,3)
         card.rows[i]=row
     end
     card.wait=0
@@ -144,7 +146,12 @@ local function describe(tip,data)
         block[#block+1]={name=name,place=place,percent=percent}
     end
     local own=p and p.class or NS.class()
-    if rate and rate.place<=R.TOP then want(own,p.name,rate.place,rate.percent) end
+    if rate and rate.place<=R.TOP then
+        -- "Resto Druid" is "Resto" below "Druid".
+        local name,class=p.name,NS.UI.className(own)
+        if #name>#class+1 and name:sub(-#class-1)==" "..class then name=name:sub(1,-#class-2) end
+        want(own,name,rate.place,rate.percent)
+    end
     for _,mine in ipairs({true,false}) do
         for _,row in ipairs(rows) do
             if (row.class==own)==mine and not (rate and row.class==p.class and row.spec.name==p.base) then
@@ -178,16 +185,22 @@ local function describe(tip,data)
     end
     card.sets:SetShown(sets~=nil); card.sets:SetText(sets or "")
     local top=(rate and 34 or 8)+(sets and 23 or 0)
+    local y=top
     for i,row in ipairs(card.rows) do
         local entry=list[i]
         row:SetShown(entry~=nil)
         if entry then
-            row:SetPoint("TOPLEFT",12,-top-(i-1)*ROW); row:SetPoint("TOPRIGHT",-12,-top-(i-1)*ROW)
-            row.icon:SetShown(entry.class~=nil); row.place:SetShown(entry.class==nil)
-            row.name:ClearAllPoints(); row.name:SetPoint("LEFT",24,0)
+            local head=entry.class~=nil
+            if head and i>1 then y=y+4 end
+            row:SetPoint("TOPLEFT",12,-y); row:SetPoint("TOPRIGHT",-12,-y); row:SetHeight(head and HEAD or ROW)
+            y=y+(head and HEAD or ROW)
+            row.icon:SetShown(head); row.place:SetShown(not head); row.line:SetShown(head)
+            row.icon:ClearAllPoints(); row.icon:SetPoint("LEFT",0,head and 2 or 0)
+            row.name:ClearAllPoints(); row.name:SetPoint("LEFT",head and 22 or 0,head and 2 or 0)
             if entry.class then
                 row.icon:SetTexture("Interface\\Icons\\ClassIcon_"..entry.class)
                 row.name:SetText(U.className(entry.class)); row.name:SetTextColor(unpack(U.classColor(entry.class)))
+                local c=U.classColor(entry.class); row.line:SetColorTexture(c[1],c[2],c[3],0.45)
             else
                 local best=R.isBest(group,entry.place)
                 local percent=math.floor(math.min(100,entry.percent))
@@ -197,7 +210,7 @@ local function describe(tip,data)
             end
         end
     end
-    card:SetHeight(#list==0 and top+6 or top+#list*ROW+8)
+    card:SetHeight(#list==0 and top+6 or y+8)
     card.above=nil; place(card); card:Show()
 end
 local busy=false
