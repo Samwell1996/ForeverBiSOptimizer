@@ -28,6 +28,7 @@ item  = sum(stat * weight) + effect + weapon (DPS * weight + damage of one swing
 total = sum(items) + reached set bonuses - hit and expertise beyond their cap
 ```
 Your own points for an effect or a set bonus replace its calculated value.
+The default Arcane profile also shows a small item score adjustment where the three-minute raid comparison measured a different result.
 
 ### Where the numbers come from
 

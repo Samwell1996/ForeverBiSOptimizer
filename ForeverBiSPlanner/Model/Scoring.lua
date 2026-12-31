@@ -67,10 +67,29 @@ end
 
 -- Items ---------------------------------------------------------------------------------------------------------------
 
+-- A fit to the four Arcane weapon/trinket combinations in the 180-second, unenchanted raid comparison.
+-- The full simulations put Soulrip about 0.25 DPS ahead of Key and Analyzer about 0.04 DPS ahead of Seal, averaged
+-- over the other slot. These residuals correct the stat-weight estimates, independently of the items' own proc scores.
+local ARCANE_RAID_DPS = { [228166] = -0.9, [18468] = -1.72 }
+
+local function raidCalibration(item, profile)
+    local dps = profile.sim == "MAGE1" and ARCANE_RAID_DPS[item.id]
+    if not dps or next(profile.adjustments) then return 0 end
+    local defaults = NS.specs.MAGE[1].weights
+    for stat, weight in pairs(profile.weights) do
+        if weight ~= (defaults[stat] or 0) then return 0 end
+    end
+    for stat, weight in pairs(defaults) do
+        if profile.weights[stat] ~= weight then return 0 end
+    end
+    return dps * profile.weights.effectDamage
+end
+
 -- What an item adds to the total, or nil if its stats are unknown.
 function Scoring.item(item, profile, slot)
     if not item or not item.stats then return nil end
     return Stats.score(item.stats, profile) + Scoring.effect(item, profile, slot) + weaponScore(item, profile, slot)
+        + raidCalibration(item, profile)
 end
 
 -- What an item is worth when it is ranked among others: points for a stat with a cap count less, see Specs.lua.
@@ -112,6 +131,7 @@ function Scoring.parts(item, profile, slot)
     end
     local effect = Scoring.effect(item, profile, slot)
     add(effectText(item, profile, slot, effect), effect)
+    add("3-minute raid sim adjustment", raidCalibration(item, profile))
     add(weaponText(item), rest)
     table.sort(out, function(a, b)
         if a.points ~= b.points then return a.points > b.points end

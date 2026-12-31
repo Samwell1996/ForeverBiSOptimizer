@@ -1,5 +1,7 @@
 ## 0.3.0
 
+- The default Arcane BiS now accounts for the head-to-head three-minute sim results for Key to the Kingdom and Royal Seal of Eldre'Thalas. Soulrip Staff and Weakness Analyzer edge ahead with the default weights. Item breakdowns show the simulated adjustment.
+
 - Updated Mage and Rogue weapon and trinket effect scores using three-minute raid simulations on two gear sets per specialization. Blade of Eternal Darkness now uses a measured value for each Mage specialization. Frost also scores Draconic Infused Emblem, Darkmoon Card: Blue Dragon and Weakness Analyzer.
 - Item details show the extra proc benefits of Hand of Justice against Dwarves, Blackhand's Breadth against Orcs and Ogres, and Draconic Infused Emblem against Dragonkin.
 

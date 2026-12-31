@@ -86,6 +86,17 @@ do
     eq(Scoring.simulatedDps(Database.any(22268), frost, "Trinket 1"), 6.9)
     eq(Scoring.simulatedDps(Database.any(17780), frost, "Main hand"), 9)
 
+    play("MAGE", "Horde")
+    local arcaneProfile = Profiles.fromSpec(arcane)
+    local plan = NS.Builds.get(arcaneProfile, "best").plan
+    eq(plan["Main hand"], 278229)
+    assert(Util.contains(plan, 272438) and Util.contains(plan, 278304))
+    local key = Database.any(228166)
+    local calibrated = Scoring.item(key, arcaneProfile)
+    arcaneProfile.weights = Util.copy(arcaneProfile.weights)
+    arcaneProfile.weights.hit = 0
+    eq(Scoring.item(key, arcaneProfile) - calibrated, 0.9 * arcane.weights.effectDamage)
+
     local assassination = Profiles.fromSpec(NS.specs.ROGUE[1])
     local felstriker, secare = Database.any(12590), Database.any(278461)
     assert(Scoring.simulatedDps(secare, assassination, "Off hand") == 5.4)
