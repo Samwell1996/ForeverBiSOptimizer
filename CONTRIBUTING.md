@@ -9,12 +9,30 @@ UI_TEST_CLASS=MAGE lua tests/ui_smoke_test.lua
 
 The core tests can also run via `python3 tests/run_lua.py` on Linux with liblua5.4 installed. The tests use a stand-in for the game client, so changes to the window still need a check in game.
 
+`tests/load_addon.lua` loads the files in the order of the TOC, so a new file only has to be added there.
+
+## Where things are
+
+Each folder only uses the ones above it. Every file adds one table to the addon's namespace, `NS`.
+
+| Folder | What it does |
+| --- | --- |
+| `Game/` | Facts of the game: classes, stats, slots, and who the items are for (`Context`) |
+| `Data/` | Items, sets and starting weights, and how to look them up |
+| `Model/` | What gear is worth: score of an item, caps, set bonuses, a whole outfit; profiles and saved data |
+| `Search/` | Item lists, upgrades and the BiS outfits. Long searches run a little in every frame (`Background`) |
+| `Client/` | Everything that asks the game client: tooltips, talents, worn gear |
+| `UI/` | The window, one file per page, and the tooltip card |
+| `Main.lua` | Events and slash commands |
+
+`Client/TooltipParser.lua` does not ask the client for anything and loads before `Data/`.
+
 ## Updating the data
 
 With a checkout of [wowsims/forever](https://github.com/wowsims/forever):
 
-- `python3 tools/build_items.py path/to/wowsims-forever` writes the item database, `ItemData.lua`.
-- `python3 tools/build_sets.py path/to/wowsims-forever` writes the PvP sets and the small sets, `PvpSets.lua`.
+- `python3 tools/build_items.py path/to/wowsims-forever` writes the item database, `Data/ItemData.lua`. Items without a source are not suggested; add it to `SOURCES` in the script if you know it.
+- `python3 tools/build_sets.py path/to/wowsims-forever` writes the PvP sets and the small sets, `Data/PvpSets.lua`.
 - `python3 tools/build_media.py` writes the window textures (needs Pillow).
 
 ### Numbers from the simulator
@@ -24,8 +42,8 @@ With a checkout of [wowsims/forever](https://github.com/wowsims/forever):
 - `tools/trinket_dps.json`: trinket effects, by `tools/sim_trinkets.py`.
 - `tools/item_dps.json`: effects of other items, the DPS with the effect minus the DPS without it.
 - `tools/set_dps.json`: set bonuses that are no plain stats, the DPS with the bonus minus the DPS with one step less.
-- `caps` in `Specs.lua`: hit and expertise added one percent at a time until the DPS stops growing.
-- `measured` in `Specs.lua`: stats added one by one at the caps, and a fit over every weapon of the level cap.
+- `caps` in `Data/Specs.lua`: hit and expertise added one percent at a time until the DPS stops growing.
+- `weights` and `weapon` in `Data/Specs.lua`: stats added one by one at the caps, and a fit over every weapon of the level cap.
 
 ## Releases
 

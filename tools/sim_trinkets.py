@@ -100,7 +100,7 @@ NUMBER=dict(WARRIOR=1,PALADIN=2,HUNTER=3,ROGUE=4,PRIEST=5,SHAMAN=7,MAGE=8,WARLOC
 LONG=1800000  # a cooldown of half an hour is not there for every boss
 effects=json.load(open(W+"assets/database/tooltips.json"))["items"]
 trinkets=[]
-for line in (T.parent/"ForeverBiSPlanner"/"ItemData.lua").read_text().split("\n"):
+for line in (T.parent/"ForeverBiSPlanner"/"Data"/"ItemData.lua").read_text().split("\n"):
     f=line.split("\t")
     if len(f)>12 and f[3]=="Trinket" and f[12] and (e:=effects.get(f[0],{}).get("e")) and not any(len(x)>2 and x[2]>=LONG for x in e): trinkets.append((int(f[0]),f[7]))
 def run(jobs):

@@ -6101,7 +6101,7 @@ NS.itemData=[[
 276745	Beastbond Robe	3	Chest	A1		50				armor=78,intellect=16,spellPiercing=5,spirit=16		Blazeroar - Alcaz Prison		
 276746	Defias Enforcer's Legguards	3	Legs	A2		50				agility=20,armor=138,hit=1		Blazeroar - Alcaz Prison		
 276754	Sunderbark Vigil	3	Off hand	W7		0				armor=1898,blockValue=34,healing=18,mp5=3,spellDamage=6,stamina=12		Quest: The Dying Ancients		
-276786	Quel'Shalla, the Perfect Darkness	4	Main hand	W9	1	60			51.6	attackPower=20,crit=1,stamina=-11	attackPower=20			2.5
+276786	Quel'Shalla, the Perfect Darkness	4	Main hand	W9	1	60			51.6	attackPower=20,crit=1,stamina=-11	attackPower=20	Umbrinoth, fought with Sonya's Darkened Glaive - The Barrow Deeps		2.5
 276877	Brewmancer Nightcap	3	Head	A1		50				armor=64,intellect=8,shadowDamage=29,stamina=12		Plugger Spazzring - Blackrock Depths		
 276879	Backroom Bulwark	3	Off hand	W7		51				armor=1930,blockValue=35,healing=18,spellDamage=6,spirit=8,stamina=12		Phalanx - Blackrock Depths		
 276884	Verek's Loyal Wraps	3	Wrists	A1		51				armor=35,healing=20,spellDamage=7,spirit=14		Verek - Blackrock Depths		
