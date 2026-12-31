@@ -296,6 +296,13 @@ local function useSpecializationIDs(db)
     end
 end
 
+-- Version 8: the ready Restoration profile has a shorter name ---------------------------------------------------------
+
+local function shortenRestoName(db)
+    local profile = db.profiles[Profiles.specKey("DRUID", 3)]
+    if profile and profile.name == "Resto Druid" then profile.name = Profiles.AUTHOR_NAME end
+end
+
 -- Loading -------------------------------------------------------------------------------------------------------------
 
 -- What to do with the data of the version before.
@@ -306,8 +313,9 @@ local UPGRADES = {
     [5] = forgetTalents,
     [6] = correctDestruction,
     [7] = useSpecializationIDs,
+    [8] = shortenRestoName,
 }
-local VERSION = 7
+local VERSION = 8
 
 local function upgrade(db, from, to)
     for version = from, to do

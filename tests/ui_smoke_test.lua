@@ -329,7 +329,7 @@ assert(U.frame.shown and not U.prompt.shown, "asks once")
 -- Every specialization of the class has a button before "+", and the talents choose the active one.
 for i, spec in ipairs(NS.specs[class]) do
     assert(
-        U.profiles[i].shown and U.profiles[i].label.text == (class == "DRUID" and i == 3 and "Resto Druid" or spec.name),
+        U.profiles[i].shown and U.profiles[i].label.text == (class == "DRUID" and i == 3 and "Resto" or spec.name),
         spec.name
     )
 end
@@ -482,8 +482,8 @@ end
 local p, key = Session.profile()
 assert(
     key == "spec-11-3"
-        and p.name == "Resto Druid"
-        and named("Resto Druid")
+        and p.name == "Resto"
+        and named("Resto")
         and #NS.Profiles.visible(SavedData.db, class) == 4
 )
 local sum = number(U.doll.total.text)
@@ -524,7 +524,7 @@ assert(Session.talents.trees[1] == 3 and number(NS.CharacterSum.frame.text.text)
 -- Looking at another profile changes neither the talents nor Character Info.
 local function chip(group) return U.talents[group].label.text end
 assert(
-    chip(1) == "Primary · Resto Druid"
+    chip(1) == "Primary · Resto"
         and chip(2) == "Secondary · Feral"
         and U.talents[1].dot.shown
         and not U.talents[2].dot.shown
@@ -533,7 +533,7 @@ dump("talents")
 click(named("Balance"))
 assert(
     Session.profile().name == "Balance"
-        and chip(1) == "Primary · Resto Druid"
+        and chip(1) == "Primary · Resto"
         and number(NS.CharacterSum.frame.text.text) == sum
 )
 -- Primary and Secondary open a dialog to choose.
@@ -543,7 +543,7 @@ dump("choose")
 choose("Bear")
 assert(
     chip(2) == "Secondary · Bear"
-        and chip(1) == "Primary · Resto Druid"
+        and chip(1) == "Primary · Resto"
         and Session.profile().name == "Bear"
         and number(NS.CharacterSum.frame.text.text) == sum
 )
@@ -557,14 +557,14 @@ click(U.talents[2])
 choose("Feral")
 active = 1
 fire("ACTIVE_TALENT_GROUP_CHANGED")
-assert(Session.profile().name == "Resto Druid" and number(NS.CharacterSum.frame.text.text) == sum)
+assert(Session.profile().name == "Resto" and number(NS.CharacterSum.frame.text.text) == sum)
 -- Other talents in the same group bring their profile, too.
 spentIn[101] = { 41, 0, 10 }
 fire("TRAIT_CONFIG_UPDATED")
 assert(Session.profile().name == "Balance" and chip(1) == "Primary · Balance")
 spentIn[101] = { 0, 5, 46 }
 fire("TRAIT_CONFIG_UPDATED")
-assert(chip(1) == "Primary · Resto Druid" and number(NS.CharacterSum.frame.text.text) == sum)
+assert(chip(1) == "Primary · Resto" and number(NS.CharacterSum.frame.text.text) == sum)
 -- The card of the worn item, and better ones below it.
 assert(g.card.best.text:find("^Best: Living Crown") and g.card.share.text == "80%", g.card.share.text)
 assert(g.card.name.text == "Grovekeeper Cover" and g.card.sub.text:find("Onyxia"))
@@ -754,7 +754,7 @@ click(U.tabs.Gear)
 assert(g.list.rows[1].shown)
 assert(math.abs(NS.Theme.colors.accent[3] - 0x6D / 255) < 0.01, "the window takes the class color")
 dump("custom2")
-click(named("Resto Druid"))
+click(named("Resto"))
 assert(NS.Context.class == "DRUID" and not hover(7922).shown)
 for i = 1, 12 do
     click(plus())

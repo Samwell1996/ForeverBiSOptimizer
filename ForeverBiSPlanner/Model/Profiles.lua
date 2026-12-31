@@ -8,7 +8,7 @@ local Profiles = {}
 NS.Profiles = Profiles
 
 -- The author's own profile stands for this specialization.
-Profiles.AUTHOR_NAME = "Resto Druid"
+Profiles.AUTHOR_NAME = "Resto"
 local AUTHOR_CLASS, AUTHOR_SPEC = "DRUID", 3
 local DEFAULT_SOURCE = "WoWSims Forever"
 -- What a profile takes from its specialization besides the weights, see Specs.lua.
