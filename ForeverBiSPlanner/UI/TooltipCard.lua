@@ -41,7 +41,7 @@ local function classBlocks(specs, profile, rate)
     end
     for _, isOwn in ipairs({ true, false }) do
         for _, row in ipairs(specs) do
-            local isProfile = rate and row.class == profile.class and row.spec.name == profile.base
+            local isProfile = rate and row.class == profile.class and row.spec.id == profile.specID
             if (row.class == ownClass) == isOwn and not isProfile then
                 add(row.class, row.spec.name, row.place, row.percent)
             end

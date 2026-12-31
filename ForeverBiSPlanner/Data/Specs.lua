@@ -6,7 +6,8 @@ local _, NS = ...
 -- corrected with the simulator, see CONTRIBUTING.md.
 --
 --   role       which items and set bonuses help: HEALER, CASTER, MELEE, RANGED or TANK
---   tree       the talent tree, if it is not the place in the list. Specs are in talent tree order, and extra entries
+--   id         stable specialization ID within the class.
+--   tree       the talent tree, if it differs from the ID. Specs are in talent tree order, and extra entries
 --              after the third are never picked automatically.
 --   sim        the simulated character whose measured item effects (Data/ItemData.lua) count
 --   weights    points per stat. "weaponDamage" is for the average damage of one swing, and "effectDamage" for 1 damage
@@ -25,6 +26,7 @@ local SIMS = "WoWSims Forever results by Swing Timer and BisBeard"
 NS.specs = {
     WARRIOR = {
         {
+            id = 1,
             name = "Arms",
             role = "MELEE",
             sim = "WARRIOR1",
@@ -45,6 +47,7 @@ NS.specs = {
             weapon = { one = -409, sword = 95, blunt = -75 },
         },
         {
+            id = 2,
             name = "Fury",
             role = "MELEE",
             sim = "WARRIOR2",
@@ -66,6 +69,7 @@ NS.specs = {
             weapon = { two = -500, dagger = -125, offDagger = -32 },
         },
         {
+            id = 3,
             name = "Protection",
             role = "TANK",
             weights = {
@@ -91,12 +95,14 @@ NS.specs = {
     PALADIN = {
         -- Haste is an estimate.
         {
+            id = 1,
             name = "Holy",
             role = "HEALER",
             source = "BisBeard and Swing Timer",
             weights = { healing = 1, intellect = 1.79, spirit = 0.48, mp5 = 2.61, crit = 23.66, haste = 5 },
         },
         {
+            id = 2,
             name = "Protection",
             role = "TANK",
             weights = {
@@ -121,6 +127,7 @@ NS.specs = {
             },
         },
         {
+            id = 3,
             name = "Retribution",
             role = "MELEE",
             sim = "PALADIN3",
@@ -147,6 +154,7 @@ NS.specs = {
     },
     HUNTER = {
         {
+            id = 1,
             name = "Beast Mastery",
             role = "RANGED",
             sim = "HUNTER1",
@@ -168,6 +176,7 @@ NS.specs = {
             rankPrice = { hit = 0.9 },
         },
         {
+            id = 2,
             name = "Marksmanship",
             role = "RANGED",
             sim = "HUNTER2",
@@ -189,6 +198,7 @@ NS.specs = {
             rankPrice = { hit = 0.7 },
         },
         {
+            id = 3,
             name = "Survival",
             role = "RANGED",
             sim = "HUNTER3",
@@ -212,6 +222,7 @@ NS.specs = {
     },
     ROGUE = {
         {
+            id = 1,
             name = "Assassination",
             role = "MELEE",
             sim = "ROGUE1",
@@ -233,6 +244,7 @@ NS.specs = {
             weapon = { onlyDaggers = true },
         },
         {
+            id = 2,
             name = "Combat",
             role = "MELEE",
             sim = "ROGUE2",
@@ -255,6 +267,7 @@ NS.specs = {
             weapon = { dagger = -57, offDagger = -21 },
         },
         {
+            id = 3,
             name = "Subtlety",
             role = "MELEE",
             sim = "ROGUE3",
@@ -279,16 +292,21 @@ NS.specs = {
     },
     PRIEST = {
         {
+            id = 1,
             name = "Discipline",
             role = "HEALER",
             weights = { healing = 1, intellect = 0.2, spirit = 0.15, mp5 = 0.4, crit = 9.8, haste = 1.5 },
         },
         {
+            id = 2,
             name = "Holy",
             role = "HEALER",
-            weights = { healing = 1, intellect = 0.35, spirit = 0.3, mp5 = 0.6, crit = 4.2, haste = 5 },
+            source = "BisBeard Phase 1, WoWSims Forever v1.0.175",
+            -- The published rating weights are per point. Weights here are per 1% (14 crit or 10 haste rating).
+            weights = { healing = 1, intellect = 1.27, spirit = 1.20, mp5 = 2.67, crit = 8.4, haste = 1.2 },
         },
         {
+            id = 3,
             name = "Shadow",
             role = "CASTER",
             sim = "PRIEST3",
@@ -308,6 +326,7 @@ NS.specs = {
     },
     SHAMAN = {
         {
+            id = 1,
             name = "Elemental",
             role = "CASTER",
             sim = "SHAMAN1",
@@ -329,6 +348,7 @@ NS.specs = {
             rankPrice = { hit = 0.5 },
         },
         {
+            id = 2,
             name = "Enhancement",
             role = "MELEE",
             sim = "SHAMAN2",
@@ -356,6 +376,7 @@ NS.specs = {
         },
         -- Haste is an estimate.
         {
+            id = 3,
             name = "Restoration",
             role = "HEALER",
             source = "BisBeard and Swing Timer",
@@ -364,6 +385,7 @@ NS.specs = {
     },
     MAGE = {
         {
+            id = 1,
             name = "Arcane",
             role = "CASTER",
             source = SIMS,
@@ -386,6 +408,7 @@ NS.specs = {
         },
         -- Haste is an estimate.
         {
+            id = 2,
             name = "Fire",
             role = "CASTER",
             source = SIMS,
@@ -408,6 +431,7 @@ NS.specs = {
             rankPrice = { hit = 0.75 },
         },
         {
+            id = 3,
             name = "Frost",
             role = "CASTER",
             source = SIMS,
@@ -433,6 +457,7 @@ NS.specs = {
     WARLOCK = {
         -- Haste is an estimate.
         {
+            id = 1,
             name = "Affliction",
             role = "CASTER",
             source = SIMS,
@@ -455,6 +480,7 @@ NS.specs = {
         },
         -- Haste is an estimate.
         {
+            id = 2,
             name = "Demonology",
             role = "CASTER",
             source = SIMS,
@@ -477,6 +503,7 @@ NS.specs = {
             weapon = { two = 18 },
         },
         {
+            id = 3,
             name = "Destruction",
             role = "CASTER",
             source = SIMS,
@@ -502,6 +529,7 @@ NS.specs = {
     },
     DRUID = {
         {
+            id = 1,
             name = "Balance",
             role = "CASTER",
             sim = "DRUID1",
@@ -523,6 +551,7 @@ NS.specs = {
             rankPrice = { hit = 0.9 },
         },
         {
+            id = 2,
             name = "Feral",
             role = "MELEE",
             sim = "DRUID2",
@@ -544,12 +573,14 @@ NS.specs = {
         },
         -- The addon author's own numbers.
         {
+            id = 3,
             name = "Restoration",
             role = "HEALER",
             source = "the addon's author",
             weights = { healing = 1, stamina = 0.2, intellect = 0.7, spirit = 1.5, mp5 = 2, crit = 10, haste = 7 },
         },
         {
+            id = 4,
             name = "Bear",
             role = "TANK",
             tree = 2,

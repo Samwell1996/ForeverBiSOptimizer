@@ -1,5 +1,10 @@
 ## 0.3.0
 
+- Soulrip Staff now includes its measured Arcane Mage proc damage. Its extra damage against Undead and its mana return are situational.
+- Mark of the Dragon Lord no longer ranks as a passive 22 MP5 ring. Its mana regeneration lasts while the on-use shield holds, so you can set its value for your encounters.
+- Holy Priest uses the Phase 1 raid weights from BisBeard's WoWSims Forever measurements. Edited weights are kept.
+- Profiles follow class and talent IDs when their display names change. Newly created profiles keep the displayed specialization name without adding a number.
+
 - New look for the whole window. Its accent color is the class color of the active profile.
 - Built-in database of about 7,000 items of the live game. Click a slot to see which ones are better for you, by how much and where they come from. Search finds any item by name.
 - Item tooltips get a small card below them: your score, the difference to your equipped item, and which specializations have the item in their top ten, grouped by class, with the share of the best item's score. It replaces the Item Score line and the Shift comparison.

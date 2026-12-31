@@ -73,6 +73,54 @@ do
     assert(n > 10000, n)
 end
 
+-- Proc DPS counts for Arcane. A shield-dependent mana buff needs an encounter-specific value.
+do
+    local arcane = NS.specs.MAGE[1]
+    eq(Scoring.calculatedEffect(Database.any(278229), arcane, "Main hand"), 5.6 * arcane.weights.effectDamage)
+    eq(Scoring.calculatedEffect(Database.any(272438), arcane, "Trinket 1"), 1.1 * arcane.weights.effectDamage)
+
+    local holy = { weights = NS.specs.PALADIN[1].weights, role = "HEALER", adjustments = {} }
+    local mark = Database.any(13143)
+    assert(Scoring.needsPoints(mark, holy))
+    eq(Scoring.item(mark, holy), 0)
+    holy.adjustments[mark.id] = 15
+    eq(Scoring.item(mark, holy), 15)
+    assert(not Scoring.needsPoints(mark, holy))
+end
+
+-- Updating the built-in Holy Priest weights leaves edited presets and custom profiles intact.
+do
+    local function old(profile)
+        return {
+            class = "PRIEST", base = "Holy", role = "HEALER",
+            weights = { healing = 1, intellect = 0.35, spirit = profile, mp5 = 0.6, crit = 4.2, haste = 5 },
+        }
+    end
+    local preset, custom = old(0.3), old(0.3)
+    preset.name = "My raid healer"
+    local db = SavedData.load({
+        version = 6,
+        profiles = { ["spec-PRIEST-Holy"] = preset, ["custom-1"] = custom },
+        chars = { priest = { group = 2, groups = { [2] = { tree = 2, pick = "spec-PRIEST-Holy" } },
+            last = { [2] = "spec-PRIEST-Holy" } } },
+    })
+    eq(preset.weights.mp5, 2.67)
+    eq(preset.weights.crit, 8.4)
+    eq(custom.weights.mp5, 0.6)
+    assert(db.profiles["spec-5-2"] == preset and preset.specID == 2 and preset.name == "My raid healer")
+    assert(db.chars.priest.last[2] == "spec-5-2")
+    local active, key = TalentProfiles.active(db, "priest", "PRIEST")
+    assert(active == preset and key == "spec-5-2")
+    Profiles.seed(db, "PALADIN")
+    TalentProfiles.follow(db, "paladin", { 1 }, 1)
+    assert(select(2, TalentProfiles.active(db, "paladin", "PALADIN")) == "spec-2-1")
+
+    local edited = old(2)
+    SavedData.load({ version = 6, profiles = { ["spec-PRIEST-Holy"] = edited } })
+    eq(edited.weights.spirit, 2)
+    eq(edited.weights.mp5, 0.6)
+end
+
 -- Every specialization sees the sets of its role only: one per tier.
 for class, list in pairs(NS.specs) do
     for _, spec in ipairs(list) do
@@ -123,7 +171,7 @@ eq(
 local db = SavedData.load(nil)
 play("DRUID", "Alliance", 60)
 local resto, key = TalentProfiles.active(db, "me", "DRUID")
-assert(key == "resto-druid" and resto.name == "Resto Druid" and #Profiles.visible(db, "DRUID") == 1)
+assert(key == "spec-11-3" and resto.name == "Resto Druid" and #Profiles.visible(db, "DRUID") == 1)
 assert(TalentProfiles.active(db, "alt", "WARRIOR") == nil and #Profiles.visible(db, "WARRIOR") == 0)
 local fury, furyKey = Profiles.create(db, "alt", NS.specs.WARRIOR[2], "Fury", "WARRIOR")
 assert(
@@ -137,7 +185,7 @@ assert(NS.specs.WARRIOR[2].weights.strength == 2.2)
 fury.weights.strength = 2.2
 assert(Profiles.create(db, "alt", nil, "Empty", "WARRIOR").weights.strength == 0)
 assert(Profiles.visible(db, "WARRIOR")[1] == furyKey and #Profiles.visible(db, "DRUID") == 1)
-Profiles.remove(db, "resto-druid")
+Profiles.remove(db, "spec-11-3")
 assert(not TalentProfiles.active(SavedData.load(db), "me", "DRUID"), "deleting is final")
 db = SavedData.load(nil)
 resto = TalentProfiles.active(db, "me", "DRUID")
@@ -332,7 +380,7 @@ do
     Profiles.seed(db, "HUNTER")
     local found
     for _, p in pairs(db.profiles) do
-        if p.base == "Marksmanship" then found = p end
+        if p.specID == 2 then found = p end
     end
     assert(found.sim == "HUNTER2" and found.rankPrice == NS.specs.HUNTER[2].rankPrice and found.caps.hit == 8)
 end
@@ -452,7 +500,7 @@ do
     local t = SavedData.load({})
     Profiles.seed(t, "WARRIOR")
     for _, p in pairs(t.profiles) do
-        if p.base == "Fury" then
+        if p.specID == 2 then
             local old = SavedData.oldWeights.WARRIOR.Fury
             for stat, n in pairs(old) do
                 p.weights[stat] = n
@@ -796,7 +844,7 @@ do
     follow(3)
     assert(active() == "Resto Druid")
     -- The user can pick another profile for the primary or the secondary talents, or go back to the automatic one.
-    local bear, cat = "spec-DRUID-Bear", "spec-DRUID-Feral"
+    local bear, cat = "spec-11-4", "spec-11-2"
     TalentProfiles.follow(t, "d", { 3, 2 }, 1)
     assert(active(1) == "Resto Druid" and active(2) == "Feral")
     TalentProfiles.assign(t, "d", "DRUID", 2, bear)
@@ -806,7 +854,7 @@ do
             and active() == "Bear"
             and not TalentProfiles.follow(t, "d", { 3, 2 }, 2)
     )
-    TalentProfiles.assign(t, "d", "DRUID", 1, "spec-DRUID-Balance")
+    TalentProfiles.assign(t, "d", "DRUID", 1, "spec-11-1")
     assert(active(1) == "Balance" and active() == "Bear")
     TalentProfiles.assign(t, "d", "DRUID", 1, nil)
     assert(active(1) == "Resto Druid" and not select(3, TalentProfiles.active(t, "d", "DRUID", 1)))
@@ -827,8 +875,8 @@ do
     local own, key = Profiles.create(t, "d", NS.specs.DRUID[2], "Feral", "DRUID")
     assert(active(2) == "Feral" and active(1) == "Resto Druid")
     TalentProfiles.assign(t, "d", "DRUID", 2, nil)
-    assert(active(2) == "Feral 2")
-    assert(own.name == "Feral 2" and own.weights ~= NS.specs.DRUID[2].weights)
+    assert(select(2, TalentProfiles.active(t, "d", "DRUID", 2)) == key)
+    assert(own.name == "Feral" and own.weights ~= NS.specs.DRUID[2].weights)
     assert(Profiles.canRemove(t, key, "DRUID") and Profiles.canRemove(t, cat, "DRUID"))
     Profiles.remove(t, cat)
     assert(not Profiles.canRemove(t, key, "DRUID"))
@@ -869,7 +917,7 @@ do
     resto.adjustments[18371] = nil
     -- Points from version 3 were added on top, so the total stays the same.
     local t = SavedData.load(nil)
-    local p = t.profiles["resto-druid"]
+    local p = t.profiles["spec-11-3"]
     t.version = 3
     p.setPoints[GROVE] = { [2] = 0, [4] = 4, [5] = 60 }
     SavedData.load(t)
@@ -1038,7 +1086,7 @@ local old = {
 old.profiles["pre-raid"].sets["My Set"] = nil
 old = SavedData.load(old)
 assert(
-    old.version == 6
+    old.version == 7
         and not old.profiles["pre-raid"]
         and old.profiles["tier-1"].class == "DRUID"
         and old.profiles["custom-3"]
@@ -1047,10 +1095,10 @@ eq(old.profiles["tier-1"].weights.spirit, 3)
 eq(old.profiles["tier-1"].setPoints[GROVE][5], 75)
 eq(old.profiles["custom-3"].setPoints["My Set"][2], 12)
 assert(old.sets["My Set"].members[9] and old.sets["My Set"].class == "MAGE")
-assert(not old.profiles["spec-MAGE-Fire"])
-eq(old.profiles["spec-MAGE-Frost"].weights.frostDamage, 4)
-assert(old.profiles["spec-MAGE-Frost"].name == "Frost" and not old.profiles["spec-MAGE-Frost"].spec)
-eq(old.profiles["resto-druid"].weights.spirit, 1.5)
+assert(not old.profiles["spec-8-2"])
+eq(old.profiles["spec-8-3"].weights.frostDamage, 4)
+assert(old.profiles["spec-8-3"].name == "Frost" and not old.profiles["spec-8-3"].spec)
+eq(old.profiles["spec-11-3"].weights.spirit, 1.5)
 assert(select(2, TalentProfiles.active(old, "me", "DRUID")) == "tier-1", "keeps the active profile")
 
 -- Version 2 data: untouched spec profiles go, changed ones stay, edits to Restoration move to Resto Druid.
@@ -1088,12 +1136,12 @@ end
 eq(count2, 2)
 local kept, keptKey = TalentProfiles.active(v2, "a", "DRUID")
 assert(
-    keptKey == "resto-druid"
+    keptKey == "spec-11-3"
         and kept.name == "Resto Druid"
         and math.abs(kept.adjustments[19288] - 5 - Stats.score(Database.any(19288).effect, kept)) < 0.001
 )
 eq(kept.weights.spirit, 2)
-assert(TalentProfiles.active(v2, "b", "MAGE") == nil and v2.profiles["spec-DRUID-Bear"].name == "Bear")
+assert(TalentProfiles.active(v2, "b", "MAGE") == nil and v2.profiles["spec-11-4"].name == "Bear")
 
 local function ready(class, i)
     play(class, "Horde", 60)
@@ -1101,7 +1149,7 @@ local function ready(class, i)
     for _, field in ipairs({ "role", "sim", "caps", "weapon" }) do
         copy[field] = spec[field]
     end
-    copy.class, copy.base, copy.name, copy.weights = class, spec.name, spec.name, Util.copy(spec.weights)
+    copy.class, copy.specID, copy.name, copy.weights = class, spec.id, spec.name, Util.copy(spec.weights)
     return copy
 end
 

@@ -104,7 +104,7 @@ end
 local places = {}
 -- {[item ID]={place=, percent=}} for the ten best items of a rank group.
 local function top(class, spec, group)
-    local key = class .. spec.name .. group
+    local key = Profiles.specKey(class, spec.id) .. ":" .. group
     if not places[key] then
         local profile = Profiles.fromSpec(spec)
         if Slots.isHand(group) then

@@ -2006,7 +2006,7 @@ NS.itemData=[[
 13139	Guttbuster	3	Relic	R3		45			26.11	agility=8,strength=3		World Drop		2.7
 13141	Tooth of Gnarr	3	Neck			58				healing=15,intellect=11,mp5=3,spellDamage=5,stamina=7		General Drakkisath - Blackrock Spire		
 13142	Brigam Girdle	3	Waist	A4		58				armor=369,hit=1,stamina=18,strength=14		General Drakkisath - Blackrock Spire		
-13143	Mark of the Dragon Lord	4	Ring			56					mp5=22	Overlord Wyrmthalak - Blackrock Spire		
+13143	Mark of the Dragon Lord	4	Ring		?	56						Overlord Wyrmthalak - Blackrock Spire	mana regeneration while the on-use shield holds	
 13144	Serenity Belt	3	Waist	A1		48				armor=43,intellect=17,stamina=7		World Drop		
 13145	Enormous Ogre Belt	3	Waist	A4		40				armor=164,spirit=5,stamina=5,strength=12		World Drop		
 13146	Shell Launcher Shotgun	3	Relic	R3		53			29.78		rangedEffect=2.53	World Drop		2.3
@@ -6196,7 +6196,7 @@ NS.itemData=[[
 278226	Wand of Forgotten Wails	4	Relic	R5		60			85.5	healing=14,intellect=7,spellDamage=14,stamina=5		Old Gloomlurker - Hyjal Summit		2
 278227	Dreadmire Hatchet	4	Main hand	W1	1	60			51.48	stamina=7,strength=12		Old Gloomlurker - Hyjal Summit	+42 Attack power vs Elementals	2.7
 278228	Halberd of Regret	4	Main hand	W6	2	60			66.88	agility=10,defense=11,stamina=31,strength=17		Gharalis the Abyssal - Hyjal Summit		2.4
-278229	Soulrip Staff	4	Main hand	W8	2	60			49.84	crit=2,healing=98,intellect=19,spellDamage=98,stamina=28	spellEffect=3.16	Kathris - Hyjal Summit		3.1
+278229	Soulrip Staff	4	Main hand	W8	2	60			49.84	crit=2,healing=98,intellect=19,spellDamage=98,stamina=28	spellEffect=3.16	Kathris - Hyjal Summit	extra proc damage against Undead and mana gained from targets with mana	3.1
 278236	Robe of Withered Boughs	4	Chest	A1		60				armor=100,healing=30,hit=2,intellect=12,spellDamage=30,stamina=11		Ancient of Decay - Hyjal Summit		
 278237	Mask of Festering Madness	4	Head	A2		60				agility=27,armor=160,attackPower=22,hit=1.2,stamina=17		Ancient of Decay - Hyjal Summit		
 278238	Thornrot Treads	4	Feet	A3	?	60				armor=286,healing=18,intellect=18,spellDamage=6,stamina=8		Ancient of Decay - Hyjal Summit		
@@ -7149,7 +7149,6 @@ NS.effectDps=[[
 13040	HUNTER3=3.4
 13053	PALADIN3=12.5,WARRIOR1=15.3,WARRIOR2=13.5
 13060	PALADIN3=12.1,WARRIOR1=16.4,WARRIOR2=15.1
-13143	
 13146	HUNTER1=6.8,HUNTER2=7.1,HUNTER3=9.8
 13183	PALADIN3=4.8,ROGUE1=2.3,ROGUE2=5.8,ROGUE2Off=0.8,ROGUE3=5.3,ROGUE3Off=2.4,SHAMAN2=4.9,WARRIOR1=3.6
 13204	ROGUE1=1.6,ROGUE3=1.3
@@ -7283,7 +7282,7 @@ NS.effectDps=[[
 278218	PALADIN3=3.5,ROGUE1=14.1,ROGUE2=31.4,ROGUE2Off=18.9,ROGUE3=18.1,ROGUE3Off=8.9,WARRIOR1=1.1,WARRIOR2=22.1,WARRIOR2Off=9.3
 278219	HUNTER1=10.2,HUNTER2=12.2,HUNTER3=12.4
 278224	PALADIN3=10.4,ROGUE1=5.3,ROGUE2=10.1,ROGUE2Off=3.9,ROGUE3=6.3,ROGUE3Off=5.6,WARRIOR1=8.9,WARRIOR2=6,WARRIOR2Off=6
-278229	DRUID1=3.7,PRIEST3=2.9,SHAMAN1=5.3,WARLOCK2=6.1,WARLOCK3=5.9
+278229	DRUID1=3.7,MAGE1=5.6,PRIEST3=2.9,SHAMAN1=5.3,WARLOCK2=6.1,WARLOCK3=5.9
 278238	PALADIN3=1.6,SHAMAN2=1.8
 278264	ROGUE1=2.2,ROGUE3=3.5
 278278	

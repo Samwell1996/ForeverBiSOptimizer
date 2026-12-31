@@ -57,7 +57,7 @@ BY_HAND = {
     13968: {"spellHit": 0.47},  # Eye of the Beast: 7% spell hit for 20 sec every 5 minutes
     17064: {},  # Shard of the Scale: mana for killing dragonkin
     20130: {"strength": 3.33},  # Diamond Flask: 20 strength for 1 minute every 6 minutes
-    272438: {},  # Weakness Analyzer: one critical strike every 6 minutes
+    272438: {},  # Weakness Analyzer: use measured DPS because the first direct crit ends the buff
 }
 # Effects that never add to damage, healing or survival in a raid. They need no points from the user.
 UTILITY = re.compile("|".join((
@@ -263,6 +263,12 @@ for item in sorted(db["items"], key=lambda i: i["id"]):
     if item["id"] in BY_HAND:
         average.update(BY_HAND[item["id"]])
         unknown = False
+    if item["id"] == 13143:  # Mark of the Dragon Lord
+        average.pop("mp5", None)
+        unknown = True
+        note = "mana regeneration while the on-use shield holds"
+    elif item["id"] == 278229:  # Soulrip Staff
+        note = "extra proc damage against Undead and mana gained from targets with mana"
     # Only who is hit in a fight gets these.
     if average and any(re.search(r"when struck", t) for t in texts):
         flags += "t"

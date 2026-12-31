@@ -333,7 +333,7 @@ for i, spec in ipairs(NS.specs[class]) do
         spec.name
     )
 end
-assert(U.profiles[#NS.specs[class] + 1] == plus() and Session.profile().base == NS.specs[class][3].name)
+assert(U.profiles[#NS.specs[class] + 1] == plus() and Session.profile().specID == NS.specs[class][3].id)
 if class ~= "DRUID" then
     dump("start")
     click(plus())
@@ -347,7 +347,7 @@ if class ~= "DRUID" then
     assert(
         U.tab == "Weights"
             and U.pages.Weights.note.text:find("^Starting numbers from ")
-            and Session.profile().name == NS.specs[class][1].name .. " 2"
+            and Session.profile().name == NS.specs[class][1].name
     )
     type_(U.pages.Weights.name, "Mine")
     assert(named("Mine"))
@@ -481,7 +481,7 @@ end
 
 local p, key = Session.profile()
 assert(
-    key == "resto-druid"
+    key == "spec-11-3"
         and p.name == "Resto Druid"
         and named("Resto Druid")
         and #NS.Profiles.visible(SavedData.db, class) == 4
@@ -737,7 +737,7 @@ click(named("Raid"), "RightButton")
 click(U.prompt.delete)
 assert(named("Raid"))
 click(U.prompt.delete)
-assert(not named("Raid") and select(2, Session.profile()) == "resto-druid")
+assert(not named("Raid") and select(2, Session.profile()) == "spec-11-3")
 -- A profile for another class brings that class's stats, sets and items.
 click(plus())
 choose("Warrior")

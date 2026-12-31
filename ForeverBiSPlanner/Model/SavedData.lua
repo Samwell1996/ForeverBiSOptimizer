@@ -5,6 +5,14 @@ local _, NS = ...
 local Profiles, SetBonuses, SetCatalog, Stats, Util = NS.Profiles, NS.SetBonuses, NS.SetCatalog, NS.Stats, NS.Util
 local SavedData = {}
 NS.SavedData = SavedData
+local OLD_RESTO_KEY = "resto-druid"
+
+-- Only old saves identify a specialization by its name.
+local function legacySpecOf(class, name)
+    for _, spec in ipairs(NS.specs[class] or {}) do
+        if spec.name == name then return spec end
+    end
+end
 
 -- Version 1: three Restoration Druid plans, and sets inside of the profiles -------------------------------------------
 
@@ -87,7 +95,7 @@ end
 
 -- Keeps the profile of a specialization as an own one if the user changed it.
 local function keepIfChanged(db, key, profile)
-    local spec = Profiles.specOf(profile.class, profile.spec)
+    local spec = legacySpecOf(profile.class, profile.spec)
     local changed = weightsChanged(profile, spec)
     db.profiles[key] = nil
     if not changed and not hasPoints(profile) and Util.isEmpty(profile.plan) then return end
@@ -96,16 +104,17 @@ local function keepIfChanged(db, key, profile)
         Profiles.complete(profile)
     end
     local isAuthors = profile.class == "DRUID" and profile.spec == "Restoration"
+    profile.specID = spec and spec.id
     profile.name, profile.role, profile.spec, profile.order = profile.spec, spec and spec.role, nil, nil
-    db.profiles[isAuthors and Profiles.AUTHOR_KEY or key] = profile
+    db.profiles[isAuthors and OLD_RESTO_KEY or key] = profile
 end
 
 local function addAuthorsProfile(db)
-    local spec = Profiles.specOf("DRUID", "Restoration")
-    local profile = db.profiles[Profiles.AUTHOR_KEY]
+    local spec = Profiles.specOf("DRUID", 3)
+    local profile = db.profiles[OLD_RESTO_KEY]
         or { class = "DRUID", role = spec.role, weights = Util.copy(spec.weights) }
     profile.name, profile.order, profile.source, profile.base = Profiles.AUTHOR_NAME, 0, spec.source, spec.name
-    db.profiles[Profiles.AUTHOR_KEY] = profile
+    db.profiles[OLD_RESTO_KEY] = profile
 end
 
 local function dropReadyProfiles(db)
@@ -120,7 +129,7 @@ local function dropReadyProfiles(db)
         end
     end
     for _, saved in pairs(db.chars) do
-        if saved.profile == "spec-DRUID-Restoration" then saved.profile = Profiles.AUTHOR_KEY end
+        if saved.profile == "spec-DRUID-Restoration" then saved.profile = OLD_RESTO_KEY end
         saved.auto = nil
     end
     addAuthorsProfile(db)
@@ -225,7 +234,7 @@ local function updateStartingWeights(profile)
     if weights.effectDamage == nil then weights.effectDamage = spec.weights.effectDamage end
     if weights.weaponDamage ~= nil then return end
     local old = SavedData.oldWeights[profile.class]
-    for stat, weight in pairs(old and old[profile.base] or {}) do
+    for stat, weight in pairs(old and old[spec.name] or {}) do
         if math.abs((weights[stat] or 0) - weight) < 0.001 then weights[stat] = spec.weights[stat] end
     end
     -- An own weight for the DPS already includes the damage.
@@ -238,12 +247,51 @@ end
 local OLD_DESTRUCTION = { fireDamage = 0.23, shadowDamage = 0.73, intellect = 0.43 }
 
 local function correctDestruction(db)
-    local spec = Profiles.specOf("WARLOCK", "Destruction")
+    local spec = Profiles.specOf("WARLOCK", 3)
     for _, profile in pairs(db.profiles) do
-        if profile.class == "WARLOCK" and profile.base == spec.name then
+        if profile.class == "WARLOCK" and profile.specID == spec.id then
             for stat, weight in pairs(OLD_DESTRUCTION) do
                 if profile.weights[stat] == weight then profile.weights[stat] = spec.weights[stat] end
             end
+        end
+    end
+end
+
+-- Version 7: update the Holy Priest preset and identify specializations by ID.
+local function updateHolyPriest(db)
+    local profile = db.profiles["spec-PRIEST-Holy"]
+    if not profile then return end
+    local old = Profiles.complete({
+        weights = { healing = 1, intellect = 0.35, spirit = 0.3, mp5 = 0.6, crit = 4.2, haste = 5 },
+    })
+    if not sameValues(profile.weights, old.weights) then return end
+    local spec = Profiles.specOf("PRIEST", 2)
+    profile.weights, profile.source = Util.copy(spec.weights), spec.source
+    Profiles.complete(profile)
+end
+
+local function useSpecializationIDs(db)
+    updateHolyPriest(db)
+    local moved = {}
+    for _, key in ipairs(Util.sortedKeys(db.profiles)) do
+        local profile = db.profiles[key]
+        local spec = Profiles.specOf(profile.class, profile.specID)
+        if spec and (key == OLD_RESTO_KEY or key == "spec-" .. profile.class .. "-" .. spec.name) then
+            local newKey = Profiles.specKey(profile.class, spec.id)
+            if not db.profiles[newKey] then
+                db.profiles[newKey], db.profiles[key], moved[key] = profile, nil, newKey
+            end
+        end
+        profile.base = nil
+    end
+    db.legacyActive = moved[db.legacyActive] or db.legacyActive
+    for _, saved in pairs(db.chars) do
+        saved.profile = moved[saved.profile] or saved.profile
+        for tree, key in pairs(saved.last or {}) do
+            saved.last[tree] = moved[key] or key
+        end
+        for _, group in pairs(saved.groups or {}) do
+            group.pick = moved[group.pick] or group.pick
         end
     end
 end
@@ -257,8 +305,9 @@ local UPGRADES = {
     [4] = pointsToValues,
     [5] = forgetTalents,
     [6] = correctDestruction,
+    [7] = useSpecializationIDs,
 }
-local VERSION = 6
+local VERSION = 7
 
 local function upgrade(db, from, to)
     for version = from, to do
@@ -272,6 +321,8 @@ local function complete(db)
         SetBonuses.addKnownMembers(name, set)
     end
     for _, profile in pairs(db.profiles) do
+        local legacy = not profile.specID and legacySpecOf(profile.class, profile.base)
+        if legacy then profile.specID = legacy.id end
         updateStartingWeights(profile)
         Profiles.complete(profile)
         -- Older versions let the user try items on.

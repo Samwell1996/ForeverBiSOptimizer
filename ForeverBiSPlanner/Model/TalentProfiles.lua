@@ -8,10 +8,9 @@ NS.TalentProfiles = TalentProfiles
 
 -- The talent tree a profile was made for, if any. Bear shares the tree of Feral.
 local function treeOf(profile, class)
-    if not profile or profile.class ~= class or not profile.base then return nil end
-    for i, spec in ipairs(NS.specs[class] or {}) do
-        if spec.name == profile.base then return spec.tree or i end
-    end
+    if not profile or profile.class ~= class then return nil end
+    local spec = Profiles.specOf(class, profile.specID)
+    return spec and (spec.tree or spec.id)
 end
 
 -- Before version 4 there was one profile per character. One without a specialization was a choice.

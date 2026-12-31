@@ -8,6 +8,8 @@ Classes.order = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "
 local ID =
     { WARRIOR = 1, PALADIN = 2, HUNTER = 3, ROGUE = 4, PRIEST = 5, SHAMAN = 7, MAGE = 8, WARLOCK = 9, DRUID = 11 }
 
+function Classes.id(class) return ID[class] end
+
 -- The classes that can learn an item type, as the sum of their bits: 1 for warriors, 2 for paladins, 4 for hunters ...
 -- The types are A for armor, W for weapons and R for ranged weapons and relics, numbered as in wowsims/forever.
 local WIELD = {
