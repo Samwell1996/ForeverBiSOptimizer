@@ -54,17 +54,25 @@ local function with(q,item)
     return setmetatable({items=setmetatable({[item.id]=item},{__index=q.items})},{__index=q})
 end
 function R.evaluate(q,slot,item) return M.evaluate(with(q,item),slot,item.id) end
--- What would raise the total the most in a slot, set bonuses included.
+-- What would raise the total the most in a slot, set bonuses included. After that come the items that have a
+-- higher place than the one in the slot but would not help: they break a set, or are worn in the other slot (why).
 function R.upgrades(p,q,slot)
     local out,seen={},{}
     local counts=M.total(q).counts
+    local own=q.plan[slot] and q.items[q.plan[slot]]
+    local mark=own and M.itemScore(own,p,slot)
+    local worn={}
+    for _,id in pairs(q.plan) do worn[id]=true end
     local function try(row)
         local item=row.item
         if seen[item.id] or q.plan[slot]==item.id then return end
         seen[item.id]=true
         local e=R.evaluate(q,slot,item)
-        if e.valid and e.delta>0.05 then
+        local ahead=mark and row.score>mark+0.001 and (slot=="Off hand" or R.group(item)==R.group(own))
+        if e.valid and (e.delta>0.05 or ahead) then
             out[#out+1]={item=item,score=row.score,delta=e.delta,lost=e.lost,gained=e.gained}
+        elseif ahead and worn[item.id] then
+            out[#out+1]={item=item,score=row.score,delta=0,why=e.result.invalid[1]}
         end
     end
     local groups=slot=="Main hand" and {"One-hand","Two-hand"} or {slot=="Off hand" and slot or M.group(slot)}
@@ -79,6 +87,7 @@ function R.upgrades(p,q,slot)
         end)
     end
     table.sort(out,function(a,b)
+        if (a.why==nil)~=(b.why==nil) then return a.why==nil end
         if a.delta~=b.delta then return a.delta>b.delta end
         return a.item.id<b.item.id
     end)

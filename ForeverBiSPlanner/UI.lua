@@ -461,7 +461,8 @@ local function drawGear(p,equip,q,full)
     local query=g.search:GetText():match("^%s*(.-)%s*$")
     local searching=query~=""
     local rows=searching and searchRows(p,query) or R.upgrades(p,q,U.slot)
-    g.head:SetText(searching and "Search results" or "Better for you")
+    local better=searching or not rows[1] or not rows[1].why and rows[1].delta>0.05
+    g.head:SetText(searching and "Search results" or better and "Better for you" or "Higher score, but no gain for you")
     g.empty:SetShown(#rows==0)
     local main=q.plan["Main hand"] and q.items[q.plan["Main hand"]]
     if searching then g.empty:SetText("No item with this name for your class.")
@@ -485,6 +486,7 @@ local function drawGear(p,equip,q,full)
         local sub={}
         if searching then sub[1]=slotName(M.group(slot)) end
         sub[#sub+1]=U.setChange(e)
+        if not searching and e.why then sub[#sub+1]="Already equipped" end
         if item.unknown and not p.adjustments[item.id] then sub[#sub+1]="|cffffb25eEffect not counted|r" end
         if U.bags and U.bags[item.id] then sub[#sub+1]="|cff6fdc6aIn your bags|r"
         elseif item.source then sub[#sub+1]=pretty(item.source) end

@@ -112,7 +112,27 @@ assert(rate.place>1 and rate.place<=rate.count and list[rate.place].item.id==280
 eq(R.rate(resto,list[1].item).percent,100); eq(R.rate(resto,list[1].item).place,1)
 local ups=R.upgrades(resto,q,"Head")
 for i,u in ipairs(ups) do
-    assert(u.delta>0 and u.item.id~=280977 and (i==1 or ups[i-1].delta>=u.delta))
+    assert(u.item.id~=280977 and (i==1 or ups[i-1].delta>=u.delta))
+end
+-- Every item with a higher place is listed, even when it breaks a set that is worth more. The same goes for a
+-- unique ring that is worn on the other hand.
+do
+    local key
+    for k,n in pairs(M.total(q).counts) do if n==3 then key=k end end
+    local before=resto.setPoints
+    resto.setPoints={[key]={[3]=1000}}
+    local set=M.view(resto,worn)
+    local rows=R.upgrades(resto,set,"Shoulders")
+    local at=R.rate(resto,D.get(280976)).place
+    assert(at>1 and #rows>=math.min(at-1,30))
+    for _,u in ipairs(rows) do assert(u.delta<0 and u.lost and u.score>M.itemScore(D.get(280976),resto)) end
+    resto.setPoints=before
+    local rings,unique=R.list(resto,"Ring")
+    for i,row in ipairs(rings) do if row.item.unique and not unique then unique=i end end
+    local pair={items={},plan={["Ring 1"]=rings[unique].item.id,["Ring 2"]=rings[unique+1].item.id}}
+    for _,id in pairs(pair.plan) do pair.items[id]=D.get(id) end
+    local found=R.upgrades(resto,M.view(resto,pair),"Ring 2")
+    assert(found[#found].item.id==rings[unique].item.id and found[#found].why)
 end
 local change,slot=R.compare(q,D.get(278940)); assert(slot=="Head"); eq(change.delta,R.evaluate(q,"Head",D.get(278940)).delta)
 assert(R.compare(q,D.get(280977))==nil and select(2,R.compare(q,D.get(280977)))=="Head")

@@ -242,6 +242,11 @@ assert(g.card.name.text=="Grovekeeper Cover" and g.card.sub.text:find("Onyxia"))
 assert(g.list.rows[1].delta.text:find("^%+%d"))
 assert(g.list.rows[1].name.text~="Living Crown" or g.list.rows[1].stats.text=="73 Healing · 14 Spirit · 18 Intellect")
 assert(U.doll.slots.Head.track.shown and not U.doll.slots.Neck.track.shown)
+-- A set worth more than any other item: the items with a higher place are still there, with the loss.
+NS.profile().setPoints["Grovekeeper Raiment"]={[3]=500}; U.refresh()
+assert(g.head.text=="Higher score, but no gain for you" and g.list.rows[1].place.text and g.list.rows[1].delta.text:find("^%-%d")
+    and g.list.rows[1].sub.text:find("Breaks 3%-set %-500")); dump("set")
+NS.profile().setPoints["Grovekeeper Raiment"]=nil; U.refresh(); assert(g.head.text=="Better for you")
 -- Mini tooltip: rank, score and comparison, without touching the item tooltip.
 GameTooltip.lines={}
 local card=hover(278940)

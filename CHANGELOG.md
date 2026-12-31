@@ -6,6 +6,7 @@
 - Use and proc effects that give stats, damage or mana are scored by their average value. Drinks that make you sit down count nothing. Other effects are marked and wait for your points.
 - Set bonuses that work by chance are scored the same way. Suggestions and the tooltip card say when an item breaks or completes a set bonus, even one without points.
 - The item in the slot and every suggestion list the stats that count for you, as they are on the item.
+- Items with a higher score that would not help you, because they break a set, are listed last with the points you would lose.
 - A thin bar under each slot shows how close your item is to the best one.
 - Sets lists only the sets for the role of the profile: no tank or feral sets for Resto Druid.
 - Your points for an effect or a set bonus now replace the calculated value instead of adding to it. Existing points are converted, so totals stay the same.
