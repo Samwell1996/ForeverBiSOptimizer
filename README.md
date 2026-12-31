@@ -1,11 +1,11 @@
-# Forever BiS Planner
+# Forever BiS Optimizer
 
-A small, standalone, open-source gear planner for World of Warcraft: Forever (1.60.1).
+A small, standalone, open-source gear optimizer for World of Warcraft: Forever (1.60.1).
 It is not a fork of BiS-Tooltip and does not require Pawn. It can coexist with other tooltip addons.
 
 ## Installation
 
-Copy the `ForeverBiSPlanner` folder into `World of Warcraft/_forever_/Interface/AddOns/`, restart the client, and run `/fbp`.
+Copy the `ForeverBiSPlanner` folder into `World of Warcraft/_forever_/Interface/AddOns/`, restart the client, and run `/fbo` (or `/foreverbisoptimizer`).
 If the addon fails to load, enable script errors with `/console scriptErrors 1` and report the error.
 
 ## How to use

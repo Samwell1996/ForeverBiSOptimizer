@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # release.sh status   prints release=true if the TOC version has no tag yet
 # release.sh check    checks the version, its notes and the CurseForge settings
-# release.sh publish  the same, then publishes ForeverBiSPlanner.zip on CurseForge and GitHub
+# release.sh publish  the same, then publishes the Optimizer package on CurseForge and GitHub
 set -euo pipefail
 
 fail() { echo "$1" >&2; exit 1; }
@@ -47,14 +47,14 @@ echo "Version $version ($channel), CurseForge project $CF_PROJECT_ID, WoW 1.60.1
 [[ $1 == publish ]] || exit 0
 
 if released; then echo "$tag is already released"; exit 0; fi
-file="ForeverBiSPlanner-$version.zip"
+file="ForeverBiSOptimizer-$version.zip"
 cp ForeverBiSPlanner.zip "$file"
 # The GitHub release stays a draft without a tag until CurseForge has the file, so a failed run can be repeated.
 gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
 pre=(); [[ $channel == release ]] || pre=(--prerelease)
 gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-  --title "Forever BiS Planner $version" --notes "$notes" ${pre[@]+"${pre[@]}"}
-metadata=$(jq -cn --arg name "ForeverBiSPlanner $version" --arg channel "$channel" --argjson id "$game" --arg notes "$notes" \
+  --title "Forever BiS Optimizer $version" --notes "$notes" ${pre[@]+"${pre[@]}"}
+metadata=$(jq -cn --arg name "Forever BiS Optimizer $version" --arg channel "$channel" --argjson id "$game" --arg notes "$notes" \
   '{displayName:$name, releaseType:$channel, gameVersions:[$id], changelog:$notes, changelogType:"markdown"}')
 answer=$(request "$api/projects/$CF_PROJECT_ID/upload-file" --form-string "metadata=$metadata" -F "file=@$file") \
   || fail "CurseForge refused the file: $answer"

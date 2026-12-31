@@ -1,4 +1,4 @@
-# Working on Forever BiS Planner
+# Working on Forever BiS Optimizer
 
 ## Tests
 

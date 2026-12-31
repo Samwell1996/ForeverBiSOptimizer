@@ -1,4 +1,4 @@
-# ForeverBiSPlanner specification
+# Forever BiS Optimizer specification
 
 ## Item scoring
 - Score items from the built-in database; items missing from it are read from English tooltips. Never invent stats.

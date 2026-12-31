@@ -273,6 +273,8 @@ for _, w in ipairs(all) do
 end
 local function fire(e, ...) events.scripts.OnEvent(events, e, ...) end
 fire("ADDON_LOADED", "ForeverBiSPlanner")
+assert(SLASH_FOREVERBISOPTIMIZER1 == "/fbo")
+assert(SLASH_FOREVERBISOPTIMIZER2 == "/foreverbisoptimizer")
 fire("PLAYER_ENTERING_WORLD")
 local U = NS.UI
 local function click(b, mouse)
@@ -309,7 +311,7 @@ local function choose(label)
     end
     error("no choice " .. label)
 end
-SlashCmdList.FOREVERBISPLANNER()
+SlashCmdList.FOREVERBISOPTIMIZER()
 -- The first time, it asks whose talents score the gear: primary, then secondary.
 assert(
     U.prompt.shown
@@ -320,8 +322,8 @@ dump("intro")
 choose("By talents")
 assert(U.prompt.shown and U.prompt.title.text == "Secondary talents  5 / 46 / 0")
 click(U.prompt.cancel)
-SlashCmdList.FOREVERBISPLANNER()
-SlashCmdList.FOREVERBISPLANNER()
+SlashCmdList.FOREVERBISOPTIMIZER()
+SlashCmdList.FOREVERBISOPTIMIZER()
 assert(U.frame.shown and not U.prompt.shown, "asks once")
 
 -- Every specialization of the class has a button before "+", and the talents choose the active one.

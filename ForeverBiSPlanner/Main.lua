@@ -46,7 +46,7 @@ local function printTalents()
     for group = 1, 2 do
         local profile, points = Session.activeProfile(group), talents.points[group]
         print(
-            ("ForeverBiSPlanner: talents %d%s, points %s, profile %s"):format(
+            ("Forever BiS Optimizer: talents %d%s, points %s, profile %s"):format(
                 group,
                 group == talents.active and " (active)" or "",
                 points and table.concat(points, "/") or "unknown",
@@ -56,9 +56,9 @@ local function printTalents()
     end
 end
 
-SLASH_FOREVERBISPLANNER1 = "/fbp"
-SLASH_FOREVERBISPLANNER2 = "/foreverbisplanner"
-SlashCmdList.FOREVERBISPLANNER = function(command)
+SLASH_FOREVERBISOPTIMIZER1 = "/fbo"
+SLASH_FOREVERBISOPTIMIZER2 = "/foreverbisoptimizer"
+SlashCmdList.FOREVERBISOPTIMIZER = function(command)
     if command == "talents" then
         printTalents()
     else
