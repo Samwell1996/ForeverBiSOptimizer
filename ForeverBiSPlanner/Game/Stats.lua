@@ -52,6 +52,9 @@ local LIMITED = {
     spellHit = { weight = "hit", roles = SPELLS },
     meleeHit = { weight = "hit", roles = FIGHTERS },
     rangedHit = { weight = "hit", roles = SHOOTERS },
+    spellHaste = { weight = "haste", roles = SPELLS },
+    meleeHaste = { weight = "haste", roles = FIGHTERS },
+    rangedHaste = { weight = "haste", roles = SHOOTERS },
     -- Mana from a damage spell.
     casterMp5 = { weight = "mp5", roles = { CASTER = true } },
     -- Damage of item effects, by what sets them off.

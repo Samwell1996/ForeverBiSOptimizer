@@ -81,7 +81,7 @@ local function readPlaces(search)
     local profile, weight = search.profile, search.weight
     local function amount(item, stat) return weight[stat] > 0 and Caps.amount(profile, item.stats, stat) or 0 end
 
-    local places = Choices.places(function(group, count)
+    local places = Choices.places(profile, function(group, count)
         local rows, isPiece = {}, Choices.setPieces(search.sets)
         for i, row in ipairs(Ranking.list(profile, group)) do
             local hit, expertise = amount(row.item, "hit"), amount(row.item, "expertise")
@@ -97,7 +97,7 @@ local function readPlaces(search)
             local first, second, counts = option.first, option.second, Choices.countPieces(option, search.sets)
             local entry = {
                 option = option,
-                base = first.base + (second and second.base or 0),
+                base = first.base + (second and second.base or 0) + option.enchants,
                 hit = first.hit + (second and second.hit or 0),
                 expertise = first.expertise + (second and second.expertise or 0),
                 counts = counts,

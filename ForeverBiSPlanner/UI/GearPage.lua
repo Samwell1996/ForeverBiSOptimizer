@@ -17,15 +17,17 @@ local SEARCH_FROM = 2
 
 local function createCard(page)
     local card = CreateFrame("Button", nil, page)
-    card:SetSize(WIDTH, 110)
+    card:SetSize(WIDTH, 128)
     card:SetPoint("TOPLEFT", 0, -40)
     Theme.shape(card, "Line12", colors.line)
     Parts.itemRow(card, 330)
-    card.place:SetPoint("LEFT", 3, 14)
-    card.square:SetPoint("LEFT", 44, 14)
+    card.place:SetPoint("LEFT", 3, 22)
+    card.square:SetPoint("LEFT", 44, 22)
     card.name:SetPoint("TOPLEFT", card.square, "TOPRIGHT", 14, 8)
     card.stats = text(card, 12, { color = colors.soft, width = 430, oneLine = true })
     card.stats:SetPoint("TOPLEFT", card.sub, "BOTTOMLEFT", 0, -5)
+    card.enchant = text(card, 12, { color = colors.soft, width = 465, oneLine = true })
+    card.enchant:SetPoint("TOPLEFT", card.stats, "BOTTOMLEFT", 0, -2)
     card.score = text(card, 22, { color = colors.score, justify = "RIGHT", bold = true })
     card.score:SetPoint("TOPRIGHT", -16, -12)
     card.over = text(card, 13, { color = colors.red, justify = "RIGHT", bold = true })
@@ -49,7 +51,7 @@ local function createCard(page)
         UI.pointsChanged()
     end)
     card.points:SetTextInsets(8, 10, 0, 0)
-    card.points:SetPoint("BOTTOMRIGHT", -12, 38)
+    card.points:SetPoint("BOTTOMRIGHT", -12, 54)
     card.pointsLabel = text(card, 12, { color = colors.muted, justify = "RIGHT" })
     card.pointsLabel:SetPoint("RIGHT", card.points, "LEFT", -8, 0)
     card.pointsLabel:SetText("Effect points")
@@ -57,7 +59,7 @@ local function createCard(page)
 end
 
 local function createRow(list)
-    local row = Parts.itemButton(list, 69, 390)
+    local row = Parts.itemButton(list, 66, 390)
     row.edge:Hide() -- nothing to click
     row.name:SetPoint("TOPLEFT", row.square, "TOPRIGHT", 14, 5)
     row.stats = text(row, 12, { color = colors.soft, width = 430, oneLine = true })
@@ -67,7 +69,7 @@ local function createRow(list)
     row.delta = text(row, 17, { color = colors.green, width = 80, justify = "RIGHT", bold = true })
     row.delta:SetPoint("TOPRIGHT", -14, -12)
     row.score = text(row, 12, { color = colors.score, justify = "RIGHT", bold = true })
-    row.score:SetPoint("BOTTOMRIGHT", -14, 13)
+    row.score:SetPoint("BOTTOMRIGHT", -14, 12)
     row.over = text(row, 12, { color = colors.red, justify = "RIGHT", bold = true })
     row.over:SetPoint("RIGHT", row.score, "LEFT", -6, 0)
     return row
@@ -101,11 +103,11 @@ function GearPage.create(panel)
     page.title:SetPoint("TOPLEFT", 0, 0)
     page.card = createCard(page)
     page.head = text(page, 15, { color = colors.soft, bold = true })
-    page.head:SetPoint("TOPLEFT", 0, -166)
+    page.head:SetPoint("TOPLEFT", 0, -182)
     page.empty = text(page, 14, { color = colors.muted, width = WIDTH })
-    page.empty:SetPoint("TOPLEFT", 0, -196)
-    page.list = Widgets.list(page, WIDTH, 4, 75, createRow)
-    page.list:SetPoint("TOPLEFT", 0, -191)
+    page.empty:SetPoint("TOPLEFT", 0, -210)
+    page.list = Widgets.list(page, WIDTH, 4, 71, createRow)
+    page.list:SetPoint("TOPLEFT", 0, -206)
     page.search = createSearch(page)
     return page
 end
@@ -152,13 +154,14 @@ local function drawCard(card, view)
     local item = gear.items[gear.plan[UI.slot]]
     local hasItem = item ~= nil
     local rate = item and Ranking.rate(profile, item, UI.slot)
-    for _, part in ipairs({ card.square, card.place, card.name, card.sub, card.stats, card.score }) do
+    for _, part in ipairs({ card.square, card.place, card.name, card.sub, card.stats, card.enchant, card.score }) do
         part:SetShown(hasItem)
     end
     card.empty:SetText(hasItem and "" or "Nothing equipped")
     drawEffectPoints(card, profile, item, view.isFull)
     drawGap(card, profile, item, rate)
     Parts.showExcess(card, card.over, item and gear, UI.slot)
+    card.enchant:SetText("")
     if not item then
         card.square.item = nil
         return
@@ -169,6 +172,8 @@ local function drawCard(card, view)
     if item.note then about[#about + 1] = "Not counted: " .. item.note end
     if item.source then about[#about + 1] = Format.source(item.source) end
     card.sub:SetText(table.concat(about, Format.DOT))
+    local enchant = Format.wornEnchant(view.worn, UI.slot)
+    card.enchant:SetText(enchant or "")
     card.score:SetText(rate and Format.points(rate.score) or "?")
     local note = Scoring.needsPoints(item, profile) and Format.warn("Its effect needs your points") .. Format.DOT or ""
     card.stats:SetText(note .. (rate and Format.statLine(profile, item, UI.slot) or ""))
@@ -251,9 +256,7 @@ local function drawEntry(row, entry, view, isSearching)
     row.delta:SetTextColor(unpack(Theme.changeColor(entry.delta)))
     row.score:SetText(Format.points(entry.score))
     local after = not entry.why and gear or nil
-    if after and not isWorn then
-        after = Util.inherit({ plan = Upgrades.evaluate(gear, slot, item, view.total).plan }, gear)
-    end
+    if after and not isWorn then after = Util.inherit({ plan = Upgrades.evaluate(gear, slot, item).plan }, gear) end
     Parts.showExcess(row, row.over, after, slot)
 end
 

@@ -9,7 +9,7 @@ NS.CharacterSum = CharacterSum
 local function withGear(fn)
     Session.profile()
     local profile = Session.activeProfile()
-    local gear = Equipment.gear(profile)
+    local gear = Equipment.enchantedGear(profile)
     return Context.during(profile.class or Session.class, fn, gear)
 end
 
@@ -22,6 +22,7 @@ local function showDetails(self)
     GameTooltip:AddLine(profile.name)
     GameTooltip:AddDoubleLine("Items", Format.points(total.raw), 1, 1, 1, 1, 0.5, 0)
     GameTooltip:AddDoubleLine("Set bonuses", Format.points(total.bonus), 1, 1, 1, 1, 0.5, 0)
+    GameTooltip:AddDoubleLine("Enchants", Format.points(total.enchants), 1, 1, 1, 1, 0.5, 0)
     Widgets.addReasons(reasons)
     if missing > 0 then GameTooltip:AddLine(missing .. " item(s) could not be read", 1, 0.25, 0.2) end
     GameTooltip:Show()

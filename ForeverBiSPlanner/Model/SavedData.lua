@@ -233,6 +233,21 @@ local function updateStartingWeights(profile)
     if weights.rangedDps ~= spec.weights.rangedDps then weights.rangedDamage = 0 end
 end
 
+-- Version 6: the simulated Destruction warlock deals mostly fire damage ------------------------------------------------
+
+local OLD_DESTRUCTION = { fireDamage = 0.23, shadowDamage = 0.73, intellect = 0.43 }
+
+local function correctDestruction(db)
+    local spec = Profiles.specOf("WARLOCK", "Destruction")
+    for _, profile in pairs(db.profiles) do
+        if profile.class == "WARLOCK" and profile.base == spec.name then
+            for stat, weight in pairs(OLD_DESTRUCTION) do
+                if profile.weights[stat] == weight then profile.weights[stat] = spec.weights[stat] end
+            end
+        end
+    end
+end
+
 -- Loading -------------------------------------------------------------------------------------------------------------
 
 -- What to do with the data of the version before.
@@ -241,8 +256,9 @@ local UPGRADES = {
     [3] = dropReadyProfiles,
     [4] = pointsToValues,
     [5] = forgetTalents,
+    [6] = correctDestruction,
 }
-local VERSION = 5
+local VERSION = 6
 
 local function upgrade(db, from, to)
     for version = from, to do

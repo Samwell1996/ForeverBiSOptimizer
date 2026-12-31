@@ -17,7 +17,9 @@ local _, NS = ...
 --              caps without trying, so an item with more of them helps less than its weight says. It is the price at which
 --              the best outfit ends at the cap. Without it the stat counts in full.
 --   weapon     what a kind of weapon means to the abilities, in points: "one" for one-handed and "two" for two-handed
---              weapons, "dagger" and "offDagger" for daggers in the main and off hand. "onlyDaggers": others are useless.
+--              weapons, "dagger" and "offDagger" for daggers in the main and off hand, "sword" and "blunt" for swords
+--              and for maces and staves in the main hand, "staff" for what the scrolls that mages imbue staves with
+--              bring. "onlyDaggers": others are useless.
 local SIMS = "WoWSims Forever results by Swing Timer and BisBeard"
 
 NS.specs = {
@@ -40,7 +42,7 @@ NS.specs = {
             },
             caps = { hit = 8, expertise = 6.5 },
             rankPrice = { hit = 0.4 },
-            weapon = { one = -409 },
+            weapon = { one = -409, sword = 95, blunt = -75 },
         },
         {
             name = "Fury",
@@ -378,6 +380,7 @@ NS.specs = {
                 effectDamage = 1.8,
             },
             caps = { hit = 11 },
+            weapon = { staff = 10 },
         },
         -- Haste is an estimate.
         {
@@ -399,6 +402,7 @@ NS.specs = {
                 effectDamage = 1.4,
             },
             caps = { hit = 11 },
+            weapon = { staff = 20 },
             rankPrice = { hit = 0.75 },
         },
         {
@@ -420,6 +424,7 @@ NS.specs = {
                 effectDamage = 1.45,
             },
             caps = { hit = 4.5 },
+            weapon = { staff = 20 },
             rankPrice = { hit = 0 },
         },
     },
@@ -474,11 +479,11 @@ NS.specs = {
             sim = "WARLOCK3",
             weights = {
                 spellDamage = 1,
-                fireDamage = 0.23,
-                shadowDamage = 0.73,
+                fireDamage = 0.67,
+                shadowDamage = 0.33,
                 spellPiercing = 1.6,
                 stamina = 0.05,
-                intellect = 0.43,
+                intellect = 0.38,
                 spirit = 0.15,
                 mp5 = 0.4,
                 crit = 10.1,

@@ -356,7 +356,7 @@ end
 click(U.tabs.BiS)
 do
     local s = U.pages.BiS
-    assert(s.shown and s.cards.best.share.text == "100%" and s.list.rows[7].shown)
+    assert(s.shown and s.cards.best.share.text == "100%" and s.list.rows[6].shown)
     dump("bis")
     for _, kind in ipairs(NS.Builds.kinds) do
         click(s.cards[kind])

@@ -1,6 +1,7 @@
 local _, NS = ...
 -- Places items among everything the class can wear, by the points for the item alone.
-local Caps, ItemDatabase, Scoring, Slots, Suitability = NS.Caps, NS.ItemDatabase, NS.Scoring, NS.Slots, NS.Suitability
+local Caps, Enchants, ItemDatabase, Scoring = NS.Caps, NS.Enchants, NS.ItemDatabase, NS.Scoring
+local Slots, Suitability = NS.Slots, NS.Suitability
 local Ranking = {}
 NS.Ranking = Ranking
 
@@ -50,15 +51,16 @@ function Ranking.list(profile, group)
 end
 
 -- The best pair of a one-handed weapon and an off hand from two sorted lists: {item=, off=, score=}, or nil. A weapon
--- alone counts, too.
-function Ranking.bestPair(mains, offs)
+-- alone counts, too. The score is made to compare with two-handed weapons: what their enchant brings more is taken off.
+function Ranking.bestPair(profile, mains, offs)
     local best
     for i = 1, math.min(PAIR_DEPTH, #mains) do
         local main = mains[i]
-        if not best or main.score > best.score then best = { item = main.item, score = main.score } end
+        local alone = main.score - Enchants.twoHandedLead(profile, main.item)
+        if not best or alone > best.score then best = { item = main.item, score = alone } end
         for j = 1, math.min(PAIR_DEPTH, #offs) do
             local off = offs[j]
-            local score = main.score + off.score
+            local score = main.score + off.score - Enchants.twoHandedLead(profile, main.item, off.item)
             if score > best.score and not Slots.clash(main.item, off.item) then
                 best = { item = main.item, off = off.item, score = score }
             end
@@ -70,12 +72,18 @@ end
 -- Specializations that are better off with a two-handed weapon want no one-handed one: it counts together with the best
 -- item for the other hand, and competes with every two-handed weapon. Returns that score, how many two-handed weapons
 -- are ahead and the best one; or nil if both hands together are better.
-function Ranking.againstTwoHanders(score, others, twoHanders, pair)
+function Ranking.againstTwoHanders(profile, row, others, twoHanders, pair)
     local best = twoHanders[1]
     if not best or pair and pair.score >= best.score then return nil end
-    local together, ahead = score + math.max(0, others[1] and others[1].score or 0), 0
-    for _, row in ipairs(twoHanders) do
-        if row.score <= together + EQUAL then break end
+    local other, isOffHand = others[1] and others[1].score > 0 and others[1] or nil, row.item.slot == "Off hand"
+    local main, off = row, other
+    if isOffHand then
+        main, off = other, row
+    end
+    local lead = Enchants.twoHandedLead(profile, main and main.item, off and off.item)
+    local together, ahead = row.score + (other and other.score or 0) - lead, 0
+    for _, twoHander in ipairs(twoHanders) do
+        if twoHander.score <= together + EQUAL then break end
         ahead = ahead + 1
     end
     return together, ahead, best
@@ -98,14 +106,19 @@ function Ranking.rate(profile, item, slot)
     local rows = Ranking.list(profile, group)
     local place, best, compared = placeIn(rows, item, score), rows[1], score
     local pair = Slots.isHand(group)
-        and Ranking.bestPair(Ranking.list(profile, "One-hand"), Ranking.list(profile, "Off hand"))
+        and Ranking.bestPair(profile, Ranking.list(profile, "One-hand"), Ranking.list(profile, "Off hand"))
     if group == "Two-hand" then
         if pair and pair.score > score + EQUAL then place = place + 1 end
         if pair and (not best or pair.score > best.score) then best = pair end
     elseif Slots.isHand(group) then
         local others = Ranking.list(profile, group == "One-hand" and "Off hand" or "One-hand")
-        local together, ahead, twoHander =
-            Ranking.againstTwoHanders(score, others, Ranking.list(profile, "Two-hand"), pair)
+        local together, ahead, twoHander = Ranking.againstTwoHanders(
+            profile,
+            { item = item, score = score },
+            others,
+            Ranking.list(profile, "Two-hand"),
+            pair
+        )
         if together then
             compared, place, best = together, place + ahead, twoHander
         end

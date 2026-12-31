@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..1d4bf8f
 --- /dev/null
 +++ b/cmd/wowsimcli/cmd/fbp.go
-@@ -0,0 +1,229 @@
+@@ -0,0 +1,234 @@
 +package cmd
 +
 +import (
@@ -35,6 +35,7 @@ index 0000000..1d4bf8f
 +	Bonus map[int]float64 // stat -> points
 +	Only  *string         // the only set whose bonuses count, or "" for none
 +	Upto  int32           // and only those up to so many pieces
++	Enchants map[string]int32 // the enchant of a slot, instead of the one the character starts with
 +	Mute  int32           // the item whose effect does not work
 +}
 +type fbpRunJob struct {
@@ -111,6 +112,10 @@ index 0000000..1d4bf8f
 +						enchant = 0
 +					}
 +					player.Equipment.Items[slot] = &proto.ItemSpec{Id: id, Enchant: enchant}
++				}
++				for slot, id := range run.Enchants {
++					n, _ := strconv.Atoi(slot)
++					player.Equipment.Items[n].Enchant = id
 +				}
 +				bonus := &proto.UnitStats{ApiVersion: core.GetCurrentProtoVersion(), Stats: make([]float64, len(core.Item{}.Stats)), PseudoStats: make([]float64, len(proto.PseudoStat_name))}
 +				if player.BonusStats != nil {

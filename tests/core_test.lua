@@ -308,6 +308,7 @@ do
                 { id = 4, slot = "Neck", stats = extra or {} },
             },
             plan = { Head = 1, Neck = 4 },
+            enchants = {},
         }
         if two then
             p.plan["Main hand"], p.plan["Off hand"] = 2, 3
@@ -483,6 +484,7 @@ do
             Head = 1,
             Neck = 2,
         },
+        enchants = {},
     }
     local points, lines = Outfit.excess(p)
     eq(points, 20)
@@ -617,7 +619,8 @@ do
     local p = profile("DRUID", 3)
     local staff, main, off =
         Ranking.list(p, "Two-hand")[1], Ranking.list(p, "One-hand")[1], Ranking.list(p, "Off hand")[1]
-    local pair = main.score + off.score
+    -- What the enchant of a two-handed weapon brings more counts, too.
+    local pair = main.score + off.score - NS.Enchants.twoHandedLead(p, main.item, off.item)
     local rate = Ranking.rate(p, staff.item, "Main hand")
     assert(pair > staff.score and rate.place == 2 and rate.best.off == off.item)
     eq(rate.percent, staff.score / pair * 100)
@@ -842,7 +845,11 @@ do
 end
 
 -- Set bonuses and points.
-local function view() return Outfit.wear(resto, resto.plan) end
+local function bare(gear)
+    gear.enchants = {}
+    return gear
+end
+local function view() return bare(Outfit.wear(resto, resto.plan)) end
 local function sum() return Outfit.total(view()) end
 resto.plan = { Head = 280977, Shoulders = 280976, Chest = 280974, Hands = 280965 }
 eq(sum().bonus, 41)
@@ -913,9 +920,9 @@ local one = { id = 2, name = "One", slot = "Main hand", oneHand = true, dps = 10
 local off = { id = 3, name = "Off", slot = "Off hand", stats = { healing = 7 } }
 local equip = { items = { [2] = one, [3] = off }, plan = { ["Main hand"] = 2, ["Off hand"] = 3 } }
 local r = Profiles.create(db, "x", NS.specs.DRUID[3], "R", "DRUID")
-eq(Outfit.total(Outfit.wear(r, equip.plan, equip.items)).total, 12)
+eq(Outfit.total(bare(Outfit.wear(r, equip.plan, equip.items))).total, 12)
 r.plan = { Head = 278940 }
-eq(Outfit.total(Outfit.wear(r, equip.plan, equip.items)).total, 12)
+eq(Outfit.total(bare(Outfit.wear(r, equip.plan, equip.items))).total, 12)
 SavedData.load(db)
 assert(not r.plan, "items tried on in older versions are gone")
 eq(Scoring.item(one, fury, "Main hand"), 32)
@@ -1038,7 +1045,7 @@ local old = {
 old.profiles["pre-raid"].sets["My Set"] = nil
 old = SavedData.load(old)
 assert(
-    old.version == 5
+    old.version == 6
         and not old.profiles["pre-raid"]
         and old.profiles["tier-1"].class == "DRUID"
         and old.profiles["custom-3"]
@@ -1094,4 +1101,61 @@ assert(
 )
 eq(kept.weights.spirit, 2)
 assert(TalentProfiles.active(v2, "b", "MAGE") == nil and v2.profiles["spec-DRUID-Bear"].name == "Bear")
+
+local function ready(class, i)
+    play(class, "Horde", 60)
+    local spec, copy = NS.specs[class][i], { adjustments = {}, setPoints = {} }
+    for _, field in ipairs({ "role", "sim", "caps", "weapon" }) do
+        copy[field] = spec[field]
+    end
+    copy.class, copy.base, copy.name, copy.weights = class, spec.name, spec.name, Util.copy(spec.weights)
+    return copy
+end
+
+-- Enchants: the best one counts unless the gear says what is really on it.
+do
+    local Enchants = NS.Enchants
+    local p = ready("WARRIOR", 2)
+    local sword = Database.any(276786)
+    local gear = Outfit.wear(p, { ["Main hand"] = sword.id })
+    local best, points = Outfit.enchant(gear, "Main hand")
+    assert(best and best.source and points > 0)
+    local potential = Outfit.total(gear)
+    eq(potential.enchants, points)
+    gear.enchants = {}
+    assert(Outfit.enchant(gear, "Main hand") == nil)
+    eq(Outfit.total(gear).total, potential.total - points)
+    gear.enchants = { ["Main hand"] = best.id }
+    eq(Outfit.total(gear).total, potential.total)
+    gear.enchants = { ["Main hand"] = 999999 }
+    local unknown, nothing = Outfit.enchant(gear, "Main hand")
+    assert(unknown.name == "Unknown enchant" and nothing == 0)
+    -- An enchant of another slot counts nothing.
+    assert(select(2, Enchants.worn(p, sword, "Main hand", 7662)) == 0)
+    local _, offHand = Enchants.best(p, sword, "Off hand")
+    assert(offHand > 0 and offHand < points, "Crusader brings less in the off hand")
+    assert(Enchants.kindOf({ slot = "Off hand", stats = {} }, "Off hand") == "Held")
+    assert(Enchants.kindOf({ slot = "Ring" }, "Ring 1") == nil)
+    assert(NS.ItemReader.enchant("|Hitem:19334:1900:0:0|h[x]|h") == 1900)
+    assert(NS.ItemReader.enchant("|Hitem:19334::0:0|h[x]|h") == nil)
+    -- Effects of weapons are measured for each hand.
+    assert(Scoring.item(sword, p, "Off hand") < Scoring.item(sword, p, "Main hand"))
+    -- Only the best enchant for two-handed weapons makes up for an off hand.
+    local caster = ready("MAGE", 2)
+    assert(Enchants.best(caster, { twoHand = true, dps = 1 }, "Main hand").id == 7662)
+    -- Only staves take the scrolls of mages.
+    local staff = { dps = 1, staff = true, stats = {} }
+    eq(Scoring.item(staff, caster, "Main hand") - Scoring.item({ dps = 1, stats = {} }, caster, "Main hand"), 20)
+    assert(Enchants.twoHandedLead(caster, { dps = 1 }, nil) > 0)
+end
+
+-- Version 5 data: Destruction gets its corrected weights, but only where nobody changed them.
+do
+    local data = ready("WARLOCK", 3)
+    data.weights.fireDamage, data.weights.shadowDamage, data.weights.intellect = 0.23, 0.73, 0.5
+    local v5 = SavedData.load({ version = 5, nextID = 1, sets = {}, profiles = { mine = data } })
+    eq(v5.profiles.mine.weights.fireDamage, 0.67)
+    eq(v5.profiles.mine.weights.shadowDamage, 0.33)
+    eq(v5.profiles.mine.weights.intellect, 0.5)
+end
 print("All core tests passed.")

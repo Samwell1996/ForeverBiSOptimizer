@@ -150,12 +150,14 @@ local NO_PROFILE = { weights = {}, adjustments = {}, setPoints = {} }
 local function currentView(isFull)
     local profile, key = Session.profile()
     local gear = Equipment.gear(profile or NO_PROFILE)
+    local worn = Equipment.enchantedGear(profile or NO_PROFILE)
     return {
         profile = profile or NO_PROFILE,
         key = key,
         isScored = profile ~= nil,
-        gear = gear,
-        total = Outfit.total(gear),
+        gear = gear, -- as if every item had its best enchant, to compare it with others
+        worn = worn, -- with the enchants it really has
+        total = Outfit.total(worn),
         missing = Equipment.worn().missing,
         isFull = isFull,
     }

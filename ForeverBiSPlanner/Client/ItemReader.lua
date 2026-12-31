@@ -40,6 +40,15 @@ function ItemReader.id(value)
     return tonumber(value:match("item:(%d+)") or value:match("^%s*(%d+)%s*$"))
 end
 
+-- The ID of the enchant in an item link, or nil.
+function ItemReader.enchant(link)
+    local id = tonumber(link:match("item:%d+:(%d+)"))
+    return id ~= 0 and id or nil
+end
+
+-- The link of the same item without its enchant, whose stats are counted apart.
+local function withoutEnchant(link) return (link:gsub("(item:%d+:)%d+", "%1")) end
+
 function ItemReader.slotGroup(id)
     local known = ItemDatabase.get(id)
     if known then return known.slot end
@@ -133,6 +142,9 @@ local function scan(value, lines)
     local isComplete = known and not known.suffix
     if isComplete and (learned[id] or not lines and not C_TooltipInfo) then return known end
     local link = type(value) == "string" and value:find("item:", 1, true) and value or "item:" .. id
+    if not isComplete and ItemReader.enchant(link) then
+        link, lines = withoutEnchant(link), nil
+    end
     lines = lines or tooltipLines(link)
     if lines then
         LearnedSets.learn(id, lines)

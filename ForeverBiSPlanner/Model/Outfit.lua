@@ -2,8 +2,10 @@ local _, NS = ...
 -- The value of everything that is worn together: items, set bonuses and what is over a cap.
 --
 -- "gear" is a profile with something on: {profile=, plan={[slot]=item ID}, items={[item ID]=item}}, and every field of
--- the profile.
-local Caps, ItemDatabase, Scoring, SetBonuses = NS.Caps, NS.ItemDatabase, NS.Scoring, NS.SetBonuses
+-- the profile. With enchants={[slot]=enchant ID} only those count; without it every item has the best one, so that a new
+-- item does not look bad for lacking an enchant.
+local Caps, Enchants, ItemDatabase, Scoring, SetBonuses =
+    NS.Caps, NS.Enchants, NS.ItemDatabase, NS.Scoring, NS.SetBonuses
 local Slots, Util = NS.Slots, NS.Util
 local Outfit = {}
 NS.Outfit = Outfit
@@ -20,6 +22,14 @@ function Outfit.wear(profile, plan, items)
         plan = plan,
         items = setmetatable({}, { __index = function(_, id) return items[id] or ItemDatabase.get(id) end }),
     }, profile)
+end
+
+-- The enchant that counts for the item in a slot and its points, or nil and 0.
+function Outfit.enchant(gear, slot)
+    local item = gear.items[gear.plan[slot]]
+    if not item then return nil, 0 end
+    if gear.enchants then return Enchants.worn(gear.profile, item, slot, gear.enchants[slot]) end
+    return Enchants.best(gear.profile, item, slot)
 end
 
 -- Total ---------------------------------------------------------------------------------------------------------------
@@ -40,6 +50,11 @@ local function addItem(out, gear, slot, item, seen, seenGroups)
         out.unknown = out.unknown + 1
     end
     addCapped(out.have, gear, item.stats)
+    local enchant, points = Outfit.enchant(gear, slot)
+    if enchant then
+        out.enchants = out.enchants + points
+        addCapped(out.have, gear, enchant.stats)
+    end
     if isWeapon(item, slot) then out.weapons = out.weapons + 1 end
     if item.unique and seen[item.id] then table.insert(out.invalid, "Duplicate unique item: " .. item.name) end
     if item.uniqueGroup then
@@ -109,13 +124,14 @@ local function takeOffExcess(out, gear)
     end
 end
 
--- {total=, raw=points of the items, bonus=points of the sets, wasted=points over a cap,
+-- {total=, raw=points of the items, bonus=points of the sets, enchants=points of the enchants, wasted=points over a cap,
 --  counts={[set]=pieces}, active={{set=, pieces=, points=, open=needs points}}, have=, over= and loss={[stat]=},
 --  unknown=items without stats, invalid={reasons why it cannot be worn}}
 function Outfit.total(gear)
     local out = {
         raw = 0,
         bonus = 0,
+        enchants = 0,
         wasted = 0,
         unknown = 0,
         weapons = 0,
@@ -129,7 +145,7 @@ function Outfit.total(gear)
     local seen = addItems(out, gear)
     addBonuses(out, gear, seen)
     takeOffExcess(out, gear)
-    out.total = out.raw + out.bonus - out.wasted
+    out.total = out.raw + out.bonus + out.enchants - out.wasted
     return out
 end
 
