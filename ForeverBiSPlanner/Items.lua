@@ -190,6 +190,7 @@ function I.scan(value,data)
     if not row.stats and name and (locale=="enUS" or locale=="enGB") then row.stats={} end
     row.dps=dps or row.dps
     if equipLoc=="INVTYPE_WEAPON" then row.oneHand=true end
+    if equipLoc=="INVTYPE_SHIELD" then row.shield=true end
     if equipLoc=="INVTYPE_2HWEAPON" then row.twoHand=true end
     if data and data.lines then
         for _,line in ipairs(data.lines) do

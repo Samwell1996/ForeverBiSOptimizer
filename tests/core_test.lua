@@ -144,6 +144,46 @@ assert(math.abs(all-M.itemScore(D.get(280977),resto))<1 and parts[1][1]=="34 Hea
 assert(R.parts(resto,D.get(252561),"Head")[2][1]=="14 Spirit","item stats, not points")
 assert(#D.search("blue dragon")>=1 and #D.search("no such item")==0)
 
+-- One hand and off hand together against two-handed weapons, and shields for tanks.
+do
+    local function profile(class,i)
+        D.setup(class,"Alliance",60); M.class,M.dualWield=class,D.dualWield(class); R.clear()
+        local spec=NS.specs[class][i]
+        return {weights=spec.weights,role=spec.role,adjustments={},setPoints={}}
+    end
+    for _,class in ipairs({"PALADIN","WARRIOR"}) do
+        local i=class=="PALADIN" and 2 or 3
+        local p=profile(class,i); assert(p.role=="TANK")
+        assert(#R.list(p,"Two-hand")==0 and #R.list(p,"One-hand")>20 and #R.list(p,"Off hand")>20)
+        for _,row in ipairs(R.list(p,"Off hand")) do assert(row.item.shield) end
+        for _,b in ipairs({"best","tier","raw"}) do
+            local plan=NS.Builds.get(p,b).plan
+            assert(not D.get(plan["Main hand"]).twoHand and D.get(plan["Off hand"]).shield)
+        end
+        -- Whoever tanks with a two-handed weapon is shown the way back to a shield.
+        local big; for _,item in ipairs(D.pool("Main hand")) do if item.twoHand and item.level>50 then big=item end end
+        local q=M.view(p,{items={},plan={["Main hand"]=big.id}})
+        assert(R.rate(p,big,"Main hand").place==nil and not R.compare(M.view(p,{items={},plan={}}),big))
+        for _,u in ipairs(R.upgrades(p,q,"Main hand")) do assert(not u.item.twoHand and u.with.shield) end
+        for _,row in ipairs((R.specs(big))) do assert(row.spec.role~="TANK" or row.class=="DRUID") end
+        assert(#R.list(profile(class,class=="PALADIN" and 3 or 1),"Two-hand")>20,"others keep two-handed weapons")
+    end
+    assert(#R.list(profile("DRUID",4),"Two-hand")>20,"bears have no shield")
+    local p=profile("DRUID",3)
+    local staff,main,off=R.list(p,"Two-hand")[1],R.list(p,"One-hand")[1],R.list(p,"Off hand")[1]
+    local pair=main.score+off.score
+    local rate=R.rate(p,staff.item,"Main hand")
+    assert(pair>staff.score and rate.place==2 and rate.best.off==off.item); eq(rate.percent,staff.score/pair*100)
+    local q=M.view(p,{items={},plan={["Main hand"]=staff.item.id}})
+    local up=R.upgrades(p,q,"Main hand")[1]
+    assert(up.item==main.item and up.with==off.item); eq(up.delta,pair-staff.score)
+    up=R.upgrades(p,q,"Off hand")[1]; assert(up.item==off.item and up.with==main.item); eq(up.delta,pair-staff.score)
+    q=M.view(p,{items={},plan={["Main hand"]=main.item.id,["Off hand"]=off.item.id}})
+    eq(R.evaluate(q,"Main hand",staff.item).delta,staff.score-pair)
+    for _,row in ipairs((R.specs(staff.item))) do if row.class=="DRUID" and row.spec.name=="Restoration" then assert(row.place==2); eq(row.percent,staff.score/pair*100) end end
+    D.setup("DRUID","Alliance",60); M.class,M.dualWield="DRUID",D.dualWield("DRUID"); R.clear()
+end
+
 -- Outfits: nothing beats the best one, the T1 one has the whole bonus, and the raw one ignores sets.
 do
     local B=NS.Builds

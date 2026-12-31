@@ -36,6 +36,8 @@ Your own points for an effect or a set bonus replace its calculated value.
 - Other effects, such as absorbs or effects against one creature type, are marked and worth 0 until you enter points.
 - Set bonuses that change an ability, such as a shorter cooldown, cannot be calculated either. They show *?* on the Sets page, and items that break them say so, until you enter points. Enter 0 for the ones that do not matter to you.
 
+A two-handed weapon competes with the best one-handed weapon and off hand together. While you hold one, every one-handed weapon and off hand is listed with the best other half. Protection Warriors and Paladins need a shield, so two-handed weapons are not offered to them.
+
 An item's own score never includes set bonuses, but gains do. Scores are only comparable within one profile.
 
 ## Limits

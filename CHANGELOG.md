@@ -9,6 +9,7 @@
 - Items with a higher score that would not help you, because they break a set, are listed last with the points you would lose.
 - New BiS page with three outfits: your best total with set bonuses, the best with the complete T1 set, and the best items by raw stats. The first is the 100% your gear is measured against.
 - The window shows what you wear. Items can no longer be tried on.
+- A two-handed weapon is compared with the best one-handed weapon and off hand together, in both directions. Protection Warriors and Paladins are only offered one-handed weapons and shields.
 - A thin bar under each slot shows how close your item is to the best one.
 - Sets lists only the sets for the role of the profile: no tank or feral sets for Resto Druid.
 - Your points for an effect or a set bonus now replace the calculated value instead of adding to it. Existing points are converted, so totals stay the same.

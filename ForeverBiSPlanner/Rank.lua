@@ -25,7 +25,7 @@ function R.list(p,group)
     if lists[group] then return lists[group] end
     local rows,slot={},slotOf(group)
     for _,item in ipairs(D.pool(slot)) do
-        if slot=="Off hand" or R.group(item)==group then rows[#rows+1]={item=item,score=M.itemScore(item,p,slot)} end
+        if (slot=="Off hand" or R.group(item)==group) and M.suits(p,item,slot) then rows[#rows+1]={item=item,score=M.itemScore(item,p,slot)} end
     end
     table.sort(rows,function(a,b)
         if a.score~=b.score then return a.score>b.score end
@@ -34,7 +34,22 @@ function R.list(p,group)
     lists[group]=rows
     return rows
 end
--- Place, count, best row and percent of the best score.
+-- The best pair of a one-handed weapon and an off hand out of two sorted lists: {item=,off=,score=} or nil.
+local function bestPair(mains,offs)
+    local best
+    for i=1,math.min(4,#mains) do
+        local a=mains[i]
+        if not best or a.score>best.score then best={item=a.item,score=a.score} end
+        for j=1,math.min(4,#offs) do
+            local b=offs[j]
+            local clash=a.item.id==b.item.id and a.item.unique or a.item.uniqueGroup and a.item.uniqueGroup==b.item.uniqueGroup
+            if not clash and a.score+b.score>best.score then best={item=a.item,off=b.item,score=a.score+b.score} end
+        end
+    end
+    return best
+end
+-- Place, count, best row and percent of the best score. A two-handed weapon competes with the other ones and
+-- with the best one-handed weapon and off hand together. An item that does not suit the profile has no place.
 function R.rate(p,item,slot)
     local group=slot=="Off hand" and slot or R.group(item)
     local rows=R.list(p,group)
@@ -46,6 +61,12 @@ function R.rate(p,item,slot)
         place=place+1
     end
     local best=rows[1]
+    if group=="Two-hand" then
+        local pair=bestPair(R.list(p,"One-hand"),R.list(p,"Off hand"))
+        if pair and pair.score>score+0.001 then place=place+1 end
+        if pair and (not best or pair.score>best.score) then best=pair end
+    end
+    if not M.suits(p,item,slot) then place=nil end
     if best and best.score<score then best=nil end
     return {group=group,score=score,place=place,count=#rows,best=best,
         percent=best and best.score>0 and math.max(0,score/best.score*100) or 100}
@@ -53,7 +74,25 @@ end
 local function with(q,item)
     return setmetatable({items=setmetatable({[item.id]=item},{__index=q.items})},{__index=q})
 end
-function R.evaluate(q,slot,item) return M.evaluate(with(q,item),slot,item.id) end
+-- Whoever holds a two-handed weapon needs both a one-handed one and an off hand instead: the best other half
+-- comes with the item, and is returned as with.
+local function otherHalf(q,slot,item)
+    local held=q.plan["Main hand"] and q.items[q.plan["Main hand"]]
+    if not held or not held.twoHand or item.twoHand or not q.profile then return end
+    local other=slot=="Main hand" and "Off hand" or slot=="Off hand" and "Main hand"
+    if not other then return end
+    for _,row in ipairs(R.list(q.profile,other=="Off hand" and other or "One-hand")) do
+        if row.score<=0.05 then return end
+        local b=row.item
+        if not (b.id==item.id and b.unique) and not (b.uniqueGroup and b.uniqueGroup==item.uniqueGroup) then return b,other end
+    end
+end
+function R.evaluate(q,slot,item)
+    local half,other=otherHalf(q,slot,item)
+    local e=M.evaluate(with(q,item),slot,item.id,half and {slot=other,id=half.id})
+    e.with=half
+    return e
+end
 -- What would raise the total the most in a slot, set bonuses included. After that come the items that have a
 -- higher place than the one in the slot but would not help: they break a set, or are worn in the other slot (why).
 function R.upgrades(p,q,slot)
@@ -70,7 +109,7 @@ function R.upgrades(p,q,slot)
         local e=R.evaluate(q,slot,item)
         local ahead=mark and row.score>mark+0.001 and (slot=="Off hand" or R.group(item)==R.group(own))
         if e.valid and (e.delta>0.05 or ahead) then
-            out[#out+1]={item=item,score=row.score,delta=e.delta,lost=e.lost,gained=e.gained}
+            out[#out+1]={item=item,score=row.score,delta=e.delta,lost=e.lost,gained=e.gained,with=e.with}
         elseif ahead and worn[item.id] then
             out[#out+1]={item=item,score=row.score,delta=0,why=e.result.invalid[1]}
         end
@@ -100,7 +139,7 @@ function R.compare(q,item)
         if q.plan[s[1]]==item.id then return nil,s[1] end
     end
     for _,s in ipairs(M.slots) do
-        if M.fits(item,s[1]) then
+        if M.fits(item,s[1]) and M.suits(q,item,s[1]) then
             local e=R.evaluate(q,s[1],item)
             if e.valid and (not best or e.delta>best.delta) then best,slot=e,s[1] end
         end
@@ -150,16 +189,30 @@ local function top(class,spec,group)
         end
     end
     local p={weights=spec.weights,role=spec.role,adjustments={}}
-    local slot,rows=slotOf(group),{}
-    for _,item in ipairs(groups[group] or {}) do
-        if D.usable(item,class) then
-            local score=M.itemScore(item,p,slot)
-            if score>0 and (#rows<TOP or score>rows[#rows].score) then
-                local at=#rows+1
-                while at>1 and (rows[at-1].score<score or rows[at-1].score==score and rows[at-1].id>item.id) do at=at-1 end
-                table.insert(rows,at,{id=item.id,score=score}); rows[TOP+1]=nil
+    local function insert(rows,item,score)
+        if score>0 and (#rows<TOP or score>rows[#rows].score) then
+            local at=#rows+1
+            while at>1 and (rows[at-1].score<score or rows[at-1].score==score and rows[at-1].id>item.id) do at=at-1 end
+            table.insert(rows,at,{id=item.id,item=item,score=score}); rows[TOP+1]=nil
+        end
+    end
+    local function collect(rows,from,slot)
+        for _,item in ipairs(groups[from] or {}) do
+            if D.usable(item,class) and M.suits(p,item,slot,class) then insert(rows,item,M.itemScore(item,p,slot)) end
+        end
+        return rows
+    end
+    local rows=collect({},group,slotOf(group))
+    if group=="Two-hand" and rows[1] then
+        -- The best pair of one-handed weapon and off hand takes a place, too.
+        local offs=collect({},"Off hand","Off hand")
+        if D.dualWield(class) then
+            for _,item in ipairs(groups["One-hand"] or {}) do
+                if item.oneHand and D.usable(item,class) and M.suits(p,item,"Off hand",class) then insert(offs,item,M.itemScore(item,p,"Off hand")) end
             end
         end
+        local pair=bestPair(collect({},"One-hand","Main hand"),offs)
+        if pair then insert(rows,{id=0},pair.score) end
     end
     local places={}
     for i,row in ipairs(rows) do

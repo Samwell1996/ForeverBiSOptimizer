@@ -146,7 +146,7 @@ local function describe(tip,data)
         block[#block+1]={name=name,place=place,percent=percent}
     end
     local own=p and p.class or NS.class()
-    if rate and rate.place<=R.TOP then
+    if rate and rate.place and rate.place<=R.TOP then
         -- "Resto Druid" is "Resto" below "Druid".
         local name,class=p.name,NS.UI.className(own)
         if #name>#class+1 and name:sub(-#class-1)==" "..class then name=name:sub(1,-#class-2) end
@@ -175,6 +175,7 @@ local function describe(tip,data)
         local change,slot=R.compare(M.view(p,NS.equipped()),item)
         local delta=change and change.delta
         sets=change and U.setChange(change)
+        if change and change.with then sets=(sets and sets.." · " or "").."With "..U.itemName(change.with) end
         card.score:SetText(NS.score(rate.score))
         if item.unknown and not p.adjustments[item.id] then
             card.delta:SetText("effect not counted"); card.delta:SetTextColor(unpack(C.muted))

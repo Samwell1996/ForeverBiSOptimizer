@@ -65,6 +65,12 @@ end
 function M.fits(item,slot)
     return item.slot==M.group(slot) or (slot=="Off hand" and item.oneHand and M.dualWield) or false
 end
+-- Tanks that can use a shield need one: no two-handed weapon, and nothing else in the off hand.
+local SHIELD_TANK={WARRIOR=true,PALADIN=true}
+function M.suits(p,item,slot,class)
+    if p.role~="TANK" or not SHIELD_TANK[class or M.class or ""] then return true end
+    return not item.twoHand and ((slot or item.slot)~="Off hand" or item.shield==true)
+end
 -- The sets of the player's class.
 function M.eachSet(fn)
     local side=NS.Data and NS.Data.faction
@@ -152,8 +158,10 @@ local function missing(from,other)
     if out then table.sort(out) end
     return out
 end
-function M.evaluate(p,slot,id)
+-- also={slot=,id=} is a second item that comes with it.
+function M.evaluate(p,slot,id,also)
     local candidate=M.copy(p.plan); candidate[slot]=id
+    if also then candidate[also.slot]=also.id end
     local item=p.items[id]
     if slot=="Main hand" and item and item.twoHand then candidate["Off hand"]=nil end
     local now,after=M.total(p),M.total(p,candidate)
@@ -163,7 +171,7 @@ function M.evaluate(p,slot,id)
 end
 -- Equipped gear, {items=,plan={[slot]=item ID}}, as a profile sees it.
 function M.view(p,equip)
-    return {weights=p.weights,role=p.role,adjustments=p.adjustments,setPoints=p.setPoints,plan=equip.plan,
+    return {profile=p,weights=p.weights,role=p.role,adjustments=p.adjustments,setPoints=p.setPoints,plan=equip.plan,
         items=setmetatable({},{__index=function(_,id) return equip.items[id] or NS.Data.get(id) end})}
 end
 

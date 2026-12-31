@@ -37,7 +37,7 @@ local function load()
         local mask=two and TWO_HAND[kind] or WIELD[kind] or ANYONE
         local dual=slot=="Off hand" and (kind=="W2" or kind=="W3" or kind=="W9")
         local item={id=id,name=name,quality=tonumber(quality),slot=slot,level=tonumber(level),mask=mask,dual=dual,
-            twoHand=two or nil,oneHand=flags:find("1",1,true) and true or nil,unique=flags:find("u",1,true) and true or nil,
+            twoHand=two or nil,oneHand=flags:find("1",1,true) and true or nil,shield=kind=="W7" or nil,unique=flags:find("u",1,true) and true or nil,
             suffix=flags:find("s",1,true)~=nil,unknown=flags:find("?",1,true)~=nil,
             side=flags:find("a",1,true) and "a" or flags:find("h",1,true) and "h" or nil,
             uniqueGroup=group~="" and group or nil,dps=tonumber(dps),stats=stats(passive) or {},effect=stats(effect),

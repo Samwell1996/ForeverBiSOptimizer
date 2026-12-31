@@ -287,6 +287,14 @@ assert(not hover(7922).shown,"nobody wants it")
 assert(hover(999001).delta.text=="effect not counted" and NS.db.sets["Test Pair"].members[999001])
 -- Suggestions only inform: there is nothing to click, and nothing to try on.
 assert(not g.list.rows[1].scripts.OnClick and not g.reset and U.doll.change.text=="")
+-- With a staff in both hands every one-handed weapon is shown with the off hand that goes with it.
+do
+    local had=worn[16]
+    worn[16]=NS.Rank.list(p,"Two-hand")[1].item.id; fire("PLAYER_EQUIPMENT_CHANGED")
+    click(U.doll.slots["Main hand"]); assert(g.card.best.text:find("^Best: .+ %+ .+") and g.list.rows[1].sub.text:find("^With ")); dump("staff")
+    click(U.doll.slots["Off hand"]); assert(g.list.rows[1].shown and g.list.rows[1].sub.text:find("^With "))
+    worn[16]=had; fire("PLAYER_EQUIPMENT_CHANGED"); click(U.doll.slots.Head)
+end
 -- Search finds any item, for any slot, by name or ID.
 type_(g.search,"darkmoon card"); assert(g.head.text=="Search results" and g.list.rows[1].sub.text:find("^Trinket")); dump("search")
 type_(g.search,"278940"); assert(g.list.rows[1].name.text=="Circlet of Preserved Moments" and not g.list.rows[2].shown); type_(g.search,"")

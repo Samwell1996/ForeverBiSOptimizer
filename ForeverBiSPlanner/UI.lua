@@ -419,7 +419,7 @@ local function drawCard(p,q,full)
         -- With set bonuses the best item for you can be one that is not the best by itself.
         local wanted=B.wants(p,id)
         local percent=wanted and 100 or math.min(100,rate.percent)
-        card.best:SetText(wanted and "Part of your BiS" or rate.best and rate.best.item.id~=id and "Best: "..itemName(rate.best.item).."  "..NS.score(rate.best.score) or "Best in slot")
+        card.best:SetText(wanted and "Part of your BiS" or rate.best and rate.best.item.id~=id and "Best: "..itemName(rate.best.item)..(rate.best.off and " + "..itemName(rate.best.off) or "").."  "..NS.score(rate.best.score) or "Best in slot")
         card.share:SetText(string.format("%d%%",math.floor(percent))); card.share:SetTextColor(unpack(shareColor(percent/100)))
         card.fill:SetWidth(math.max(5,(PANEL-28)*percent/100)); tint(card.fill.bar,shareColor(percent/100))
     end
@@ -471,7 +471,7 @@ local function drawGear(p,q,full)
     g.empty:SetShown(#rows==0)
     local main=q.plan["Main hand"] and q.items[q.plan["Main hand"]]
     if searching then g.empty:SetText("No item with this name for your class.")
-    elseif U.slot=="Off hand" and main and main.twoHand then g.empty:SetText("Your weapon needs both hands.")
+    elseif U.slot=="Off hand" and main and main.twoHand then g.empty:SetText("No weapon and off hand together beat your two-handed weapon.")
     else g.empty:SetText("Nothing scores higher with your weights.") end
     g.list:SetData(rows,function(row,e)
         local item=e.item
@@ -483,7 +483,8 @@ local function drawGear(p,q,full)
         local slot=e.slot or U.slot
         if not e.delta then
             local result=R.evaluate(q,slot,item)
-            e.delta,e.lost,e.gained,e.why=result.delta,result.lost,result.gained,result.result.invalid[1]
+            e.delta,e.lost,e.gained,e.with,e.why=result.delta,result.lost,result.gained,result.with,result.result.invalid[1]
+            if not M.suits(p,item,slot) then e.why="Tanks need a shield"; e.delta=0 end
         end
         local rate=R.rate(p,item,slot)
         row.square:SetItem(item.id); row.place:SetText(rate and rate.place or "")
@@ -491,6 +492,8 @@ local function drawGear(p,q,full)
         local sub={}
         if searching then sub[1]=slotName(M.group(slot)) end
         sub[#sub+1]=U.setChange(e)
+        if e.with then sub[#sub+1]="With "..itemName(e.with) end
+        if searching and e.why=="Tanks need a shield" then sub[#sub+1]=e.why end
         if not searching and e.why then sub[#sub+1]="Already equipped" end
         if item.unknown and not p.adjustments[item.id] then sub[#sub+1]="|cffffb25eEffect not counted|r" end
         if U.bags and U.bags[item.id] then sub[#sub+1]="|cff6fdc6aIn your bags|r"
