@@ -35,7 +35,7 @@ end
 
 -- The options for each place, best first. Pieces of the sets are always among them.
 function QuickSearch.places(profile, sets)
-    local places = Choices.places(profile, function(group, count)
+    local places = Choices.places(function(group, count)
         local rows, isPiece = {}, Choices.setPieces(sets)
         for i, row in ipairs(Ranking.list(profile, group)) do
             local isBest = i <= count and row.score > WORTH_IT
@@ -47,7 +47,7 @@ function QuickSearch.places(profile, sets)
     for _, options in ipairs(places) do
         options.sets = {} -- those with a piece for this place
         for i, option in ipairs(options) do
-            option.score = option.first.score + (option.second and option.second.score or 0) + option.enchants
+            option.score = option.first.score + (option.second and option.second.score or 0)
             option.order = i
             option.pieces = piecesOf(option, setsOf)
             for name in pairs(option.pieces or {}) do

@@ -25,7 +25,6 @@ end
 function Widgets.showItem(owner, id)
     GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
     GameTooltip:SetHyperlink("item:" .. id)
-    if owner.enchant then GameTooltip:AddLine(owner.enchant, 1, 1, 1, true) end
     Widgets.addReasons(owner.reasons)
     GameTooltip:Show()
 end

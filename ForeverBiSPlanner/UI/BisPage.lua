@@ -33,18 +33,15 @@ local function createCard(page, kind, index)
 end
 
 local function createRow(list)
-    local row = Parts.itemButton(list, 58, 430)
+    local row = Parts.itemButton(list, 48, 370)
     row.place:Hide()
     row.square:SetSize(38, 38)
     row.square:SetPoint("LEFT", 6, 0)
-    row.name:SetPoint("TOPLEFT", row.square, "TOPRIGHT", 12, 10)
-    row.sub:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -2)
-    row.enchant = text(row, 12, { color = colors.soft, width = 500, oneLine = true })
-    row.enchant:SetPoint("TOPLEFT", row.sub, "BOTTOMLEFT", 0, -2)
+    row.name:SetPoint("TOPLEFT", row.square, "TOPRIGHT", 12, -1)
     row.score = text(row, 15, { color = colors.score, justify = "RIGHT", bold = true })
     row.score:SetPoint("TOPRIGHT", -14, -8)
     row.state = text(row, 12, { color = colors.muted, justify = "RIGHT" })
-    row.state:SetPoint("TOPRIGHT", -14, -27)
+    row.state:SetPoint("BOTTOMRIGHT", -14, 8)
     return row
 end
 
@@ -68,7 +65,7 @@ function BisPage.create(panel)
     page.back:SetPoint("TOPRIGHT", 0, -120)
     page.bar = Widgets.bar(page, WIDTH)
     page.bar:SetPoint("TOPLEFT", 0, -148)
-    page.list = Widgets.list(page, WIDTH, 6, 62, createRow)
+    page.list = Widgets.list(page, WIDTH, 7, 53, createRow)
     page.list:SetPoint("TOPLEFT", 0, -168)
     return page
 end
@@ -97,7 +94,7 @@ local function aboutBuild(kind, build, profile)
     if kind == "raw" then
         about[1] = "The best item for every slot by its own stats. Sets are not looked at."
     else
-        about[1] = kind == "best" and "The highest total you can reach, with set bonuses and the best enchants."
+        about[1] = kind == "best" and "The highest total you can reach, set bonuses included."
             or build.need .. " pieces of " .. build.set .. " and the best items around it."
         if build.bonus > 0.5 then about[2] = ("Set bonuses: %s."):format(Format.warn(Format.change(build.bonus))) end
         local open = openBonuses(build)
@@ -129,8 +126,6 @@ local function drawItem(row, entry, profile)
     about[#about + 1] = Format.whereFrom(item, UI.bags)
     row.sub:SetText(table.concat(about, Format.DOT))
     row.score:SetText(Format.points(Scoring.rank(item, profile, entry.slot)))
-    local enchant = Format.bestEnchant(profile, item, entry.slot)
-    row.enchant:SetText(enchant and "Enchant: " .. Format.warn(enchant) or "")
     row.state:SetText(entry.state or "")
     row.state:SetTextColor(unpack(colors.green))
     row:SetScript("OnClick", entry.onClick)

@@ -67,7 +67,7 @@ local function bestForHands(class, profile)
     if Classes.dualWield(class) then
         offs = addBest({ unpack(offs) }, class, profile, "One-hand", "Off hand", function(item) return item.oneHand end)
     end
-    return rows, Ranking.bestPair(profile, rows["One-hand"], offs), offs
+    return rows, Ranking.bestPair(rows["One-hand"], offs), offs
 end
 
 -- {[item ID]={place=, percent=}} for sorted rows. compare(row) can return another score and places to add.
@@ -97,7 +97,7 @@ local function topForHands(class, profile, group)
     return placesOf(
         rows,
         best.score,
-        function(row) return Ranking.againstTwoHanders(profile, row, others, twoHanders, pair) end
+        function(row) return Ranking.againstTwoHanders(row.score, others, twoHanders, pair) end
     )
 end
 

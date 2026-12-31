@@ -13,8 +13,6 @@ local OFF_HAND_WEAPONS = { W2 = true, W3 = true, W9 = true }
 local DAGGER, SHIELD, THROWN, SWORD = "W2", "W7", "R4", "W9"
 local STAFF = "W8"
 local BLUNT = { W4 = true, W8 = true }
--- Bows, crossbows and guns.
-local TAKES_SCOPE = { R1 = true, R2 = true, R3 = true }
 
 -- "agility=5,hit=1" as a table, or nil for an empty text.
 function ItemDatabase.readNumbers(text)
@@ -65,7 +63,6 @@ local function readItem(line)
         sword = kind == SWORD or nil,
         blunt = BLUNT[kind],
         staff = kind == STAFF or nil,
-        takesScope = TAKES_SCOPE[kind],
         dps = tonumber(dps),
         speed = tonumber(speed),
         -- What it gives. "struck" effects need an attacker, and "unknown" ones have no number.

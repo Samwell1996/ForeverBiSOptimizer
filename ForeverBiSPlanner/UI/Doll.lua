@@ -8,7 +8,7 @@ local Doll = {}
 NS.Doll = Doll
 
 local WIDTH = 430
-local ICON, STEP, TRACK, DOT = 48, 56, 36, 10
+local ICON, STEP, TRACK = 48, 56, 36
 local LEFT = { "Head", "Neck", "Shoulders", "Back", "Chest", "Wrists" }
 local RIGHT = { "Hands", "Waist", "Legs", "Feet", "Ring 1", "Ring 2", "Trinket 1", "Trinket 2" }
 local BOTTOM = { "Main hand", "Off hand", "Relic" }
@@ -56,15 +56,6 @@ local function createSlot(doll, name, x, y)
     slot.score:SetFont(Theme.media .. "Manrope-ExtraBold.ttf", 12, "OUTLINE")
     slot.score:SetPoint("BOTTOMRIGHT", -4, 4)
     shape(slot, "Fill12", colors.pureWhite, "HIGHLIGHT", 0.12)
-    -- A dot that says whether the item has its best enchant.
-    slot.dot = CreateFrame("Frame", nil, slot)
-    slot.dot:SetSize(DOT, DOT)
-    slot.dot:SetPoint("TOPRIGHT", -4, -4)
-    shape(slot.dot, "Fill4", colors.black)
-    slot.dot.fill = shape(slot.dot, "Fill4", colors.green, "ARTWORK")
-    slot.dot.fill:ClearAllPoints()
-    slot.dot.fill:SetPoint("TOPLEFT", 1, -1)
-    slot.dot.fill:SetPoint("BOTTOMRIGHT", -1, 1)
     -- How close the item is to the best one for the slot.
     slot.track = CreateFrame("Frame", nil, slot)
     slot.track:SetSize(TRACK, 3)
@@ -225,22 +216,6 @@ local function drawTrack(slot, share)
     slot.fill:SetColorTexture(unpack(Theme.shareColor(share)))
 end
 
-local ENCHANT_COLORS = { best = colors.green, weaker = colors.score, none = colors.red }
-
--- On the outfit the best enchant is only named; on the worn gear a dot says how good the real one is.
-local function drawEnchant(slot, name, view, item, build)
-    local state
-    slot.enchant = nil
-    if item and build then
-        local best = Format.bestEnchant(view.profile, item, name)
-        slot.enchant = best and "Enchant: " .. best
-    elseif item and UI.tab ~= "Sets" then
-        slot.enchant, state = Format.wornEnchant(view.worn, name)
-    end
-    slot.dot:SetShown(state ~= nil)
-    if state then tint(slot.dot.fill, ENCHANT_COLORS[state]) end
-end
-
 local function drawSlots(doll, view)
     local profile, gear, isScored = view.profile, view.gear, view.isScored
     local set = Doll.selectedSet()
@@ -261,7 +236,6 @@ local function drawSlots(doll, view)
         slot.select:SetShown(isScored and name == selected)
         tint(slot.select, colors.accent)
         slot:SetAlpha(UI.tab == "Sets" and not id and 0.3 or 1)
-        drawEnchant(slot, name, view, item, build)
         local score = item and Scoring.rank(item, profile, name)
         slot.score:SetText(score and Format.points(score) or "")
         drawTrack(slot, item and UI.tab ~= "Sets" and not build and shareOfBest(profile, item, name) or nil)

@@ -1,82 +1,72 @@
 local _, NS = ...
 -- What can go into each place of an outfit. Two rings, two trinkets and both hands are one place each, because their
 -- items exclude each other. Both searches for outfits, QuickSearch and CapSearch, start from here.
-local Enchants, Slots = NS.Enchants, NS.Slots
+local Slots = NS.Slots
 local Choices = {}
 NS.Choices = Choices
 
 -- Of a set, rings, trinkets and weapons can be worn twice.
 local PIECES_PER_PLACE = 2
 
-local function option(profile, firstSlot, first, secondSlot, second)
+local function option(firstSlot, first, secondSlot, second)
     local ids = { first.item.id }
     if second and second.item.id ~= first.item.id then ids[2] = second.item.id end
     local plan = { [firstSlot] = first.item.id }
     if second then plan[secondSlot] = second.item.id end
-    local _, enchants = Enchants.best(profile, first.item, firstSlot)
-    if second then enchants = enchants + select(2, Enchants.best(profile, second.item, secondSlot)) end
-    return { plan = plan, ids = ids, first = first, second = second, enchants = enchants }
+    return { plan = plan, ids = ids, first = first, second = second }
 end
 
-local function forSingle(profile, slot, rows)
+local function forSingle(slot, rows)
     local options = {}
     for i, row in ipairs(rows) do
-        options[i] = option(profile, slot, row)
+        options[i] = option(slot, row)
     end
     return options
 end
 
-local function forPair(profile, group, rows)
+local function forPair(group, rows)
     local options = {}
     for i, first in ipairs(rows) do
         for j = i, #rows do
             if not Slots.clash(first.item, rows[j].item) then
-                options[#options + 1] = option(profile, group .. " 1", first, group .. " 2", rows[j])
+                options[#options + 1] = option(group .. " 1", first, group .. " 2", rows[j])
             end
         end
     end
     return options
 end
 
-local function forHands(profile, mains, offs, twoHanders)
+local function forHands(mains, offs, twoHanders)
     local options = {}
     for _, main in ipairs(mains) do
         for _, off in ipairs(offs) do
             if not Slots.clash(main.item, off.item) then
-                options[#options + 1] = option(profile, "Main hand", main, "Off hand", off)
+                options[#options + 1] = option("Main hand", main, "Off hand", off)
             end
         end
-        options[#options + 1] = option(profile, "Main hand", main)
+        options[#options + 1] = option("Main hand", main)
     end
     for _, staff in ipairs(twoHanders) do
-        options[#options + 1] = option(profile, "Main hand", staff)
+        options[#options + 1] = option("Main hand", staff)
     end
     return options
 end
 
--- One list of options per place: {plan={[slot]=item ID}, ids={item IDs}, first=row, second=row, enchants=points of the
--- best enchants}.
+-- One list of options per place: {plan={[slot]=item ID}, ids={item IDs}, first=row, second=row}.
 -- shortlist(rank group, how many) returns the rows worth trying; counts says how many for a pair and for each hand.
-function Choices.places(profile, shortlist, counts)
+function Choices.places(shortlist, counts)
     local places = {}
     local function add(options)
         NS.Background.rest()
         if #options > 0 then places[#places + 1] = options end
     end
     for _, slot in ipairs(Slots.singles) do
-        add(forSingle(profile, slot, shortlist(slot, 1)))
+        add(forSingle(slot, shortlist(slot, 1)))
     end
     for _, group in ipairs(Slots.pairs) do
-        add(forPair(profile, group, shortlist(group, counts.pair)))
+        add(forPair(group, shortlist(group, counts.pair)))
     end
-    add(
-        forHands(
-            profile,
-            shortlist("One-hand", counts.hand),
-            shortlist("Off hand", counts.hand),
-            shortlist("Two-hand", 1)
-        )
-    )
+    add(forHands(shortlist("One-hand", counts.hand), shortlist("Off hand", counts.hand), shortlist("Two-hand", 1)))
     return places
 end
 

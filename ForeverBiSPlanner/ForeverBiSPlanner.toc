@@ -2,7 +2,7 @@
 ## Title: Forever BiS Planner
 ## Notes: Item scores, upgrades and set bonuses by your own stat weights.
 ## IconTexture: Interface\AddOns\ForeverBiSPlanner\Media\Logo
-## Version: 0.3.0-beta5
+## Version: 0.3.0-beta6
 ## SavedVariables: ForeverBiSPlannerDB
 
 Util.lua
@@ -19,15 +19,12 @@ Data\Specs.lua
 Data\ClassStats.lua
 Data\ItemData.lua
 Data\ItemDatabase.lua
-Data\EnchantData.lua
-Data\EnchantDatabase.lua
 Data\SetCatalog.lua
 Data\TierSets.lua
 Data\PvpSets.lua
 
 Model\Caps.lua
 Model\Scoring.lua
-Model\Enchants.lua
 Model\Suitability.lua
 Model\SetBonuses.lua
 Model\Outfit.lua

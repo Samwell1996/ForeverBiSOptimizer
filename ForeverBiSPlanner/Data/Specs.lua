@@ -17,7 +17,7 @@ local _, NS = ...
 --              caps without trying, so an item with more of them helps less than its weight says. It is the price at which
 --              the best outfit ends at the cap. Without it the stat counts in full.
 --   weapon     what a kind of weapon means to the abilities, in points: "one" for one-handed and "two" for two-handed
---              weapons, "dagger" and "offDagger" for daggers in the main and off hand, "sword" and "blunt" for swords
+--              weapons (casters get more from the usual enchants on a two-handed one), "dagger" and "offDagger" for daggers in the main and off hand, "sword" and "blunt" for swords
 --              and for maces and staves in the main hand, "staff" for what the scrolls that mages imbue staves with
 --              bring. "onlyDaggers": others are useless.
 local SIMS = "WoWSims Forever results by Swing Timer and BisBeard"
@@ -303,6 +303,7 @@ NS.specs = {
                 effectDamage = 1.65,
             },
             caps = { hit = 12 },
+            weapon = { two = 33 },
         },
     },
     SHAMAN = {
@@ -324,6 +325,7 @@ NS.specs = {
                 effectDamage = 1.4,
             },
             caps = { hit = 12 },
+            weapon = { two = 19 },
             rankPrice = { hit = 0.5 },
         },
         {
@@ -380,7 +382,7 @@ NS.specs = {
                 effectDamage = 1.8,
             },
             caps = { hit = 11 },
-            weapon = { staff = 10 },
+            weapon = { two = -7, staff = 10 },
         },
         -- Haste is an estimate.
         {
@@ -424,7 +426,7 @@ NS.specs = {
                 effectDamage = 1.45,
             },
             caps = { hit = 4.5 },
-            weapon = { staff = 20 },
+            weapon = { two = 31, staff = 20 },
             rankPrice = { hit = 0 },
         },
     },
@@ -449,6 +451,7 @@ NS.specs = {
                 effectDamage = 1.15,
             },
             caps = { hit = 12 },
+            weapon = { two = 32 },
         },
         -- Haste is an estimate.
         {
@@ -471,6 +474,7 @@ NS.specs = {
                 effectDamage = 1.2,
             },
             caps = { hit = 16 },
+            weapon = { two = 18 },
         },
         {
             name = "Destruction",
@@ -492,6 +496,7 @@ NS.specs = {
                 effectDamage = 1.25,
             },
             caps = { hit = 11.5 },
+            weapon = { two = 32 },
             rankPrice = { hit = 0.9 },
         },
     },
@@ -514,6 +519,7 @@ NS.specs = {
                 effectDamage = 1.2,
             },
             caps = { hit = 13 },
+            weapon = { two = 28 },
             rankPrice = { hit = 0.9 },
         },
         {

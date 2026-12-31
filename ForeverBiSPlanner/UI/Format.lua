@@ -1,6 +1,6 @@
 local _, NS = ...
 -- How numbers, items and changes read.
-local Enchants, ItemDatabase, Outfit, Scoring, Theme = NS.Enchants, NS.ItemDatabase, NS.Outfit, NS.Scoring, NS.Theme
+local ItemDatabase, Scoring, Theme = NS.ItemDatabase, NS.Scoring, NS.Theme
 local Format = {}
 NS.Format = Format
 
@@ -57,30 +57,6 @@ end
 function Format.whereFrom(item, bags)
     if bags and bags[item.id] then return Format.good("In your bags") end
     return item.source and Format.source(item.source)
-end
-
--- Enchants ------------------------------------------------------------------------------------------------------------
-
-local function enchantText(enchant, points) return enchant.name .. " " .. Format.change(points) end
-
--- The enchant to put on an item: "Crusader +116 · Scarlet Spellbinder", or nil if none helps.
-function Format.bestEnchant(profile, item, slot)
-    local best, points = Enchants.best(profile, item, slot)
-    return best and enchantText(best, points) .. Format.DOT .. Format.source(best.source)
-end
-
--- What is on a worn item and what would be better, or nil if no enchant helps it. Also "best", "weaker" or "none".
--- gear has the enchants that are really on it.
-function Format.wornEnchant(gear, slot)
-    local item = gear.items[gear.plan[slot]]
-    if not item then return nil end
-    local worn, points = Outfit.enchant(gear, slot)
-    local best, most = Enchants.best(gear.profile, item, slot)
-    if not worn and not best then return nil end
-    if worn and points >= most - 0.05 then return "Enchant: " .. Format.good(enchantText(worn, points)), "best" end
-    local better = "best: " .. Format.bestEnchant(gear.profile, item, slot)
-    if worn then return "Enchant: " .. enchantText(worn, points) .. Format.DOT .. Format.warn(better), "weaker" end
-    return BAD .. "No enchant|r" .. Format.DOT .. Format.warn(better), "none"
 end
 
 -- Set bonuses ---------------------------------------------------------------------------------------------------------

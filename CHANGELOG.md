@@ -18,11 +18,10 @@
 - Items made for others are no longer offered: strength rings for hunters, healing swords for warriors.
 - Added 34 smaller sets with their bonuses, such as Devilsaur Armor, Dal'Rend's Arms and The Postmaster.
 - Gear over a cap shows how many points it loses as a red minus next to the total and on the item. Hover it to see why.
-- Enchants: every item on the BiS page names the best enchant for you and where to get it. The Gear page shows what is really on your items and marks missing and weaker enchants. Totals count them.
 - Click an item on the BiS page to see the best items for that slot. The outfits are found much faster, are remembered, and are worked out again when you press the new Apply button on the Weights page.
 - Effects of weapons count less in the off hand, where the simulator measured less. Quel'Shalla is now offered to Fury.
 - Arms prefers swords because of its talents. Fire and shadow damage were swapped for Destruction.
-- Staves compete with their stronger enchant, so casters are offered more of them. For mages they also count the scrolls that only go on staves, such as Imbue Greater Flame.
+- Casters are offered more staves. Mages have scrolls that only go on staves, such as Imbue Greater Flame.
 - The addon has its own minimap icon.
 - Fixed trinkets and other items whose critical strike or hit chance was not read, such as Blackhand's Breadth, Eye of the Beast and Trueaim Gauntlets.
 - Bonuses that only work against some creatures or in some places are shown as "Not counted". Effects that need you to be struck count for tanks only. Effects without use in a raid no longer ask for points.

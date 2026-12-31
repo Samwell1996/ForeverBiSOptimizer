@@ -31,7 +31,7 @@ Each folder only uses the ones above it. Every file adds one table to the addon'
 
 With a checkout of [wowsims/forever](https://github.com/wowsims/forever):
 
-- `python3 tools/build_items.py path/to/wowsims-forever` writes the item database, `Data/ItemData.lua`, and the enchants, `Data/EnchantData.lua`. Items without a source are not suggested; add it to `SOURCES` in the script if you know it.
+- `python3 tools/build_items.py path/to/wowsims-forever` writes the item database, `Data/ItemData.lua`. Items without a source are not suggested; add it to `SOURCES` in the script if you know it.
 - `python3 tools/build_sets.py path/to/wowsims-forever` writes the PvP sets and the small sets, `Data/PvpSets.lua`.
 - `python3 tools/build_media.py` writes the window textures (needs Pillow).
 
@@ -41,7 +41,6 @@ With a checkout of [wowsims/forever](https://github.com/wowsims/forever):
 
 - `tools/trinket_dps.json`: trinket effects, by `tools/sim_trinkets.py`.
 - `tools/item_dps.json`: effects of other items, the DPS with the effect minus the DPS without it. A name that ends in `Off` is for the off hand.
-- `tools/enchant_dps.json`: enchants that work by chance, in the same way.
 - `tools/set_dps.json`: set bonuses that are no plain stats, the DPS with the bonus minus the DPS with one step less.
 - `caps` in `Data/Specs.lua`: hit and expertise added one percent at a time until the DPS stops growing.
 - `weights` and `weapon` in `Data/Specs.lua`: stats added one by one at the caps, and a fit over every weapon of the level cap.
