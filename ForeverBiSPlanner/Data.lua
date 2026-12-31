@@ -26,12 +26,12 @@ local function stats(text)
     return out
 end
 local field="([^\t]*)"
-local row="^"..field..("\t"..field):rep(13).."$"
+local row="^"..field..("\t"..field):rep(14).."$"
 local ANYONE=1503
 local function load()
     D.all={}
     for line in NS.itemData:gmatch("[^\n]+") do
-        local id,name,quality,slot,kind,flags,level,classes,group,dps,passive,effect,source,note=line:match(row)
+        local id,name,quality,slot,kind,flags,level,classes,group,dps,passive,effect,source,note,speed=line:match(row)
         id=tonumber(id)
         local two=flags:find("2",1,true)~=nil
         local mask=two and TWO_HAND[kind] or WIELD[kind] or ANYONE
@@ -41,7 +41,7 @@ local function load()
             note=note~="" and note or nil,unique=flags:find("u",1,true) and true or nil,
             suffix=flags:find("s",1,true)~=nil,unknown=flags:find("?",1,true)~=nil,
             side=flags:find("a",1,true) and "a" or flags:find("h",1,true) and "h" or nil,
-            uniqueGroup=group~="" and group or nil,dps=tonumber(dps),stats=stats(passive) or {},effect=stats(effect),
+            uniqueGroup=group~="" and group or nil,dps=tonumber(dps),speed=tonumber(speed),dagger=kind=="W2" or nil,stats=stats(passive) or {},effect=stats(effect),
             source=source~="" and source or nil}
         if classes~="" then
             item.classes={}
@@ -49,10 +49,10 @@ local function load()
         end
         D.all[id]=item
     end
-    for line in (NS.trinketDps or ""):gmatch("[^\n]+") do
+    for line in (NS.effectDps or ""):gmatch("[^\n]+") do
         local id,list=line:match("^(%d+)\t(.*)$")
         local item=D.all[tonumber(id)]
-        if item then item.sim=stats(list) end
+        if item then item.sim=stats(list) or {} end
     end
 end
 local function ready()

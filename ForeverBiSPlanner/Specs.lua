@@ -77,32 +77,66 @@ NS.specs={
         {name="Bear",tree=2,effect=0.7,role="TANK",weights=w{strength=0.46,agility=0.44,stamina=1.11,attackPower=0.21,hit=0.73,crit=0.35,haste=0.15,expertise=2.15,defense=1.87,dodge=0.22,armor=0.2,weaponDps=2.92}}
     }
 }
+-- How much hit and expertise from gear, in percent, is enough against a raid boss, with the talents and raid buffs that
+-- the specialization usually has. Measured with wowsims/forever by adding one percent at a time (see CONTRIBUTING.md).
+local caps={
+    WARRIOR={{hit=8,expertise=6.5},{hit=8,expertise=6.5}}, PALADIN={[3]={hit=5,expertise=6.5}},
+    HUNTER={{hit=8},{hit=8},{hit=5}}, ROGUE={{hit=5,expertise=5},{hit=5,expertise=3},{hit=6,expertise=4.5}},
+    PRIEST={[3]={hit=12}}, SHAMAN={{hit=12},{hit=7,expertise=6.5}}, MAGE={{hit=11},{hit=11},{hit=4.5}},
+    WARLOCK={{hit=12},{hit=16},{hit=11.5}}, DRUID={{hit=13},{hit=6,expertise=6.5}}
+}
+for class,list in pairs(caps) do for i,t in pairs(list) do NS.specs[class][i].caps=t end end
 -- The best gear reaches the caps of hit and expertise without trying, so an item with more of them helps less than
 -- its weight says. This share of the weight counts when items are ranked. It is the price at which the best outfit
 -- of the specialization ends at the cap, found with Builds.lua. Specs that stay below their caps count in full.
 local price={
-    WARRIOR={{hit=0.3},{},{expertise=0.8}}, PALADIN={{},{},{hit=0.55,expertise=0.75}}, HUNTER={{hit=0.6},{hit=0.6},{hit=0.6}},
-    ROGUE={{hit=0.5,expertise=0.8},{hit=0.5,expertise=0.75},{hit=0.55,expertise=0.75}}, SHAMAN={{hit=0.75},{hit=0.45,expertise=0.8},{}},
-    MAGE={{},{},{hit=0.85}}, DRUID={{hit=0.8},{hit=0.95}}
+    WARRIOR={{hit=0.4},{hit=0.5},{expertise=0.8}}, PALADIN={{},{},{hit=0.45,expertise=0.6}}, HUNTER={{hit=0.9},{hit=0.7},{hit=0.5}},
+    ROGUE={{hit=0.5},{hit=0.5},{hit=0.5}}, SHAMAN={{hit=0.5},{hit=0.45,expertise=0.9},{}},
+    MAGE={{},{hit=0.75},{hit=0}}, WARLOCK={{},{},{hit=0.9}}, DRUID={{hit=0.9}}
 }
 for class,list in pairs(price) do for i,t in ipairs(list) do NS.specs[class][i].price=next(t) and t or nil end end
+-- Corrections to the weights above, per percent like in the addon: measured with the simulator by adding each stat to a
+-- character whose hit and expertise are at their caps. Weapon weights are fitted to the DPS with every weapon of the
+-- level cap in turn: "weaponDps", and "weaponDamage" for the average damage of one swing. The other numbers here are what
+-- one-handed ("one") or two-handed ("two") weapons and daggers mean to the abilities of the specialization, in points.
+-- "before" keeps the old weights, see fill in Core.lua.
+local measured={
+    WARRIOR={{{weaponDps=2.2,weaponDamage=5,effectDamage=3},{one=-409}},
+        {{hit=48.3,haste=22,weaponDps=3.2,weaponDamage=3.05,offhandDps=4.64,effectDamage=2.7},{two=-500,dagger=-125,offDagger=-32}}},
+    PALADIN={[3]={{haste=17.8,weaponDps=0,weaponDamage=5.65,effectDamage=4.1},{one=-357}}},
+    HUNTER={{{mp5=0.05,intellect=0.39,spirit=0,rangedDps=4.5,rangedDamage=-0.6}},{{mp5=0.2,intellect=0.48,spirit=0.07,rangedDps=4.35,rangedDamage=-0.53}},
+        {{mp5=0.25,intellect=0.46,spirit=0.05,hit=11.6,rangedDps=4.1,rangedDamage=-0.33}}},
+    ROGUE={{{haste=14.2,expertise=18.9,weaponDps=7.4,offhandDps=2.4},{daggers=true}},
+        {{haste=13.5,expertise=18,weaponDps=0,weaponDamage=3.25,offhandDps=2.9},{dagger=-57,offDagger=-21}},
+        {{haste=7.8,expertise=16.7,hit=27.2,weaponDps=2.3,weaponDamage=2.6,offhandDps=1.4},{dagger=58,offDagger=5}}},
+    PRIEST={[3]={{spellPiercing=2.7,hit=7,effectDamage=1.65}}},
+    SHAMAN={{{spellPiercing=2.15,hit=15.9,effectDamage=1.4}},{{spellPiercing=3.5,haste=33.3,intellect=2.67,weaponDps=2.3,weaponDamage=4.05,effectDamage=4.4},{one=-87,dagger=-120}}},
+    MAGE={{{mp5=0.5,spellPiercing=2.8,hit=12.8}},{{mp5=0.4,spellPiercing=2.65,intellect=0.75,spirit=0.37,haste=3.3}},{{spellPiercing=2.6,intellect=0.37,spirit=0.13}}},
+    WARLOCK={{{mp5=0.35,spellPiercing=0.25,haste=2.9}},{{mp5=0.25,spellPiercing=1.7,haste=11}},{{mp5=0.4,spellPiercing=1.6,haste=4.6}}},
+    DRUID={{{spellPiercing=1.9,hit=10.2}},{{haste=3.1,hit=4.5}}}
+}
 -- "effect" is what 1 damage per second of an item effect is worth: the weight of attack power or spell
 -- damage divided by the DPS that one point of it brings, from the results published by Swing Timer.
--- "sim" names the simulated character whose trinket effects count for the specialization (NS.trinketDps).
+-- "sim" names the simulated character whose item effects count for the specialization (NS.effectDps).
 for class,list in pairs(NS.specs) do for i,spec in ipairs(list) do
     spec.weights.effectDamage=spec.effect
     if spec.effect and spec.role~="TANK" then spec.sim=class..i end
 end end
+for class,list in pairs(measured) do for i,t in pairs(list) do
+    local spec=NS.specs[class][i]
+    spec.before,spec.weapon={},t[2]
+    for stat,n in pairs(t[1]) do spec.before[stat]=spec.weights[stat] or 0; spec.weights[stat]=n end
+end end
 -- The Weights page lists only what a class can use.
-local caster={"spellDamage","intellect","spirit","stamina","mp5","crit","hit","haste"}
+local caster={"spellDamage","spellPiercing","intellect","spirit","stamina","mp5","crit","hit","haste"}
 local heal={"healing"}
-local melee={"strength","agility","attackPower","crit","hit","haste","expertise","weaponDps","stamina"}
+local melee={"strength","agility","attackPower","crit","hit","haste","expertise","weaponDps","weaponDamage","stamina"}
 local tank={"armor","defense","dodge"}
 local shield={"parry","block","blockValue"}
 local useful={
     WARRIOR={melee,{"offhandDps"},tank,shield},
     PALADIN={heal,caster,{"holyDamage"},melee,tank,shield},
-    HUNTER={{"agility","intellect","spirit","stamina","mp5","attackPower","rangedAttackPower","crit","hit","haste","rangedDps","strength","weaponDps"}},
+    HUNTER={{"agility","intellect","spirit","stamina","mp5","attackPower","rangedAttackPower","crit","hit","haste","rangedDps","rangedDamage","strength","weaponDps"}},
     ROGUE={melee,{"offhandDps"}},
     PRIEST={heal,caster,{"shadowDamage","holyDamage"}},
     SHAMAN={heal,caster,{"natureDamage","fireDamage","frostDamage"},melee,{"armor"}},

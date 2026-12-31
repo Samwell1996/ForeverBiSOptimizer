@@ -17,6 +17,13 @@ local average={
 local function effect(label)
     for part,stats in pairs(average) do if label:find(part,1,true) then return stats end end
 end
+-- What the simulator measured for bonuses that are no plain stats: [set][pieces][specialization]=DPS
+local measured={}
+for name,pieces,list in NS.setDps:gmatch("([^\t\n]+)\t(%d+)\t([^\n]*)") do
+    measured[name]=measured[name] or {}
+    local by={}; for spec,n in list:gmatch("(%w+)=([%d%.]+)") do by[spec]=tonumber(n) end
+    measured[name][tonumber(pieces)]=by
+end
 local count=0
 local function add(name,class,tier,setID,ids,texts,shown)
     count=count+1
@@ -24,7 +31,8 @@ local function add(name,class,tier,setID,ids,texts,shown)
     for _,id in ipairs(ids) do set.members[id]=true end
     for threshold,lines in pairs(texts) do
         local label=table.concat(lines,"\n")
-        set.bonuses[threshold]={label=label,stats=NS.Items.parse(lines),effect=effect(label)}
+        local stats=NS.Items.parse(lines)
+        set.bonuses[threshold]={label=label,stats=stats,effect=effect(label),sim=not next(stats or {}) and measured[name] and measured[name][threshold] or nil}
     end
     for role,pieces in pairs(shown) do
         local bySlot={}

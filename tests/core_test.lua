@@ -13,12 +13,12 @@ local GROVE="Grovekeeper Raiment"
 local tiers,owner,count={},{},0
 for name,set in pairs(NS.sets) do
     count=count+1
-    for class in pairs(set.classes or {[set.class]=true}) do tiers[class]=tiers[class] or {}; tiers[class][set.tier]=true end
-    assert(next(set.bonuses) and next(set.shown),name)
+    for class in pairs(set.classes or set.class and {[set.class]=true} or {}) do tiers[class]=tiers[class] or {}; tiers[class][set.tier]=true end
+    assert(next(set.bonuses) and (set.tier and next(set.shown) or not set.tier and not set.shown),name)
     for id in pairs(set.members) do assert(not owner[id],name.." shares "..id); owner[id]=name end
-    for _,pieces in pairs(set.shown) do for _,id in pairs(pieces) do assert(set.members[id],name) end end
+    for _,pieces in pairs(set.shown or {}) do for _,id in pairs(pieces) do assert(set.members[id],name) end end
 end
-eq(count,109)
+eq(count,143)
 for class,list in pairs(NS.specs) do
     for _,tier in ipairs({"T0","T0.5","T1","PvP","AB"}) do assert(tiers[class][tier],class..tier) end
     for _,spec in ipairs(list) do
@@ -34,7 +34,7 @@ do
     D.any(0)
     for line in NS.itemData:gmatch("[^\n]+") do
         local id=tonumber(line:match("^%d+"))
-        local passive,effect=line:match("\t([^\t]*)\t([^\t]*)\t[^\t]*\t[^\t]*$")
+        local passive,effect=line:match("\t([^\t]*)\t([^\t]*)\t[^\t]*\t[^\t]*\t[^\t]*$")
         for text,stats in pairs({[passive.." "]=D.any(id).stats,[" "..effect]=D.any(id).effect}) do
             for key,value in text:gmatch("([%w]+)=([^,%s]+)") do n=n+1; assert(stats[key]==tonumber(value),id.." "..key) end
         end
@@ -70,7 +70,7 @@ local resto,key=M.active(db,"me","DRUID")
 assert(key=="resto-druid" and resto.name=="Resto Druid" and #M.visible(db,"DRUID")==1)
 assert(M.active(db,"alt","WARRIOR")==nil and #M.visible(db,"WARRIOR")==0)
 local fury,furyKey=M.create(db,"alt",NS.specs.WARRIOR[2],"Fury","WARRIOR")
-assert(fury.role=="MELEE" and fury.weights.weaponDps==12.59 and M.active(db,"alt","WARRIOR")==fury)
+assert(fury.role=="MELEE" and fury.weights.weaponDps==3.2 and fury.weights.weaponDamage==3.05 and M.active(db,"alt","WARRIOR")==fury)
 fury.weights.strength=99; assert(NS.specs.WARRIOR[2].weights.strength==2.2); fury.weights.strength=2.2
 assert(M.create(db,"alt",nil,"Empty","WARRIOR").weights.strength==0)
 assert(M.visible(db,"WARRIOR")[1]==furyKey and #M.visible(db,"DRUID")==1)
@@ -172,7 +172,67 @@ do
     local db=M.init({},NS.sets); M.seed(db,"HUNTER")
     local found
     for _,p in pairs(db.profiles) do if p.base=="Marksmanship" then found=p end end
-    assert(found.sim=="HUNTER2" and found.price.hit==0.6)
+    assert(found.sim=="HUNTER2" and found.price==NS.specs.HUNTER[2].price and found.caps.hit==8)
+end
+-- Talents that give hit leave less for gear to do. What nobody of the specialization wears is not offered.
+do
+    local function profile(class,i,extra)
+        D.setup(class,"Horde",60); M.class,M.dualWield=class,D.dualWield(class); R.clear()
+        local s=NS.specs[class][i]
+        return {weights=s.weights,role=s.role,sim=s.sim,caps=s.caps,weapon=s.weapon,price=s.price,adjustments={},setPoints={},items={},plan={}}
+    end
+    local survival=profile("HUNTER",3)
+    assert(M.cap(survival,"hit")==5 and M.cap(profile("HUNTER",1),"hit")==8 and M.cap(profile("MAGE",3),"hit")==4.5 and M.cap(profile("PRIEST",2),"hit")==17)
+    for i=1,3 do
+        local p=profile("HUNTER",i)
+        for _,group in ipairs({"Head","Neck","Shoulders","Back","Chest","Wrists","Hands","Waist","Legs","Feet","Ring","One-hand","Two-hand","Off hand"}) do
+            for _,row in ipairs(R.list(p,group)) do
+                local s=row.item.stats
+                assert(row.item.classes or (s.strength or 0)<=math.max(s.agility or 0,s.intellect or 0),"strength for a hunter: "..row.item.name)
+                assert(row.item.classes or (s.healing or 0)<=math.max(s.agility or 0,(s.attackPower or 0)/2),"healing for a hunter: "..row.item.name)
+            end
+        end
+        for _,id in pairs(NS.Builds.get(p,"best").plan) do local s=D.any(id).stats; assert((s.strength or 0)<=(s.agility or 0),"BiS "..id) end
+    end
+    assert(select(2,M.suits(survival,{slot="Ring",stats={strength=16,agility=14,hit=1.6}}))=="Made for strength users")
+    assert(select(2,M.suits(survival,{slot="Main hand",stats={healing=184,crit=1}}))=="Made for spell power users")
+    -- Mutilate needs two daggers, and Fury two weapons.
+    local plan=NS.Builds.get(profile("ROGUE",1),"best").plan
+    assert(D.any(plan["Main hand"]).dagger and D.any(plan["Off hand"]).dagger)
+    plan=NS.Builds.get(profile("WARRIOR",2),"best").plan; assert(not D.any(plan["Main hand"]).twoHand and plan["Off hand"])
+    -- A slow weapon hits harder with the same damage per second.
+    local ret=profile("PALADIN",3)
+    local function weapon(speed) return {id=1,slot="Main hand",twoHand=true,dps=70,speed=speed,stats={}} end
+    eq(M.itemScore(weapon(3.5),ret)-M.itemScore(weapon(2.5),ret),70*5.65)
+    -- Measured effects and set bonuses count for those the simulator knows, and points of the user still win.
+    local combat=profile("ROGUE",2)
+    eq(M.effectScore(D.any(17068),combat),22.8*2.5); assert(M.effectScore(D.any(17067),combat)==0,"a skeleton once in 15 minutes")
+    local five=NS.sets["Shadowcraft Armor"].bonuses[5]
+    eq(M.bonusValue(combat,"Shadowcraft Armor",5,five),five.sim.ROGUE2*2.5); assert(five.sim.ROGUE2>20 and not M.needsPoints(combat,"Shadowcraft Armor",5,five))
+    combat.setPoints["Shadowcraft Armor"]={[5]=7}; eq(M.bonusValue(combat,"Shadowcraft Armor",5,five),7)
+    local dal=NS.sets["Dal'Rend's Arms"]; eq(M.bonusScore(combat,dal.bonuses[2]),50); assert(NS.sets["Devilsaur Armor"].bonuses[2].stats.hit==2)
+    assert(M.itemScore(D.any(278615),profile("MAGE",3))>M.score({spellDamage=29,intellect=18,hit=1},profile("MAGE",3)),"spell piercing counts")
+    -- Fewer items to choose from never give a better outfit.
+    local mm=profile("HUNTER",2)
+    local before=NS.Builds.get(mm,"best"); local total,gone=before.total,0
+    local suits=M.suits
+    for _,slot in ipairs({"Ring 1","Chest","Waist"}) do
+        M.suits=function(p,item,...) if item.id==before.plan[slot] then return false end return suits(p,item,...) end
+        R.clear(); NS.Builds.clear(); gone=gone+1
+        assert(NS.Builds.get(mm,"best").total<=total+0.01,"without "..slot)
+    end
+    M.suits=suits; R.clear(); NS.Builds.clear()
+    -- Profiles of older versions: weights that were left alone get the new values, changed ones stay.
+    local t=M.init({},NS.sets); M.seed(t,"WARRIOR")
+    for _,p in pairs(t.profiles) do if p.base=="Fury" then
+        local old=NS.specs.WARRIOR[2].before
+        for stat,n in pairs(old) do p.weights[stat]=n end
+        p.weights.weaponDamage,p.weights.hit=nil,40
+        M.init(t,NS.sets)
+        assert(p.weights.weaponDps==3.2 and p.weights.weaponDamage==3.05 and p.weights.hit==40,"kept what the user set")
+        p.weights.weaponDamage,p.weights.weaponDps=nil,10; M.init(t,NS.sets); assert(p.weights.weaponDamage==0 and p.weights.weaponDps==10)
+    end end
+    D.setup("DRUID","Alliance",60); M.class,M.dualWield="DRUID",D.dualWield("DRUID"); R.clear()
 end
 -- What a cap takes away has a reason, for the whole gear and for the item that causes it.
 do
@@ -273,7 +333,7 @@ do
     end
     for class,specs in pairs(NS.specs) do
         D.setup(class,"Horde",60); M.class,M.dualWield=class,D.dualWield(class); R.clear()
-        for _,spec in ipairs(specs) do check({weights=spec.weights,role=spec.role,adjustments={},setPoints={},items={},plan={}},class..spec.name) end
+        for _,spec in ipairs(specs) do check({weights=spec.weights,role=spec.role,sim=spec.sim,caps=spec.caps,weapon=spec.weapon,price=spec.price,adjustments={},setPoints={},items={},plan={}},class..spec.name) end
     end
     D.setup("DRUID","Alliance",60); M.class,M.dualWield="DRUID",false; R.clear()
     -- Points for the T1 bonus make it the goal; the best shoulders alone are then not the best for you.
@@ -285,7 +345,7 @@ do
     -- Three sets at once.
     p={weights=spec.weights,role=spec.role,adjustments={},items={},plan={},setPoints={}}
     local n=0
-    M.eachSet(function(key,set) if set.bonuses[2] and M.setSuits(p,set) and n<3 then n=n+1; p.setPoints[key]={[2]=300} end end)
+    M.eachSet(function(key,set) if set.tier and set.bonuses[2] and M.setSuits(p,set) and n<3 then n=n+1; p.setPoints[key]={[2]=300} end end)
     assert(n==3 and check(p,"three sets").bonus>=900)
     D.setup("DRUID","Alliance",20); R.clear(); assert(B.get(p,"best") and not B.get(p,"tier"))
     D.setup("DRUID","Alliance",60); R.clear()
@@ -375,7 +435,7 @@ assert(not M.needsPoints(resto,"Wildheart Raiment",2,wild.bonuses[2]) and M.need
 -- Damage of item effects counts for those who can set it off.
 local prism=D.any(278304)
 eq(M.score(prism.effect,NS.specs.MAGE[3]),6.77*1.45); eq(M.score(prism.effect,NS.specs.WARRIOR[1]),0)
-eq(M.score(D.any(17068).effect,NS.specs.WARRIOR[1]),4.67*3.3); assert(not D.any(17068).unknown)
+eq(M.score(D.any(17068).effect,NS.specs.WARRIOR[1]),4.67*3); assert(not D.any(17068).unknown)
 assert(not D.any(278990).unknown and not D.any(278990).effect and D.any(278990).note=="Its effect works on Demons only")
 resto.weights.spirit=2; eq(sum().bonus,106); resto.weights.spirit=1.5
 resto.plan["Ring 1"]=275983
@@ -390,7 +450,7 @@ local r=M.create(db,"x",NS.specs.DRUID[3],"R","DRUID")
 eq(M.total(M.view(r,equip)).total,12)
 r.plan={Head=278940}; eq(M.total(M.view(r,equip)).total,12); assert(not M.choose)
 M.init(db,NS.sets); assert(not next(r.plan),"items tried on in older versions are gone")
-eq(M.itemScore(one,fury,"Main hand"),125.9); eq(M.itemScore(one,fury,"Off hand"),26.6)
+eq(M.itemScore(one,fury,"Main hand"),32); eq(M.itemScore(one,fury,"Off hand"),46.4)
 M.dualWield=false; assert(not M.fits(one,"Off hand")); M.dualWield=true
 assert(M.fits(one,"Off hand") and not M.fits(two,"Off hand"))
 

@@ -7,11 +7,13 @@ M.stats = {
     {"healing","Healing"}, {"spellDamage","Spell damage"},
     {"arcaneDamage","Arcane damage"}, {"fireDamage","Fire damage"}, {"frostDamage","Frost damage"},
     {"holyDamage","Holy damage"}, {"natureDamage","Nature damage"}, {"shadowDamage","Shadow damage"},
+    {"spellPiercing","Spell piercing"},
     {"strength","Strength"}, {"agility","Agility"}, {"stamina","Stamina"},
     {"intellect","Intellect"}, {"spirit","Spirit"}, {"mp5","Mana per 5 sec"},
     {"attackPower","Attack power"}, {"rangedAttackPower","Ranged attack power"},
     {"crit","Crit %"}, {"hit","Hit %"}, {"haste","Haste %"}, {"expertise","Expertise %"},
-    {"weaponDps","Weapon DPS"}, {"offhandDps","Off hand DPS"}, {"rangedDps","Ranged DPS"},
+    {"weaponDps","Weapon DPS"}, {"weaponDamage","Weapon damage"}, {"offhandDps","Off hand DPS"},
+    {"rangedDps","Ranged DPS"}, {"rangedDamage","Ranged damage"},
     {"armor","Armor"}, {"defense","Defense"}, {"dodge","Dodge %"}, {"parry","Parry %"},
     {"block","Block %"}, {"blockValue","Block value"}, {"effectDamage","Effect DPS"}
 }
@@ -52,9 +54,23 @@ function M.score(stats,p)
     return total
 end
 local dpsWeight={["Off hand"]="offhandDps",Relic="rangedDps"}
--- The DPS that the simulator measured for a trinket's effect with this specialization, or nil if it did not run one.
+-- Abilities hit with the whole weapon, so the damage of one swing or shot matters besides the damage per second.
+local damageWeight={["Main hand"]="weaponDamage",Relic="rangedDamage"}
+-- What a weapon is worth, not counting its stats and effect. p.weapon has what a kind of weapon means to the
+-- specialization besides that, see Specs.lua.
+local function weaponScore(item,p,slot)
+    if not item.dps then return 0 end
+    slot=slot or item.slot
+    local w,own,score=p.weights,p.weapon,item.dps*(p.weights[dpsWeight[slot] or "weaponDps"] or 0)
+    if damageWeight[slot] and item.speed then score=score+item.dps*item.speed*(w[damageWeight[slot]] or 0) end
+    if own and slot=="Main hand" then score=score+(item.twoHand and own.two or not item.twoHand and own.one or 0)+(item.dagger and own.dagger or 0)
+    elseif own and slot=="Off hand" and item.dagger then score=score+(own.offDagger or 0) end
+    return score
+end
+-- The DPS that the simulator measured for an item's effect with this specialization, or nil if it did not run one.
 function M.simulated(item,p)
-    if p.sim and item.slot=="Trinket" then return item.sim and item.sim[p.sim] or not item.unknown and 0 or nil end
+    if p.sim and item.sim then return item.sim[p.sim] or 0 end
+    if p.sim and item.slot=="Trinket" and not item.unknown then return 0 end
 end
 -- What an effect is worth without a number from the user. Only tanks are struck in a fight.
 function M.calculated(item,p)
@@ -67,12 +83,22 @@ function M.effectScore(item,p) return p.adjustments[item.id] or M.calculated(ite
 -- Nobody could turn the effect into a number, neither the database nor the simulator.
 function M.unvalued(item,p) return item.unknown and not M.simulated(item,p) or false end
 -- Hit and expertise stop helping once nothing misses, in percent against a raid boss (level 63), from
--- wowsims/forever. With two weapons hit goes on helping the automatic attacks up to 27%; that counts half.
--- Talents and racial bonuses that give hit lower what gear needs, but the addon does not know them.
+-- wowsims/forever. Talents and buffs that give hit lower what gear needs: damage specializations have their own caps
+-- in Specs.lua, and these are for everybody else. With two weapons hit goes on helping the automatic attacks for
+-- another 19%; that counts half.
 local CAPS={RANGED={hit=8},MELEE={hit=8,expertise=6.5},TANK={hit=8,expertise=14},CASTER={hit=17},HEALER={hit=17}}
-local TWO_WEAPONS=27
+local TWO_WEAPONS=19
 M.capped={hit={"hit","meleeHit","rangedHit","spellHit"},expertise={"expertise"}}
-function M.cap(p,stat) return p.role and CAPS[p.role][stat] end
+function M.cap(p,stat) return p.caps and p.caps[stat] or p.role and CAPS[p.role][stat] end
+-- How much of a stat does nothing, for so much of it from gear.
+function M.beyond(p,stat,n,twoWeapons)
+    local cap=M.cap(p,stat)
+    if not cap or n<=cap then return 0 end
+    if stat=="hit" and twoWeapons and p.role~="CASTER" and p.role~="HEALER" then
+        return math.max(0,n-cap-TWO_WEAPONS)+math.min(n-cap,TWO_WEAPONS)*0.5
+    end
+    return n-cap
+end
 local function sumOf(stats,keys,p)
     local n=0
     for _,key in ipairs(keys) do
@@ -81,10 +107,10 @@ local function sumOf(stats,keys,p)
     end
     return n
 end
+function M.cappedStat(p,stats,stat) return sumOf(stats,M.capped[stat],p) end
 function M.itemScore(item,p,slot)
     if not item or not item.stats then return nil end
-    local dps=(item.dps or 0)*(p.weights[dpsWeight[slot or item.slot] or "weaponDps"] or 0)
-    return M.score(item.stats,p)+M.effectScore(item,p)+dps
+    return M.score(item.stats,p)+M.effectScore(item,p)+weaponScore(item,p,slot)
 end
 -- What an item is worth when it is ranked among others: points for a stat with a cap count less, see Specs.lua.
 function M.rankScore(item,p,slot)
@@ -100,11 +126,33 @@ end
 function M.fits(item,slot)
     return item.slot==M.group(slot) or (slot=="Off hand" and item.oneHand and M.dualWield) or false
 end
+-- The stat an item is made for, if it is worth nothing to the profile: a ring with more strength than agility goes to
+-- those who use strength, however good its hit is for a hunter. Items of the class itself and ranged weapons are fine.
+local MAIN={"strength","agility","intellect"}
+local function madeForOthers(p,item)
+    local w,stats=p.weights,item.stats
+    if not w or not stats or item.classes or item.slot=="Relic" then return end
+    local most,useful=nil,0
+    for _,stat in ipairs(MAIN) do
+        local n=stats[stat] or 0
+        local wanted=(w[stat] or 0)>0 or stat=="intellect" and ((w.spellDamage or 0)>0 or (w.healing or 0)>0)
+        if wanted then useful=math.max(useful,n) elseif n>0 and (not most or n>stats[most]) then most=stat end
+    end
+    -- Spell power instead of what a fighter can use: a healer's sword is no hunter's weapon.
+    local spell=math.max(stats.healing or 0,stats.spellDamage or 0)
+    if (w.healing or 0)<=0 and (w.spellDamage or 0)<=0
+        and spell>math.max((w.strength or 0)>0 and stats.strength or 0,(w.agility or 0)>0 and stats.agility or 0,(stats.attackPower or 0)/2) then return "spell power" end
+    local any=(w.strength or 0)>0 or (w.agility or 0)>0 or (w.intellect or 0)>0
+    if any and most and stats[most]>useful then return most end
+end
 -- Tanks that can use a shield need one: no two-handed weapon, and nothing else in the off hand. Hunters cannot
 -- shoot with thrown weapons. Returns false and the reason if an item does not suit.
 local SHIELD_TANK={WARRIOR=true,PALADIN=true}
 function M.suits(p,item,slot,class)
     if p.role=="RANGED" and item.thrown then return false,"You cannot shoot with it" end
+    if p.weapon and p.weapon.daggers and (item.dps or 0)>0 and item.slot~="Relic" and not item.dagger then return false,"You need daggers for Mutilate" end
+    local other=madeForOthers(p,item)
+    if other then return false,"Made for "..other.." users" end
     if p.role~="TANK" or not SHIELD_TANK[class or M.class or ""] then return true end
     if item.twoHand or (slot or item.slot)=="Off hand" and not item.shield then return false,"Tanks need a shield" end
     return true
@@ -130,7 +178,12 @@ function M.setSuits(p,set)
     return not p.role or not set.shown or set.shown.ANY~=nil or set.shown[p.role]~=nil
 end
 -- What the weights say a set bonus is worth.
-function M.bonusScore(p,rule) return M.score(rule.stats,p)+M.score(rule.effect,p) end
+-- The simulator's number is used for a bonus that is no plain stat.
+function M.bonusScore(p,rule)
+    local dps=p.sim and rule.sim and (rule.sim[p.sim] or 0)
+    if dps then return M.score(rule.stats,p)+dps*(p.weights.effectDamage or 0) end
+    return M.score(rule.stats,p)+M.score(rule.effect,p)
+end
 -- The user's number for a set bonus replaces the calculated one.
 function M.bonusValue(p,key,threshold,rule)
     local points=p.setPoints[key] and p.setPoints[key][threshold]
@@ -139,7 +192,7 @@ end
 -- A bonus that no stat describes, such as a shorter cooldown, is worth nothing until the user gives it points.
 function M.needsPoints(p,key,threshold,rule)
     local points=p.setPoints[key] and p.setPoints[key][threshold]
-    if points or next(rule.stats or {}) or next(rule.effect or {}) then return false end
+    if points or next(rule.stats or {}) or next(rule.effect or {}) or p.sim and rule.sim then return false end
     local label=rule.label or ""
     return not label:find("All Resistances",1,true) and not label:find("^When struck")
 end
@@ -190,12 +243,8 @@ function M.total(p,plan)
     -- What is over a cap is taken off again.
     out.have,out.over,out.loss,out.wasted=have,{},{},0
     for stat,n in pairs(have) do
-        local cap,w=M.cap(p,stat),p.weights[stat]
-        if cap and M.finite(w) and w>0 and n>cap then
-            local over=n-cap
-            if stat=="hit" and weapons==2 and p.role~="CASTER" and p.role~="HEALER" then
-                over=math.max(0,n-TWO_WEAPONS)+(math.min(n,TWO_WEAPONS)-cap)*0.5
-            end
+        local over,w=M.beyond(p,stat,n,weapons==2),p.weights[stat]
+        if over>0 and M.finite(w) and w>0 then
             out.over[stat],out.loss[stat]=over,over*w; out.wasted=out.wasted+over*w
         end
     end
@@ -246,7 +295,7 @@ function M.evaluate(p,slot,id,also)
 end
 -- Equipped gear, {items=,plan={[slot]=item ID}}, as a profile sees it.
 function M.view(p,equip)
-    return {profile=p,weights=p.weights,role=p.role,sim=p.sim,price=p.price,adjustments=p.adjustments,setPoints=p.setPoints,plan=equip.plan,
+    return {profile=p,weights=p.weights,role=p.role,sim=p.sim,price=p.price,caps=p.caps,weapon=p.weapon,adjustments=p.adjustments,setPoints=p.setPoints,plan=equip.plan,
         items=setmetatable({},{__index=function(_,id) return equip.items[id] or NS.Data.get(id) end})}
 end
 
@@ -258,7 +307,8 @@ end
 -- What a profile takes from its specialization besides the weights: see Specs.lua.
 local function link(p)
     local spec=p.base and template(p.class,p.base)
-    p.sim,p.price=spec and spec.sim,spec and spec.price
+    p.sim,p.price,p.caps,p.weapon=nil,nil,nil,nil
+    if spec then p.sim,p.price,p.caps,p.weapon=spec.sim,spec.price,spec.caps,spec.weapon end
     return spec
 end
 local function fill(p)
@@ -266,6 +316,15 @@ local function fill(p)
     -- A stat that is new in this version starts with the value of the profile's specialization.
     local spec=link(p)
     if spec and p.weights.effectDamage==nil and next(p.weights) then p.weights.effectDamage=spec.weights.effectDamage end
+    -- The weights of older versions, which knew no weapon damage: those that the user did not change get the new values.
+    if spec and p.weights.weaponDamage==nil and next(p.weights) then
+        for stat,old in pairs(spec.before or {}) do
+            if math.abs((p.weights[stat] or 0)-old)<0.001 then p.weights[stat]=spec.weights[stat] end
+        end
+        for damage,dps in pairs({weaponDamage="weaponDps",rangedDamage="rangedDps"}) do
+            if p.weights[dps]~=spec.weights[dps] then p.weights[damage]=0 end
+        end
+    end
     for _,s in ipairs(M.stats) do if not M.finite(p.weights[s[1]]) then p.weights[s[1]]=0 end end
     p.items=p.items or {}; p.plan=p.plan or {}; p.adjustments=p.adjustments or {}; p.setPoints=p.setPoints or {}
     return p

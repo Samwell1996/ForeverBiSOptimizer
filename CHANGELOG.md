@@ -9,9 +9,14 @@
 - Items with a higher score that would not help you, because they break a set, are listed last with the points you would lose.
 - New BiS page with three outfits: your best total with set bonuses, the best with the complete T1 set, and the best items by raw stats. The first is the 100% your gear is measured against.
 - The window shows what you wear. Items can no longer be tried on.
-- Trinket effects are now measured with the wowsims/forever simulator for all 20 damage specializations. Heart of Wyrmthalak, Darkmoon Card: Maelstrom, Highborne Research Tablet and others take the places they deserve. Your own points still replace the measured value, and "Effect DPS" on the Weights page sets what 1 DPS is worth.
+- Effects of trinkets, weapons, idols, totems and librams, and set bonuses such as the T1 ones, are now measured with the wowsims/forever simulator for all 20 damage specializations. Heart of Wyrmthalak, Deathbringer, five pieces of Grimstitch Armor and others take the places they deserve. Your own points still replace the measured value, and "Effect DPS" on the Weights page sets what 1 DPS is worth.
 - Hit and expertise count less in item lists and tooltips for specializations whose best gear reaches the cap anyway.
-- Points for hit and expertise stop at their cap: 8% hit for weapons (more counts half with two weapons), 17% for spells, 6.5% expertise, 14% for tanks. The outfits on the BiS page are chosen with the caps in mind.
+- Points for hit and expertise stop at a cap, and each damage specialization has its own, because talents give hit, too: 8% from gear for a Marksmanship Hunter, 5% for Survival, 4.5% for a Frost Mage. The outfits on the BiS page are chosen with the caps in mind.
+- Starting weights of the damage specializations were checked with the simulator. Hit for Fury, intellect for hunters, haste and expertise for rogues and others changed. Weights you changed yourself stay.
+- Spell piercing is now read and scored.
+- Weapons count by the damage of one swing as well as by their DPS, so slow weapons are worth what they should be. Assassination is only offered daggers.
+- Items made for others are no longer offered: strength rings for hunters, healing swords for warriors.
+- Added 34 smaller sets with their bonuses, such as Devilsaur Armor, Dal'Rend's Arms and The Postmaster.
 - Gear over a cap shows how many points it loses as a red minus next to the total and on the item. Hover it to see why.
 - The addon has its own minimap icon.
 - Fixed trinkets and other items whose critical strike or hit chance was not read, such as Blackhand's Breadth, Eye of the Beast and Trueaim Gauntlets.

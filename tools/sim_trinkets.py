@@ -1,7 +1,7 @@
 """Measures what trinket effects bring with the wowsims/forever simulator (MIT) and writes tools/trinket_dps.json.
 
   git clone https://github.com/wowsims/forever ws            # and generate sim/core/proto, see its makefile
-  cp tools/trinket_command.go.txt ws/cmd/wowsimcli/cmd/fbp.go
+  git -C ws apply "$PWD/tools/simulator.patch"
   (cd ws && go build --tags=with_db -o wowsimcli ./cmd/wowsimcli)
   python3 tools/sim_trinkets.py ws/ [iterations]
 

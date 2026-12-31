@@ -163,7 +163,7 @@ function R.parts(p,item,slot)
     local effect=M.effectScore(item,p)
     local dps=not p.adjustments[item.id] and M.simulated(item,p)
     add(dps and string.format("Effect %.0f DPS",dps) or string.format(p.adjustments[item.id] and "Effect worth %.0f (yours)" or "Effect worth %.0f",effect),effect)
-    add(string.format("%.4g DPS",item.dps or 0),rest)
+    add(string.format(item.speed and "%.4g DPS, speed %.1f" or "%.4g DPS",item.dps or 0,item.speed),rest)
     table.sort(out,function(a,b)
         if a[2]~=b[2] then return a[2]>b[2] end
         return a[1]<b[1]
@@ -190,7 +190,7 @@ local function top(class,spec,group)
             end
         end
     end
-    local p={weights=spec.weights,role=spec.role,sim=spec.sim,price=spec.price,adjustments={}}
+    local p={weights=spec.weights,role=spec.role,sim=spec.sim,price=spec.price,caps=spec.caps,weapon=spec.weapon,adjustments={}}
     local function insert(rows,item,score)
         if score>0 and (#rows<TOP or score>rows[#rows].score) then
             local at=#rows+1

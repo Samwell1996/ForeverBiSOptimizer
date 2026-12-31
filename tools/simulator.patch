@@ -1,0 +1,325 @@
+diff --git a/cmd/wowsimcli/cmd/fbp.go b/cmd/wowsimcli/cmd/fbp.go
+new file mode 100644
+index 0000000..1d4bf8f
+--- /dev/null
++++ b/cmd/wowsimcli/cmd/fbp.go
+@@ -0,0 +1,229 @@
++package cmd
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"strconv"
++	"strings"
++	"sync"
++
++	"github.com/spf13/cobra"
++	"github.com/wowsims/forever/sim/core"
++	"github.com/wowsims/forever/sim/core/proto"
++	"github.com/wowsims/forever/sim/core/simsignals"
++	"google.golang.org/protobuf/encoding/protojson"
++)
++
++type fbpJob struct {
++	Spec       string
++	Path       string
++	Iterations int32
++	Items      []int32
++}
++
++
++type fbpRun struct {
++	Key   string
++	Items map[int]int32   // slot -> item, 0 empties it
++	Bonus map[int]float64 // stat -> points
++	Only  *string         // the only set whose bonuses count, or "" for none
++	Upto  int32           // and only those up to so many pieces
++	Mute  int32           // the item whose effect does not work
++}
++type fbpRunJob struct {
++	Spec, Path string
++	Iterations int32
++	Runs       []fbpRun
++}
++
++func fbpSettings(path string) (*proto.IndividualSimSettings, error) {
++	if strings.HasSuffix(path, ".siml") {
++		c, err := readSetup(repositoryRootOf(path), path)
++		if err != nil {
++			return nil, err
++		}
++		return c.settings, nil
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return nil, err
++	}
++	settings := &proto.IndividualSimSettings{}
++	return settings, (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, settings)
++}
++
++// fbprun jobs.json: DPS with other items or bonus stats. Prints the gear of the character first.
++var fbpRunCmd = &cobra.Command{Use: "fbprun", RunE: func(_ *cobra.Command, args []string) error {
++	raw, err := os.ReadFile(args[0])
++	if err != nil {
++		return err
++	}
++	core.FbpBonus = func(character, set string, pieces int32) bool {
++		f := strings.Split(character, "|")
++		if f[0] != "only" {
++			return true
++		}
++		upto, _ := strconv.Atoi(f[2])
++		return f[1] == set && int(pieces) <= upto
++	}
++	var jobs []fbpRunJob
++	if err := json.Unmarshal(raw, &jobs); err != nil {
++		return err
++	}
++	var lock sync.Mutex
++	var wait sync.WaitGroup
++	slots := make(chan struct{}, 14)
++	for _, job := range jobs {
++		settings, err := fbpSettings(job.Path)
++		if err != nil {
++			return err
++		}
++		for slot, item := range settings.Player.Equipment.Items {
++			fmt.Printf("GEAR\t%s\t%d\t%d\n", job.Spec, slot, item.GetId())
++		}
++		for _, run := range job.Runs {
++			wait.Add(1)
++			go func() {
++				defer wait.Done()
++				slots <- struct{}{}
++				defer func() { <-slots }()
++				request, _ := individualSimRequest(settings, &proto.SimOptions{Iterations: job.Iterations, RandomSeed: 7})
++				request.Encounter = cloneProto(request.Encounter)
++				request.Encounter.AreaTypes = nil
++				player := request.Raid.Parties[0].Players[0]
++				player.Name = job.Spec + run.Key
++				if run.Only != nil {
++					player.Name = fmt.Sprintf("only|%s|%d", *run.Only, run.Upto)
++				}
++				if run.Mute != 0 {
++					player.Name = fmt.Sprintf("mute|%d", run.Mute)
++				}
++				for slot, id := range run.Items {
++					enchant := player.Equipment.Items[slot].GetEnchant()
++					if id == 0 {
++						enchant = 0
++					}
++					player.Equipment.Items[slot] = &proto.ItemSpec{Id: id, Enchant: enchant}
++				}
++				bonus := &proto.UnitStats{ApiVersion: core.GetCurrentProtoVersion(), Stats: make([]float64, len(core.Item{}.Stats)), PseudoStats: make([]float64, len(proto.PseudoStat_name))}
++				if player.BonusStats != nil {
++					copy(bonus.Stats, player.BonusStats.Stats)
++					copy(bonus.PseudoStats, player.BonusStats.PseudoStats)
++				}
++				for stat, n := range run.Bonus {
++					bonus.Stats[stat] += n
++				}
++				player.BonusStats = bonus
++				result := core.RunSim(request, nil, simsignals.CreateSignals())
++				lock.Lock()
++				defer lock.Unlock()
++				if result.Error != nil {
++					fmt.Printf("ERR\t%s\t%s\t%.200s\n", job.Spec, run.Key, strings.ReplaceAll(result.Error.Message, "\n", " "))
++					return
++				}
++				fmt.Printf("DPS\t%s\t%s\t%.3f\n", job.Spec, run.Key, result.RaidMetrics.Dps.Avg)
++			}()
++		}
++	}
++	wait.Wait()
++	return nil
++}}
++
++// fbp jobs.json: DPS of each trinket's effect alone (its own stats are taken away), alone in the trinket slots.
++var fbpCmd = &cobra.Command{Use: "fbp", RunE: func(_ *cobra.Command, args []string) error {
++	raw, err := os.ReadFile(args[0])
++	if err != nil {
++		return err
++	}
++	var jobs []fbpJob
++	if err := json.Unmarshal(raw, &jobs); err != nil {
++		return err
++	}
++	var lock sync.Mutex
++	var wait sync.WaitGroup
++	slots := make(chan struct{}, 14)
++	for _, job := range jobs {
++		var settings *proto.IndividualSimSettings
++		if strings.HasSuffix(job.Path, ".siml") {
++			c, err := readSetup(repositoryRootOf(job.Path), job.Path)
++			if err != nil {
++				return err
++			}
++			settings = c.settings
++		} else {
++			data, err := os.ReadFile(job.Path)
++			if err != nil {
++				return err
++			}
++			settings = &proto.IndividualSimSettings{}
++			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, settings); err != nil {
++				return fmt.Errorf("%s: %w", job.Path, err)
++			}
++		}
++		for _, id := range job.Items {
++			// Negative: a stat index (-1000-index) worth 100 points, to learn what a point brings.
++			for _, whole := range []bool{false, true} {
++				if whole && (id <= 0 || os.Getenv("WHOLE") == "") {
++					continue
++				}
++				wait.Add(1)
++				go func() {
++					defer wait.Done()
++					slots <- struct{}{}
++					defer func() { <-slots }()
++					request, _ := individualSimRequest(settings, &proto.SimOptions{Iterations: job.Iterations, RandomSeed: 7})
++					// Bonuses that need a forest, snow or the like do not count.
++					request.Encounter = cloneProto(request.Encounter)
++					request.Encounter.AreaTypes = nil
++					player := request.Raid.Parties[0].Players[0]
++					items := player.Equipment.Items
++					items[proto.ItemSlot_ItemSlotTrinket1] = &proto.ItemSpec{}
++					items[proto.ItemSlot_ItemSlotTrinket2] = &proto.ItemSpec{}
++					bonus := &proto.UnitStats{ApiVersion: core.GetCurrentProtoVersion(), Stats: make([]float64, 100), PseudoStats: make([]float64, 100)}
++					if player.BonusStats != nil {
++						copy(bonus.Stats, player.BonusStats.Stats)
++						copy(bonus.PseudoStats, player.BonusStats.PseudoStats)
++					}
++					if id <= -1000 {
++						bonus.Stats[-1000-id] += 100
++					} else if id > 0 {
++						items[proto.ItemSlot_ItemSlotTrinket1] = &proto.ItemSpec{Id: id}
++						if core.GetItemByID(id) == nil {
++							return
++						}
++						item := core.NewItem(core.ItemSpec{ID: id})
++						if !whole {
++							for i, n := range item.Stats {
++								bonus.Stats[i] -= n
++							}
++							for i, n := range item.PseudoStats {
++								bonus.PseudoStats[i] -= n
++							}
++						}
++					}
++					bonus.Stats = bonus.Stats[:len(core.Item{}.Stats)]
++					bonus.PseudoStats = bonus.PseudoStats[:len(proto.PseudoStat_name)]
++					player.BonusStats = bonus
++					result := core.RunSim(request, nil, simsignals.CreateSignals())
++					lock.Lock()
++					defer lock.Unlock()
++					if result.Error != nil {
++						fmt.Printf("ERR\t%s\t%d\t%.300s\n", job.Spec, id, strings.ReplaceAll(result.Error.Message, "\n", " "))
++						return
++					}
++					dps := result.RaidMetrics.Dps
++					kind := "effect"
++					if whole {
++						kind = "whole"
++					}
++					fmt.Printf("DPS\t%s\t%d\t%s\t%.3f\t%.1f\n", job.Spec, id, kind, dps.Avg, dps.Stdev)
++				}()
++			}
++		}
++	}
++	wait.Wait()
++	return nil
++}}
++
++func init() { rootCmd.AddCommand(fbpCmd, fbpRunCmd) }
+diff --git a/cmd/wowsimcli/cmd/fbpsets.go b/cmd/wowsimcli/cmd/fbpsets.go
+new file mode 100644
+index 0000000..3a7012a
+--- /dev/null
++++ b/cmd/wowsimcli/cmd/fbpsets.go
+@@ -0,0 +1,30 @@
++package cmd
++
++import (
++	"fmt"
++	"sort"
++
++	"github.com/spf13/cobra"
++	"github.com/wowsims/forever/sim/core"
++)
++
++var fbpSetsCmd = &cobra.Command{Use: "fbpsets", RunE: func(_ *cobra.Command, args []string) error {
++	for _, set := range core.ItemSets() {
++		var n []int
++		for k := range set.Bonuses {
++			n = append(n, int(k))
++		}
++		sort.Ints(n)
++		fmt.Printf("SET\t%s\t%d\t%v\t", set.Name, set.ID, n)
++		for _, item := range set.Items() {
++			fmt.Printf("%d ", item.ID)
++		}
++		fmt.Println()
++	}
++	for _, id := range core.ItemEffectIDs() {
++		fmt.Printf("EFFECT\t%d\n", id)
++	}
++	return nil
++}}
++
++func init() { rootCmd.AddCommand(fbpSetsCmd) }
+diff --git a/sim/core/item_effects.go b/sim/core/item_effects.go
+index 91d7430..19a66e0 100644
+--- a/sim/core/item_effects.go
++++ b/sim/core/item_effects.go
+@@ -109,7 +109,7 @@ func (character *Character) addItemPets() {
+ func (equipment *Equipment) applyItemEffects(agent Agent, registeredItemEffects map[int32]bool, registeredItemEnchantEffects map[int32]bool) {
+ 	class := agent.GetCharacter().Class
+ 	for _, eq := range equipment {
+-		if applyItemEffect, ok := itemEffects[eq.ID]; ok && !registeredItemEffects[eq.ID] && eq.UsableBy(class) {
++		if applyItemEffect, ok := itemEffects[eq.ID]; ok && agent.GetCharacter().Name != fmt.Sprintf("mute|%d", eq.ID) && !registeredItemEffects[eq.ID] && eq.UsableBy(class) {
+ 			applyItemEffect(agent)
+ 			registeredItemEffects[eq.ID] = true
+ 		}
+@@ -130,3 +130,12 @@ func EntryPPM(effects []*proto.ItemEffect, spellID int32) float64 {
+ 	}
+ 	return 0
+ }
++
++// The items that have an effect.
++func ItemEffectIDs() []int32 {
++	var out []int32
++	for id := range itemEffects {
++		out = append(out, id)
++	}
++	return out
++}
+diff --git a/sim/core/item_sets.go b/sim/core/item_sets.go
+index 7d4186d..355ba8f 100644
+--- a/sim/core/item_sets.go
++++ b/sim/core/item_sets.go
+@@ -170,9 +170,22 @@ func (equipment *Equipment) getSetBonuses(class proto.Class) SetBonusCollection
+ }
+ 
+ func (character *Character) getActiveSetBonuses() SetBonusCollection {
+-	return character.Equipment.getSetBonuses(character.Class)
++	all := character.Equipment.getSetBonuses(character.Class)
++	if FbpBonus == nil {
++		return all
++	}
++	var kept SetBonusCollection
++	for _, b := range all {
++		if FbpBonus(character.Name, b.Name, b.NumPieces) {
++			kept = append(kept, b)
++		}
++	}
++	return kept
+ }
+ 
++// Which set bonuses count for a character, by the character's name.
++var FbpBonus func(character, set string, pieces int32) bool
++
+ func (character *Character) getUnequippedSetBonuses() SetBonusCollection {
+ 	return character.ItemSwap.unEquippedItems.getSetBonuses(character.Class)
+ }

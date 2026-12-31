@@ -1,4 +1,4 @@
-"""Build ForeverBiSPlanner/PvpSets.lua: the PvP sets, and the members of every other set of the live game.
+"""Build ForeverBiSPlanner/PvpSets.lua: the PvP sets, and every other set of the live game that Sets.lua leaves out.
 
 python3 tools/build_sets.py path/to/wowsims-forever
 Source: a checkout of https://github.com/wowsims/forever (MIT)
@@ -21,6 +21,20 @@ SLOT = {1: "Head", 3: "Shoulders", 4: "Back", 5: "Chest", 6: "Wrists", 7: "Hands
 POWER, ATTACK, HEALING, CRIT, SPELL_CRIT = 14047, 14049, 467550, 7597, 18384
 
 
+def flat(part):
+    """A piece of a text: words, or a number as {"fx": {"b": 7}} or {"a": [number, 10], "o": "*"}."""
+    if not isinstance(part, dict):
+        return str(part)
+    if "n" in part:
+        return flat(part["n"])
+    if part.get("fx", {}).get("b") == 0:
+        return "some"
+    if "fx" in part:
+        return str(part["fx"]["b"])
+    assert part["o"] == "*", part
+    return str(int(flat(part["a"][0])) * int(flat(part["a"][1])))
+
+
 def roles(klass, spells):
     if HEALING in spells:
         return ["HEALER"]
@@ -41,19 +55,23 @@ sets = collections.defaultdict(list)
 for item in items:
     if item.get("setId") and item["phase"] == 1 and "type" in item:
         sets[item["setId"]].append(item)
-used, pvp, others = {}, [], []
+used, pvp, small, others = {}, [], [], []
 for set_id, members in sorted(sets.items(), key=lambda s: (max(i["quality"] for i in s[1]), s[0])):
     name = members[0]["setName"]
     ids = sorted(i["id"] for i in members)
     side = re.match(r"(?:(Field Marshal|Lieutenant Commander|The Highlander)|(Warlord|Champion|The Defiler))'s ", name)
+    bonuses = collections.defaultdict(list)
+    if side or name not in known:
+        for pieces, spell in texts["sets"].get(str(set_id), {}).get("b", []):
+            bonuses[pieces].append(spell)
+            used[spell] = "".join(map(flat, texts["spells"][str(spell)]["d"]))
+    lua_bonuses = ",".join(f"[{n}]={{{','.join(map(str, b))}}}" for n, b in sorted(bonuses.items()))
     if not side:
         if name not in known:
+            if bonuses and len(ids) > 1:
+                small.append(f'small({json.dumps(name)}, {set_id}, {{{",".join(map(str, ids))}}}, {{{lua_bonuses}}})')
             others.append(f'    [{json.dumps(name)}]={{{",".join(map(str, ids))}}}')
         continue
-    bonuses = collections.defaultdict(list)
-    for pieces, spell in texts["sets"][str(set_id)]["b"]:
-        bonuses[pieces].append(spell)
-        used[spell] = "".join(texts["spells"][str(spell)]["d"])
     spells = {s for b in bonuses.values() for s in b}
     basin = name.startswith("The ")
     classes = BY_ARMOR[members[0]["armorType"]] if basin else members[0]["classAllowlist"]
@@ -65,7 +83,7 @@ for set_id, members in sorted(sets.items(), key=lambda s: (max(i["quality"] for 
     pvp.append("add({}, {{{}}}, {}, {}, {}, {{{}}}, {{{}}}, {{{}}}, {{{}}})".format(
         json.dumps(name), ",".join(f"{CLASS[c]}=true" for c in classes),
         json.dumps("AB" if basin else "PvP"), json.dumps("a" if side[1] else "h"), set_id,
-        ",".join(map(str, ids)), ",".join(f"[{n}]={{{','.join(map(str, b))}}}" for n, b in sorted(bonuses.items())),
+        ",".join(map(str, ids)), lua_bonuses,
         ",".join(f"{slot}={i}" for slot, i in pieces.items()),
         ",".join(f'"{r}"' for r in roles(classes[0], spells))))
 text = """local _, NS = ...
@@ -85,10 +103,13 @@ local function add(name,classes,tier,side,id,members,bonuses,pieces,roles)
     set.classes,set.side,set.shown=classes,side,shown
 end
 %s
+-- Sets of a few items that anyone with the right armor can wear.
+local function small(name,id,members,bonuses) add(name,nil,nil,nil,id,members,bonuses,nil,{}); NS.sets[name].shown=nil end
+%s
 -- The members of all other sets. Their bonuses are read from the tooltip once an item was seen.
 NS.setMembers={
 %s
 }
-""" % (",\n".join(f"    [{s}]={json.dumps(t)}" for s, t in sorted(used.items())), "\n".join(pvp), ",\n".join(others))
+""" % (",\n".join(f"    [{s}]={json.dumps(t)}" for s, t in sorted(used.items())), "\n".join(pvp), "\n".join(small), ",\n".join(others))
 (root / "PvpSets.lua").write_text(text)
-print(len(pvp), "PvP sets,", len(others), "other sets")
+print(len(pvp), "PvP sets,", len(small), "small sets,", len(others), "other sets")

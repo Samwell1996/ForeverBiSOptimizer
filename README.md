@@ -14,7 +14,7 @@ A profile says what each stat is worth to you. Every specialization of your clas
 
 - **Gear**: a paper doll with your equipped items and the total ◆ under the lower trinket. The bar under a slot shows how close the item is to the best one. Click a slot to see what your item's score is made of and which items in the game are better for you, with the gain, the score and where to get them. *Find any item* searches by name, ID or link.
 - **Weights**: the value of each stat, saved as you type. Crit, hit, haste, expertise, dodge, parry and block are per percentage point.
-- **Sets**: the T0, T0.5, T1 and PvP sets of your faction made for the role of your profile, plus any other set you wear a piece of. Click a set to see it on your character. An orange number is what your weights say a bonus is worth. Type your own to use it instead; clear the field to go back.
+- **Sets**: the T0, T0.5, T1 and PvP sets of your faction made for the role of your profile, plus any other set you wear a piece of, such as Devilsaur Armor or Dal'Rend's Arms. Click a set to see it on your character. An orange number is what your weights say a bonus is worth. Type your own to use it instead; clear the field to go back.
 - **BiS**: three outfits to aim for, shown on your character. *Your BiS* has the highest total with set bonuses and is the 100% that your gear is measured against; its items count as 100% on the Gear page even if another one is better alone. *With T1 set* is the best outfit with the complete T1 bonus. *Raw stats* takes the best item of every slot and ignores sets. Click an item to see its alternatives.
 
 Hovering an item shows a small card under its tooltip: its score, the difference to what you wear, and the specializations that have it in their top ten, grouped by class, with the place and, in brackets, the share of the best item's score (*BiS* is the best one; for rings and trinkets, the best two). If wearing the item breaks or completes a set bonus, the card says so. Your own profile uses your weights, the others use the starting weights. The card inside the addon shows how far an item is behind the best one. Character Info (C) shows the total of your equipped gear under the lower trinket; an asterisk means an item could not be read. It is scored with the profile of your active talents.
@@ -24,25 +24,50 @@ Hovering an item shows a small card under its tooltip: its score, the difference
 ### Formula
 
 ```
-item  = sum(stat * weight) + average effect * weight + weapon DPS * weight
-total = sum(items) + reached set bonuses (stats * weights + average effect * weight)
+item  = sum(stat * weight) + effect + weapon (DPS * weight + damage of one swing * weight)
+total = sum(items) + reached set bonuses - hit and expertise beyond their cap
 ```
 Your own points for an effect or a set bonus replace its calculated value.
 
+### Where the numbers come from
+
+The 20 damage specializations are based on the [wowsims/forever](https://github.com/wowsims/forever) simulator. It fights a level 63 boss for three minutes, thousands of times, with the talents, rotation and buffs that the specialization usually has:
+
+- **Weights** of stats were compared with the simulator and corrected where they differed.
+- **Effects** of trinkets, weapons, idols, totems and librams, and set bonuses that are no plain stats, are worth the DPS they add in the simulator. The weight *Effect DPS* turns it into points. Effects that work only once in 15 to 30 minutes or less often are not counted.
+- **Weapons** count by their DPS and by the damage of one swing, because abilities hit harder with a slow weapon. What a specialization needs is known, too: two daggers for Assassination, two weapons for Fury, a two-handed one for Arms and Retribution.
+- **Items made for others** are not offered: no strength rings for hunters, no healing swords for warriors.
+
+Checked against the simulator, the gain of the top items in each slot is off by 2 to 7 points for most of these specializations and by up to 15 for the melee ones with the largest numbers. If your talents are unusual, change the weights.
+
+For **healers and tanks** the simulator has no such numbers. Their effects are calculated from the spell data:
 
 - A use effect counts as bonus × duration ÷ cooldown.
 - A "chance on ..." effect assumes one cast or hit every 2 seconds.
 - Damage from use and proc effects counts as average damage per second (*Effect DPS*), and restored mana as mana per 5 seconds. Proc rates are from wowsims/forever. Resistances, critical strikes and extra damage to one creature type are ignored.
 - Other effects, such as absorbs or effects against one creature type, are marked and worth 0 until you enter points.
-- Set bonuses that change an ability, such as a shorter cooldown, cannot be calculated either. They show *?* on the Sets page, and items that break them say so, until you enter points. Enter 0 for the ones that do not matter to you.
+- Set bonuses that change an ability, such as a shorter cooldown, cannot be calculated for healers and tanks. They show *?* on the Sets page, and items that break them say so, until you enter points. Enter 0 for the ones that do not matter to you.
 
 A two-handed weapon competes with the best one-handed weapon and off hand together. While you hold one, every one-handed weapon and off hand is listed with the best other half. Protection Warriors and Paladins need a shield, so two-handed weapons are not offered to them.
 
-Hit and expertise are worth nothing beyond their cap against a raid boss (level 63, from wowsims/forever): 8% hit for melee and ranged attacks, 17% for spells, 6.5% expertise, and 14% for tanks. With two weapons hit up to 27% still helps automatic attacks and counts half, which is an estimate. Hit from talents and racial bonuses is not known to the addon, so with those you need less from gear.
+### Hit and expertise caps
 
-In lists and tooltips an item is worth less for its hit or expertise if the best gear of the specialization reaches the cap anyway. A Marksmanship Hunter gets 60% of the weight, for example. The shares are in `Specs.lua`.
+Hit and expertise are worth nothing beyond their cap. A red minus shows what your gear loses; hover it for the reason. The cap is what your *gear* needs against a raid boss, after the usual talents and raid buffs:
 
-Trinket effects of damage specializations are measured with the wowsims/forever simulator: the trinket is worn alone, without its own stats, in a three minute fight against one level 63 boss, with the gear and rotation the simulator starts with (`tools/sim_trinkets.py`). Its stats are scored with your weights. Effects that can be used only once in half an hour or less often are not counted. For healers and tanks effects are calculated from the spell data.
+| | Hit | Expertise |
+|---|---|---|
+| Hunter: Beast Mastery, Marksmanship / Survival | 8% / 5% | |
+| Warrior: Arms, Fury | 8% | 6.5% |
+| Rogue: Assassination / Combat / Subtlety | 5% / 5% / 6% | 5% / 3% / 4.5% |
+| Paladin: Retribution | 5% | 6.5% |
+| Shaman: Enhancement / Elemental | 7% / 12% | 6.5% / |
+| Druid: Feral / Balance | 6% / 13% | 6.5% / |
+| Mage: Arcane, Fire / Frost | 11% / 4.5% | |
+| Warlock: Affliction / Demonology / Destruction | 12% / 16% / 11.5% | |
+| Priest: Shadow | 12% | |
+| Tanks | 8% | 14% |
+
+With two weapons more hit still helps automatic attacks, for another 19%, and counts half. In lists and tooltips an item is worth less for its hit or expertise if the best gear of the specialization reaches the cap anyway.
 
 Bonuses against one creature type or in certain places are shown as *Not counted*.
 
@@ -50,7 +75,7 @@ An item's own score never includes set bonuses or caps, but gains and totals do.
 
 ## Limits
 
-- Starting weights are estimates. Most come from wowsims/forever. Mages, warlocks, Holy Paladin and Restoration Shaman have no weights there and use results published by Swing Timer and BisBeard; their haste is partly an estimate. Restoration Druid uses the author's own numbers.
+- The simulator is a model of the game, and some effects in it still wait for a test in the game. Healers and tanks use published weights. Restoration Druid uses the author's own numbers.
 - Enchants are not scored. Items with a random suffix are ranked without it.
 - The database holds the items of the live game. Newer items are read from their English tooltip.
 - The tests use a stand-in for the game client, so changes to the window still need a check in game.
@@ -70,29 +95,4 @@ The [Manrope](https://github.com/sharanda/manrope) font is included under the SI
 
 ## Development
 
-```sh
-lua tests/core_test.lua
-UI_TEST_CLASS=MAGE lua tests/ui_smoke_test.lua
-```
-
-Update the item database with `python3 tools/build_items.py path/to/wowsims-forever`, the PvP sets with `python3 tools/build_sets.py path/to/wowsims-forever`, using a checkout of wowsims/forever, and the window textures with `python3 tools/build_media.py` (needs Pillow).
-
-The core tests can also run via `python3 tests/run_lua.py` on Linux with liblua5.4 installed.
-
-## GitHub Actions and CurseForge
-
-Pushes to main and pull requests run the tests and build a ZIP. A release needs no tag by hand:
-
-1. Describe the changes in CHANGELOG.md under `## 0.4.0`.
-2. Set `## Version: 0.4.0` in the TOC. Use `0.4.0-beta` or `0.4.0-alpha` for a test version; its notes are the ones of `0.4.0`.
-3. Push to main.
-
-If the version has no tag yet and the tests pass, the workflow uploads the ZIP to CurseForge, then creates the tag and a GitHub release with the same file and notes. A failed run can be repeated; if it stopped after "Uploaded CurseForge file", delete that file on CurseForge first. New files wait for CurseForge moderation.
-
-Settings → Secrets and variables → Actions:
-
-- Secret `CF_API_TOKEN`: a CurseForge author upload token.
-- Variable `CF_PROJECT_ID`: the numeric project ID.
-- Optional variable `CF_GAME_VERSION_ID`: the numeric CurseForge ID of WoW 1.60.1, needed only if the name matches several.
-
-Actions → Test and release → *Run workflow* tests everything and checks these settings without publishing.
+Running the tests, updating the data and publishing a release are described in [CONTRIBUTING.md](CONTRIBUTING.md).
