@@ -37,6 +37,7 @@ local restricted = {
     spellCrit={"crit",{HEALER=true,CASTER=true}}, meleeCrit={"crit",{MELEE=true,TANK=true}},
     rangedCrit={"crit",{RANGED=true}}, spellHit={"hit",{HEALER=true,CASTER=true}},
     meleeHit={"hit",{MELEE=true,TANK=true}}, rangedHit={"hit",{RANGED=true}},
+    casterMp5={"mp5",{CASTER=true}}, -- mana from a damage spell
     -- Damage of item effects, by what sets them off.
     meleeEffect={"effectDamage",{MELEE=true,TANK=true}}, rangedEffect={"effectDamage",{RANGED=true}},
     attackEffect={"effectDamage",{MELEE=true,TANK=true,RANGED=true}}, spellEffect={"effectDamage",{HEALER=true,CASTER=true}}
@@ -160,27 +161,10 @@ function M.evaluate(p,slot,id)
         bonusDelta=after.bonus-now.bonus,result=after,lost=missing(now,after),gained=missing(after,now),
         valid=#after.invalid==0,complete=after.unknown==0 and now.unknown==0}
 end
--- The profile's planned items laid over what is equipped.
--- plan[slot]=item ID replaces the equipped item, plan[slot]=false empties the slot.
-local function find(p,equip,id) return equip.items[id] or NS.Data.get(id) or p.items[id] end
-function M.view(p,equip,ignorePlan)
-    local plan=M.copy(equip.plan)
-    if not ignorePlan then
-        for slot,id in pairs(p.plan) do
-            if id==false then plan[slot]=nil elseif find(p,equip,id) then plan[slot]=id end
-        end
-    end
-    return {weights=p.weights,role=p.role,adjustments=p.adjustments,setPoints=p.setPoints,plan=plan,
-        items=setmetatable({},{__index=function(_,id) return find(p,equip,id) end})}
-end
-function M.choose(p,equip,slot,item)
-    if not NS.Data.get(item.id) then p.items[item.id]=item end
-    if equip.plan[slot]==item.id then p.plan[slot]=nil else p.plan[slot]=item.id end
-    if slot=="Main hand" then
-        if item.twoHand and equip.plan["Off hand"] then p.plan["Off hand"]=false
-        elseif item.twoHand then p.plan["Off hand"]=nil
-        elseif p.plan["Off hand"]==false then p.plan["Off hand"]=nil end
-    end
+-- Equipped gear, {items=,plan={[slot]=item ID}}, as a profile sees it.
+function M.view(p,equip)
+    return {weights=p.weights,role=p.role,adjustments=p.adjustments,setPoints=p.setPoints,plan=equip.plan,
+        items=setmetatable({},{__index=function(_,id) return equip.items[id] or NS.Data.get(id) end})}
 end
 
 -- Profiles ----------------------------------------------------------------
@@ -305,7 +289,8 @@ function M.init(db,sets)
     end
     db.sets=db.sets or {}; db.nextID=db.nextID or 1
     for name,set in pairs(db.sets) do M.complete(name,set) end
-    for _,p in pairs(db.profiles) do fill(p) end
+    -- Older versions let the user try items on.
+    for _,p in pairs(db.profiles) do fill(p); p.plan,p.items={},{} end
     if (db.version or 0)<4 then
         pointsToValues(db)
     elseif db.version<5 then

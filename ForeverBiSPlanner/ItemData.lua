@@ -4403,7 +4403,7 @@ NS.itemData=[[
 249396	Mystic Mushroom	3	Relic	R6	?	20	11					Crafted: Enchanting
 249397	Tenets of the Silver Hand	3	Relic	R7	?	20	2					Crafted: Enchanting
 249398	Polished Driftwood Icon	3	Relic	R8	?	20	7					Crafted: Enchanting
-249441	Talons of Wrath	3	Relic	R6		40	11				mp5=43.75	Crafted: Enchanting
+249441	Talons of Wrath	3	Relic	R6		40	11				casterMp5=43.75	Crafted: Enchanting
 249442	Libram of Invocation	3	Relic	R7	?	40						Crafted: Enchanting
 249443	Totem of Ancestral Protection	3	Relic	R8	?	40						Crafted: Enchanting
 249453	Radiant Staff	3	Main hand	W8	2	45			32.29	healing=56,intellect=19,spellDamage=56,stamina=19		Crafted: Enchanting

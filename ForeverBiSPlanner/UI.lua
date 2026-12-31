@@ -1,7 +1,7 @@
 local _,NS=...
-local M,I,D,R=NS.Core,NS.Items,NS.Data,NS.Rank
--- One window: profile buttons, three tabs, a paper doll on the left and the tab's content on the right.
-local U={slot="Head",tab="Gear",offset={gear=0,sets=0}}
+local M,I,D,R,B=NS.Core,NS.Items,NS.Data,NS.Rank,NS.Builds
+-- One window: profile buttons, four tabs, a paper doll on the left and the tab's content on the right.
+local U={slot="Head",tab="Gear",offset={gear=0,sets=0,bis=0},build="best"}
 NS.UI=U
 local WIDTH,BODY,DOLL,PANEL=1080,540,430,582
 local LEFT={"Head","Neck","Shoulders","Back","Chest","Wrists"}
@@ -267,22 +267,25 @@ local function setPieces(set,p)
     end
     return out
 end
--- Dress the model in the planned gear, or in the selected set.
+-- The outfit chosen on the BiS page while that page is open.
+local function shownBuild(p) return U.tab=="BiS" and B.get(p,U.build) or nil end
+-- The model wears what the character wears, the selected set or the chosen outfit.
 function U.dress()
     local model,p=U.doll.model,NS.profile()
     if not model or not model.TryOn or not p then return end
     pcall(function()
         local set=U.tab=="Sets" and selectedSet()
-        if set then
+        local build=shownBuild(p)
+        if set or build then
             model:Undress()
-            for _,id in pairs(setPieces(set,p)) do model:TryOn("item:"..id) end
-        else
-            for _,id in pairs(p.plan) do if id then model:TryOn("item:"..id) end end
+            for _,id in pairs(build and build.plan or setPieces(set,p)) do model:TryOn("item:"..id) end
         end
     end)
 end
 local function refreshModel(p,key,plan)
-    local parts={U.tab=="Sets" and tostring(U.setKey) or "gear",key or "",p.role or ""}
+    local build=shownBuild(p)
+    plan=build and build.plan or plan
+    local parts={U.tab=="Sets" and tostring(U.setKey) or build and "bis" or "gear",key or "",p.role or ""}
     if U.tab~="Sets" then for _,slot in ipairs(M.slots) do parts[#parts+1]=tostring(plan[slot[1]]) end end
     local state=table.concat(parts,":")
     if state==U.modelState or not U.doll.model then return end
@@ -291,6 +294,7 @@ local function refreshModel(p,key,plan)
     U.dress()
 end
 local function refreshDoll(p,q,scored)
+    local build=scored and shownBuild(p)
     local set=U.tab=="Sets" and selectedSet()
     local pieces=set and setPieces(set,p)
     local worn={}
@@ -301,16 +305,17 @@ local function refreshDoll(p,q,scored)
         local name=entry[1]
         local b=U.doll.slots[name]
         local id
-        if U.tab=="Sets" then id=pieces and (worn[name] or pieces[name]) else id=q.plan[name] end
+        if U.tab=="Sets" then id=pieces and (worn[name] or pieces[name]) elseif build then id=build.plan[name] else id=q.plan[name] end
         b:SetItem(id,"Interface\\PaperDoll\\UI-PaperDoll-Slot-"..EMPTY[name])
-        if U.tab=="Sets" and worn[name] then tint(b.ring,C.green) end
+        if U.tab=="Sets" and worn[name] or build and id and U.wears(q,id) then tint(b.ring,C.green) end
         b.select:SetShown(U.tab=="Gear" and scored and U.slot==name); tint(b.select,C.accent)
         b:SetAlpha(U.tab=="Sets" and not id and 0.3 or 1)
-        local item=id and scored and q.items[id]
+        local item=id and scored and (build and build.items[id] or q.items[id])
         local score=item and M.itemScore(item,p,name)
         b.score:SetText(score and NS.score(score) or "")
-        local rate=item and U.tab~="Sets" and R.rate(p,item,name)
-        local share=rate and rate.best and math.min(1,rate.percent/100)
+        local rate=item and U.tab~="Sets" and not build and R.rate(p,item,name)
+        -- Not while weights are typed: working out the outfits takes a moment.
+        local share=rate and (U.tab=="Gear" and B.wants(p,id) and 1 or rate.best and math.min(1,rate.percent/100))
         b.track:SetShown(share~=nil and share~=false)
         if share then
             b.fill:SetWidth(math.max(1,36*share))
@@ -333,8 +338,6 @@ end
 local function buildGear(panel)
     local g=CreateFrame("Frame",nil,panel); g:SetAllPoints()
     g.title=text(g,24,nil,nil,"LEFT",true); g.title:SetPoint("TOPLEFT",0,0)
-    g.reset=button(g,150,32,"Back to equipped",function() NS.profile().plan={}; notice(); U.refresh() end)
-    g.reset:SetPoint("TOPRIGHT",0,2); g.reset.label:SetFont(MEDIA.."Manrope-SemiBold.ttf",13,"")
     local card=CreateFrame("Button",nil,g); card:SetSize(PANEL,110); card:SetPoint("TOPLEFT",0,-40)
     shape(card,"Line12",C.line)
     itemRow(card,330)
@@ -362,7 +365,7 @@ local function buildGear(panel)
     g.empty=text(g,14,C.muted,PANEL); g.empty:SetPoint("TOPLEFT",0,-196)
     g.list=list(g,"gear",4,75,function(parent)
         local row=button(parent,PANEL,69)
-        paint(row,C.row); row.press=nil
+        paint(row,C.row); row.press=nil; row.edge:Hide() -- nothing to click
         itemRow(row,390)
         row.name:SetPoint("TOPLEFT",row.square,"TOPRIGHT",14,5)
         row.stats=oneLine(text(row,12,C.soft,430)); row.stats:SetPoint("TOPLEFT",row.name,"BOTTOMLEFT",0,-3)
@@ -397,7 +400,7 @@ local function statLine(p,item,slot)
     for i,part in ipairs(R.parts(p,item,slot)) do parts[i]=part[1] end
     return table.concat(parts," · ")
 end
-local function drawCard(p,equip,q,full)
+local function drawCard(p,q,full)
     local g=U.pages.Gear
     local card,id=g.card,q.plan[U.slot]
     local item=id and q.items[id]
@@ -413,14 +416,16 @@ local function drawCard(p,equip,q,full)
     card.gap:SetShown(rate~=nil)
     if not item then card.square.item=nil; return end
     if rate then
-        local percent=math.min(100,rate.percent)
-        card.best:SetText(rate.best and rate.best.item.id~=id and "Best: "..itemName(rate.best.item).."  "..NS.score(rate.best.score) or "Best in slot")
+        -- With set bonuses the best item for you can be one that is not the best by itself.
+        local wanted=B.wants(p,id)
+        local percent=wanted and 100 or math.min(100,rate.percent)
+        card.best:SetText(wanted and "Part of your BiS" or rate.best and rate.best.item.id~=id and "Best: "..itemName(rate.best.item).."  "..NS.score(rate.best.score) or "Best in slot")
         card.share:SetText(string.format("%d%%",math.floor(percent))); card.share:SetTextColor(unpack(shareColor(percent/100)))
         card.fill:SetWidth(math.max(5,(PANEL-28)*percent/100)); tint(card.fill.bar,shareColor(percent/100))
     end
     card.square:SetItem(id)
     card.place:SetText(rate and rate.place or ""); card.name:SetText(itemName(item)); card.name:SetTextColor(nameColor(id))
-    card.sub:SetText((equip.plan[U.slot]==id and "Equipped" or "Planned")..(item.source and " · "..pretty(item.source) or ""))
+    card.sub:SetText("Equipped"..(item.source and " · "..pretty(item.source) or ""))
     card.score:SetText(rate and NS.score(rate.score) or "?")
     local note=item.unknown and not p.adjustments[id] and "|cffffb25eIts effect needs your points|r · " or ""
     card.parts:SetText(note..(rate and statLine(p,item,U.slot) or ""))
@@ -453,10 +458,10 @@ local function searchRows(p,query)
     end)
     return rows
 end
-local function drawGear(p,equip,q,full)
+local function drawGear(p,q,full)
     local g=U.pages.Gear
-    g.title:SetText(slotName(U.slot)); g.reset:SetShown(next(p.plan)~=nil)
-    drawCard(p,equip,q,full)
+    g.title:SetText(slotName(U.slot))
+    drawCard(p,q,full)
     if full then U.bags=inBags() end
     local query=g.search:GetText():match("^%s*(.-)%s*$")
     local searching=query~=""
@@ -495,11 +500,6 @@ local function drawGear(p,equip,q,full)
         row.delta:SetText((q.plan[slot]==item.id or e.why) and "" or string.format("%+.0f",d))
         row.delta:SetTextColor(unpack(d>0.05 and C.green or d<-0.05 and C.red or C.muted))
         row.score:SetText(NS.score(e.score))
-        row:SetScript("OnClick",function()
-            if e.why then notice(e.why); return end
-            M.choose(p,equip,slot,item); U.slot=slot; U.offset.gear=0
-            g.search:SetText(""); g.search:ClearFocus(); hideTooltip(); notice(); U.refresh()
-        end)
     end)
 end
 
@@ -622,12 +622,100 @@ local function drawSets(p,total,full)
     end
 end
 
+-- Three outfits to aim for. The first one is the 100% for the others and for the gear you wear.
+function U.wears(q,id)
+    for _,worn in pairs(q.plan) do if worn==id then return true end end
+    return false
+end
+local BUILD={best="Your BiS",tier="With T1 set",raw="Raw stats"}
+local function buildBis(panel)
+    local s=CreateFrame("Frame",nil,panel); s:SetAllPoints(); s.cards={}
+    for i,kind in ipairs(B.kinds) do
+        local b=button(s,187,76,"",function() U.build=kind; U.offset.bis=0; notice(); U.refresh() end)
+        b:SetPoint("TOPLEFT",(i-1)*197.5,0); b.press=nil
+        b.line=shape(b,"Line12",C.accent,"BORDER")
+        b.label:ClearAllPoints(); b.label:SetPoint("TOPLEFT",16,-14); b.label:SetText(BUILD[kind])
+        b.score=text(b,20,C.score,nil,"LEFT",true); b.score:SetPoint("BOTTOMLEFT",16,12)
+        b.share=text(b,14,C.white,nil,"RIGHT",true); b.share:SetPoint("BOTTOMRIGHT",-16,14)
+        s.cards[kind]=b
+    end
+    s.about=text(s,12,C.muted,PANEL); s.about:SetPoint("TOPLEFT",0,-88)
+    s.yours=text(s,13,C.soft,nil,"LEFT",true); s.yours:SetPoint("TOPLEFT",0,-126)
+    s.share=text(s,13,C.white,nil,"RIGHT",true); s.share:SetPoint("TOPRIGHT",0,-126)
+    s.track=CreateFrame("Frame",nil,s); s.track:SetSize(PANEL,5); s.track:SetPoint("TOPLEFT",0,-148); shape(s.track,"Fill4",C.line)
+    s.fill=CreateFrame("Frame",nil,s.track); s.fill:SetHeight(5); s.fill:SetPoint("LEFT"); s.fill.bar=shape(s.fill,"Fill4",C.accent)
+    s.list=list(s,"bis",7,53,function(parent)
+        local row=button(parent,PANEL,48)
+        paint(row,C.row); row.press=nil
+        itemRow(row,370)
+        row.place:Hide(); row.square:SetSize(38,38); row.square:SetPoint("LEFT",6,0)
+        row.name:SetPoint("TOPLEFT",row.square,"TOPRIGHT",12,-1)
+        row.score=text(row,15,C.score,nil,"RIGHT",true); row.score:SetPoint("TOPRIGHT",-14,-8)
+        row.state=text(row,12,C.muted,nil,"RIGHT"); row.state:SetPoint("BOTTOMRIGHT",-14,8)
+        return row
+    end)
+    s.list:SetPoint("TOPLEFT",0,-168)
+    return s
+end
+local function drawBis(p,q,total)
+    local s=U.pages.BiS
+    if not B.get(p,U.build) then U.build="best" end
+    for kind,b in pairs(s.cards) do
+        local build=B.get(p,kind)
+        local on=kind==U.build
+        b:SetAlpha(build and 1 or 0.4)
+        paint(b,on and mix(C.row,C.accent,0.16) or C.row); b.line:SetShown(on); tint(b.line,C.accent)
+        b.score:SetText(build and NS.score(build.total) or "–")
+        b.share:SetText(build and string.format("%d%%",math.floor(build.percent+0.001)) or "")
+    end
+    local build=B.get(p,U.build)
+    local about={}
+    if U.build=="raw" then about[1]="The best item for every slot by its own stats. Sets are not looked at."
+    else
+        about[1]=U.build=="best" and "The highest total you can reach, set bonuses included." or build.need.." pieces of "..build.set.." and the best items around it."
+        table.sort(build.active,function(a,b) return a.set==b.set and a.threshold<b.threshold or a.set<b.set end)
+        local sum=build.bonus>0.5 and string.format("Set bonuses: |cffffb25e+%.0f|r.",build.bonus) or nil
+        about[2]=sum
+        local open={}
+        for _,a in ipairs(build.active) do if a.open and a.set==build.set then open[#open+1]=a.threshold end end
+        if open[1] then about[#about+1]="|cffffb25eIts "..table.concat(open," and ").."-piece bonus has no points yet, see Sets.|r" end
+    end
+    s.about:SetText(table.concat(about," "))
+    local rows,have={},0
+    for _,entry in ipairs(M.slots) do
+        local id=build.plan[entry[1]]
+        if id then
+            local worn=U.wears(q,id)
+            rows[#rows+1]={slot=entry[1],item=build.items[id],worn=worn}; if worn then have=have+1 end
+        end
+    end
+    local share=build.total>0 and math.max(0,math.min(1,total.total/build.total)) or 0
+    s.yours:SetText(string.format("You: %s |cffaaa39a· %d of %d items|r",NS.score(total.total),have,#rows))
+    s.share:SetText(string.format("%d%%",math.floor(share*100+0.001))); s.share:SetTextColor(unpack(shareColor(share)))
+    s.fill:SetWidth(math.max(5,PANEL*share)); tint(s.fill.bar,shareColor(share))
+    s.list:SetData(rows,function(row,e)
+        local item=e.item
+        row.square:SetItem(item.id); row.name:SetText(itemName(item)); row.name:SetTextColor(nameColor(item.id))
+        local set
+        M.eachSet(function(key,other) if other.members[item.id] then set=key end end)
+        local source=U.bags and U.bags[item.id] and "|cff6fdc6aIn your bags|r" or item.source and pretty(item.source)
+        row.sub:SetText(slotName(e.slot)..(set and " · "..set or "")..(source and " · "..source or ""))
+        row.score:SetText(NS.score(M.itemScore(item,p,e.slot)))
+        row.state:SetText(e.worn and "Equipped" or ""); row.state:SetTextColor(unpack(C.green))
+        row:SetScript("OnClick",function()
+            U.tab="Gear"; U.slot=e.slot; U.offset.gear=0; hideTooltip(); notice()
+            U.pages.Gear.search:SetText(""); U.refresh()
+        end)
+    end)
+end
+
 -- Profiles ----------------------------------------------------------------
 
 local CLASSES={"WARRIOR","PALADIN","HUNTER","ROGUE","PRIEST","SHAMAN","MAGE","WARLOCK","DRUID"}
-local function className(class)
+function U.className(class)
     return LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class] or class:sub(1,1)..class:sub(2):lower()
 end
+local className=U.className
 local function closePrompt() U.prompt:Hide(); U.prompt.key=nil end
 -- Fill the grid of the prompt with {label=,color=,on=,pick=} choices, three in a row.
 local function choices(d,rows)
@@ -811,12 +899,18 @@ local function refreshScores(full)
     for name,page in pairs(U.pages) do page:SetShown(scored and name==U.tab) end
     if scored then
         if U.tab=="Sets" then drawSets(p,total,full)
-        elseif U.tab=="Gear" then drawGear(p,equip,q,full)
+        elseif U.tab=="Gear" then drawGear(p,q,full)
+        elseif U.tab=="BiS" then if full then U.bags=inBags() end; drawBis(p,q,total)
         elseif full then drawWeights(p) end
         U.doll.total:SetText(NS.score(total.total)..(equip.missing>0 and "*" or ""))
-        local d=total.total-M.total(M.view(p,equip,true)).total
-        U.doll.change:SetText(math.abs(d)>0.05 and string.format("%+.0f",d) or "")
-        U.doll.change:SetTextColor(unpack(d>0 and C.green or C.red))
+        U.doll.change:SetText("")
+        local build=shownBuild(p)
+        if build then
+            -- The character on the left wears the outfit, so the sum is that of the outfit.
+            local d=build.total-total.total
+            U.doll.total:SetText(NS.score(build.total)); U.doll.change:SetText(math.abs(d)>0.5 and string.format("%+.0f",d) or "")
+            U.doll.change:SetTextColor(unpack(d>0 and C.green or C.red))
+        end
         if #total.invalid>0 then notice(total.invalid[1]) end
     end
     refreshDoll(p,q,scored)
@@ -852,7 +946,7 @@ local function build()
     U.body=CreateFrame("Frame",nil,f); U.body:SetSize(WIDTH-44,BODY)
     U.doll=buildDoll(U.body); U.doll:SetPoint("TOPLEFT")
     local panel=CreateFrame("Frame",nil,U.body); panel:SetSize(PANEL,BODY); panel:SetPoint("TOPRIGHT")
-    U.pages={Gear=buildGear(panel),Weights=buildWeights(panel),Sets=buildSets(panel)}
+    U.pages={Gear=buildGear(panel),Weights=buildWeights(panel),Sets=buildSets(panel),BiS=buildBis(panel)}
     -- Shown instead of the pages while the class has no profile.
     U.start=CreateFrame("Frame",nil,panel); U.start:SetAllPoints()
     local title=text(U.start,24,nil,PANEL,"CENTER",true); title:SetPoint("TOP",0,-190); title:SetText("Create your profile")
@@ -862,7 +956,7 @@ local function build()
     U.start.create=create
     U.tabs={}
     local x=26
-    for _,name in ipairs({"Gear","Weights","Sets"}) do
+    for _,name in ipairs({"Gear","Weights","Sets","BiS"}) do
         local b=CreateFrame("Button",nil,U.tabBar)
         b.label=text(b,15,C.muted,nil,"CENTER",true); b.label:SetPoint("CENTER"); b.label:SetText(name)
         local w=math.ceil(b.label:GetStringWidth() or 50)+8

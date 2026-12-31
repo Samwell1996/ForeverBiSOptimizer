@@ -82,7 +82,7 @@ end
 -- A card under the item tooltip: the user's score, and which specializations want the item.
 -- The tooltip itself, and what other addons add to it, stays untouched.
 local cards={}
-local GAP,ROW,ROWS=4,21,10
+local GAP,ROW,ROWS=4,18,14 -- lines of the card: classes and their specializations
 local function place(card)
     local tip=card.tip
     local width,bottom=tip:GetWidth(),tip:GetBottom()
@@ -109,7 +109,7 @@ local function createCard(tip)
         local row=CreateFrame("Frame",nil,card); row:SetHeight(ROW)
         row.icon=row:CreateTexture(nil,"ARTWORK"); row.icon:SetSize(16,16); row.icon:SetPoint("LEFT"); row.icon:SetTexCoord(0.07,0.93,0.07,0.93)
         row.place=U.text(row,13,C.white,nil,"RIGHT",true); row.place:SetPoint("RIGHT")
-        row.name=U.text(row,12,C.white); row.name:SetPoint("LEFT",24,0)
+        row.name=U.text(row,12,C.white)
         card.rows[i]=row
     end
     card.wait=0
@@ -135,12 +135,28 @@ local function describe(tip,data)
     local known=D.any(I.id(value)) or item
     if not known then return end
     local rows,group=R.specs(known)
-    -- The user's own profile comes first and replaces its specialization in the list.
+    -- One block per class: its name, then its specializations. The class of the user's profile comes first, and
+    -- the profile replaces its specialization. The others follow by their best place.
+    local blocks,byClass={},{}
+    local function want(class,name,place,percent)
+        local block=byClass[class]
+        if not block then block={class=class}; byClass[class]=block; blocks[#blocks+1]=block end
+        block[#block+1]={name=name,place=place,percent=percent}
+    end
+    local own=p and p.class or NS.class()
+    if rate and rate.place<=R.TOP then want(own,p.name,rate.place,rate.percent) end
+    for _,mine in ipairs({true,false}) do
+        for _,row in ipairs(rows) do
+            if (row.class==own)==mine and not (rate and row.class==p.class and row.spec.name==p.base) then
+                want(row.class,row.spec.name,row.place,row.percent)
+            end
+        end
+    end
     local list={}
-    if rate and rate.place<=R.TOP then list[1]={class=p.class,name=p.name,place=rate.place,percent=rate.percent} end
-    for _,row in ipairs(rows) do
-        if not (rate and row.class==p.class and row.spec.name==p.base) and #list<ROWS then
-            list[#list+1]={class=row.class,name=row.spec.name,place=row.place,percent=row.percent}
+    for _,block in ipairs(blocks) do
+        if #list+2<=ROWS then
+            list[#list+1]={class=block.class}
+            for _,row in ipairs(block) do if #list<ROWS then list[#list+1]=row end end
         end
     end
     if #list==0 and not rate then return end
@@ -149,7 +165,7 @@ local function describe(tip,data)
     card.mine:SetShown(rate~=nil)
     local sets
     if rate then
-        local change,slot=R.compare(M.view(p,NS.equipped(),true),item)
+        local change,slot=R.compare(M.view(p,NS.equipped()),item)
         local delta=change and change.delta
         sets=change and U.setChange(change)
         card.score:SetText(NS.score(rate.score))
@@ -161,18 +177,24 @@ local function describe(tip,data)
         end
     end
     card.sets:SetShown(sets~=nil); card.sets:SetText(sets or "")
-    local top=(rate and 34 or 8)+(sets and 20 or 0)
+    local top=(rate and 34 or 8)+(sets and 23 or 0)
     for i,row in ipairs(card.rows) do
         local entry=list[i]
         row:SetShown(entry~=nil)
         if entry then
             row:SetPoint("TOPLEFT",12,-top-(i-1)*ROW); row:SetPoint("TOPRIGHT",-12,-top-(i-1)*ROW)
-            row.icon:SetTexture("Interface\\Icons\\ClassIcon_"..(entry.class or NS.class()))
-            row.name:SetText(entry.name); row.name:SetTextColor(unpack(U.classColor(entry.class)))
-            local best=R.isBest(group,entry.place)
-            local percent=math.floor(math.min(100,entry.percent))
-            row.place:SetText((best and "BiS" or "#"..entry.place)..(percent<100 and string.format(" |cff9a9aa5(%d%%)|r",percent) or ""))
-            row.place:SetTextColor(unpack(best and C.sum or entry.place<=5 and C.white or C.muted))
+            row.icon:SetShown(entry.class~=nil); row.place:SetShown(entry.class==nil)
+            row.name:ClearAllPoints(); row.name:SetPoint("LEFT",24,0)
+            if entry.class then
+                row.icon:SetTexture("Interface\\Icons\\ClassIcon_"..entry.class)
+                row.name:SetText(U.className(entry.class)); row.name:SetTextColor(unpack(U.classColor(entry.class)))
+            else
+                local best=R.isBest(group,entry.place)
+                local percent=math.floor(math.min(100,entry.percent))
+                row.name:SetText(entry.name); row.name:SetTextColor(unpack(C.soft))
+                row.place:SetText((best and "BiS" or "#"..entry.place)..(percent<100 and string.format(" |cff9a9aa5(%d%%)|r",percent) or ""))
+                row.place:SetTextColor(unpack(best and C.sum or entry.place<=5 and C.white or C.muted))
+            end
         end
     end
     card:SetHeight(#list==0 and top+6 or top+#list*ROW+8)
@@ -198,7 +220,7 @@ local function wornTotal(equip)
     local p=M.active(NS.db,char,class)
     local shown,dual=M.class,M.dualWield
     M.class=p and p.class or class; M.dualWield=D.dualWield(M.class)
-    local total=p and M.total(M.view(p,equip,true))
+    local total=p and M.total(M.view(p,equip))
     M.class,M.dualWield=shown,dual
     return total,p
 end

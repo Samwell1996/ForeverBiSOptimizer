@@ -6,7 +6,7 @@ local cache=setmetatable({},{__mode="k"})
 local TRY=40 -- items per slot that are checked with set bonuses
 
 -- Call after weights or points change.
-function R.clear() cache=setmetatable({},{__mode="k"}) end
+function R.clear() cache=setmetatable({},{__mode="k"}); if NS.Builds then NS.Builds.clear() end end
 
 -- Two-handed weapons are ranked apart from one-handed ones.
 function R.group(item)

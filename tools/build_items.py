@@ -41,6 +41,7 @@ PROFESSIONS = {n: label for label, n in enum("Profession").items()}
 ZONES = {z["id"]: z["name"] for z in db["zones"]}
 NPCS = {n["id"]: n["name"] for n in db["npcs"]}
 FACTIONS = {f["id"]: f["name"] for f in db["factions"]}
+DAMAGE_SPELL_MANA = {249441}  # restores mana only when Wrath is cast
 LEFT_OUT = {4696}  # useless in a fight, never suggested
 SECONDS_PER_TRIGGER = 2  # assumed time between casts or hits, for "x% chance on ..." effects
 
@@ -142,6 +143,8 @@ for item in sorted(db["items"], key=lambda i: i["id"]):
             unknown = True
         for k, v in gained.items():
             average[k] = average.get(k, 0) + v
+    if item["id"] in DAMAGE_SPELL_MANA:
+        average["casterMp5"] = average.pop("mp5")
     if unknown:
         flags += "?"
     fields = [

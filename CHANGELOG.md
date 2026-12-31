@@ -2,11 +2,13 @@
 
 - New look for the whole window. Its accent color is the class color of the active profile.
 - Built-in database of about 7,000 items of the live game. Click a slot to see which ones are better for you, by how much and where they come from. Search finds any item by name.
-- Item tooltips get a small card below them: your score, the difference to your equipped item, and which specializations of all classes have the item in their top ten, with the share of the best item's score. It replaces the Item Score line and the Shift comparison.
+- Item tooltips get a small card below them: your score, the difference to your equipped item, and which specializations have the item in their top ten, grouped by class, with the share of the best item's score. It replaces the Item Score line and the Shift comparison.
 - Use and proc effects that give stats, damage or mana are scored by their average value. Drinks that make you sit down count nothing. Other effects are marked and wait for your points.
 - Set bonuses that work by chance are scored the same way. Suggestions and the tooltip card say when an item breaks or completes a set bonus, even one without points.
 - The item in the slot and every suggestion list the stats that count for you, as they are on the item.
 - Items with a higher score that would not help you, because they break a set, are listed last with the points you would lose.
+- New BiS page with three outfits: your best total with set bonuses, the best with the complete T1 set, and the best items by raw stats. The first is the 100% your gear is measured against.
+- The window shows what you wear. Items can no longer be tried on.
 - A thin bar under each slot shows how close your item is to the best one.
 - Sets lists only the sets for the role of the profile: no tank or feral sets for Resto Druid.
 - Your points for an effect or a set bonus now replace the calculated value instead of adding to it. Existing points are converted, so totals stay the same.

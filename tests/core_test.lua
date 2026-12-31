@@ -1,5 +1,5 @@
 local NS={}
-for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets","PvpSets"}) do
+for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets","PvpSets","Builds"}) do
     assert(loadfile("ForeverBiSPlanner/"..file..".lua"))("ForeverBiSPlanner",NS)
 end
 for _,file in ipairs({"UI","Main"}) do assert(loadfile("ForeverBiSPlanner/"..file..".lua")) end
@@ -105,6 +105,8 @@ local worn={items={},plan={Head=280977,Shoulders=280976,Chest=280974}}
 for _,id in pairs(worn.plan) do worn.items[id]=D.get(id) end
 local q=M.view(resto,worn)
 local rate=R.rate(resto,D.get(280977))
+-- Mana from Wrath is for Balance only.
+eq(M.effectScore(D.get(249441),resto),0); assert(M.effectScore(D.get(249441),NS.specs.DRUID[1].role and {weights=NS.specs.DRUID[1].weights,role="CASTER",adjustments={}})>=0 and D.get(249441).effect.casterMp5==43.75)
 -- Drinking is no use in a fight.
 D.any(0); assert(not D.any(4696) and not next(D.any(273137).effect or {}))
 local list=R.list(resto,"Head")
@@ -141,6 +143,45 @@ for _,part in ipairs(parts) do all=all+part[2] end
 assert(math.abs(all-M.itemScore(D.get(280977),resto))<1 and parts[1][1]=="34 Healing")
 assert(R.parts(resto,D.get(252561),"Head")[2][1]=="14 Spirit","item stats, not points")
 assert(#D.search("blue dragon")>=1 and #D.search("no such item")==0)
+
+-- Outfits: nothing beats the best one, the T1 one has the whole bonus, and the raw one ignores sets.
+do
+    local B=NS.Builds
+    local function check(p,class)
+        local best,tier,raw=B.get(p,"best"),B.get(p,"tier"),B.get(p,"raw")
+        assert(best.percent==100 and tier.total<=best.total+0.01 and raw.total<=best.total+0.01 and raw.raw>=best.raw-0.01,class)
+        assert(tier.counts[tier.set]>=tier.need and NS.sets[tier.set].tier=="T1" and M.setSuits(p,NS.sets[tier.set]))
+        for _,b in ipairs({best,tier,raw}) do
+            local q=M.view(p,{items={},plan=b.plan})
+            assert(#M.total(q).invalid==0 and b.plan.Head and b.plan["Main hand"] and b.plan["Trinket 2"])
+        end
+        -- No single change improves it.
+        local q=M.view(p,{items={},plan=best.plan})
+        for _,s in ipairs(M.slots) do
+            local up=R.upgrades(p,q,s[1])[1]
+            assert(not up or up.why or up.delta<=0.05,class.." "..s[1])
+        end
+        return best,tier,raw
+    end
+    for class,specs in pairs(NS.specs) do
+        D.setup(class,"Horde",60); M.class,M.dualWield=class,D.dualWield(class); R.clear()
+        for _,spec in ipairs(specs) do check({weights=spec.weights,role=spec.role,adjustments={},setPoints={},items={},plan={}},class..spec.name) end
+    end
+    D.setup("DRUID","Alliance",60); M.class,M.dualWield="DRUID",false; R.clear()
+    -- Points for the T1 bonus make it the goal; the best shoulders alone are then not the best for you.
+    local spec=NS.specs.DRUID[3]
+    local p={weights=spec.weights,role=spec.role,adjustments={},setPoints={["Grovekeeper Raiment"]={[5]=500}},items={},plan={}}
+    local best,tier=check(p,"points")
+    assert(best.total==tier.total and best.counts["Grovekeeper Raiment"]>=5 and B.wants(p,best.plan.Head) and not B.wants(p,1))
+    assert(not best.plan.Relic,"no relic helps this healer")
+    -- Three sets at once.
+    p={weights=spec.weights,role=spec.role,adjustments={},items={},plan={},setPoints={}}
+    local n=0
+    M.eachSet(function(key,set) if set.bonuses[2] and M.setSuits(p,set) and n<3 then n=n+1; p.setPoints[key]={[2]=300} end end)
+    assert(n==3 and check(p,"three sets").bonus>=900)
+    D.setup("DRUID","Alliance",20); R.clear(); assert(B.get(p,"best") and not B.get(p,"tier"))
+    D.setup("DRUID","Alliance",60); R.clear()
+end
 
 -- Which specializations want an item.
 local wants,group=R.specs(D.any(252561))
@@ -189,7 +230,7 @@ do
 end
 
 -- Set bonuses and points.
-local function view() return M.view(resto,{items={},plan={}}) end
+local function view() return M.view(resto,{items={},plan=resto.plan}) end
 local function sum() return M.total(view()) end
 resto.plan={Head=280977,Shoulders=280976,Chest=280974,Hands=280965}
 eq(sum().bonus,41)
@@ -232,17 +273,15 @@ resto.weights.spirit=2; eq(sum().bonus,106); resto.weights.spirit=1.5
 resto.plan["Ring 1"]=275983
 assert(not M.evaluate(view(),"Ring 2",275979).valid)
 
--- Planned gear over equipped gear.
+-- Only what is worn counts.
 local two={id=1,name="Two",slot="Main hand",twoHand=true,stats={healing=50}}
 local one={id=2,name="One",slot="Main hand",oneHand=true,dps=10,stats={healing=5}}
 local off={id=3,name="Off",slot="Off hand",stats={healing=7}}
 local equip={items={[2]=one,[3]=off},plan={["Main hand"]=2,["Off hand"]=3}}
 local r=M.create(db,"x",NS.specs.DRUID[3],"R","DRUID")
 eq(M.total(M.view(r,equip)).total,12)
-M.choose(r,equip,"Main hand",two)
-eq(M.total(M.view(r,equip)).total,50); eq(M.total(M.view(r,equip,true)).total,12)
-M.choose(r,equip,"Main hand",one); assert(not next(r.plan))
-M.choose(r,equip,"Head",D.get(278940)); assert(not r.items[278940] and M.view(r,equip).items[278940])
+r.plan={Head=278940}; eq(M.total(M.view(r,equip)).total,12); assert(not M.choose)
+M.init(db,NS.sets); assert(not next(r.plan),"items tried on in older versions are gone")
 eq(M.itemScore(one,fury,"Main hand"),125.9); eq(M.itemScore(one,fury,"Off hand"),26.6)
 M.dualWield=false; assert(not M.fits(one,"Off hand")); M.dualWield=true
 assert(M.fits(one,"Off hand") and not M.fits(two,"Off hand"))

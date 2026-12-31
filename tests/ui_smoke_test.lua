@@ -131,7 +131,7 @@ C_TooltipInfo={GetHyperlink=function(v)
 end}
 
 local NS={}
-for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets","PvpSets","UI","Main"}) do
+for _,file in ipairs({"Core","Specs","ItemData","Data","Rank","Items","Sets","PvpSets","Builds","UI","Main"}) do
     assert(loadfile("ForeverBiSPlanner/"..file..".lua"))("ForeverBiSPlanner",NS)
 end
 local events
@@ -171,6 +171,18 @@ if class~="DRUID" then
     assert( NS.profile().role==NS.specs[class][1].role and not U.prompt.shown)
 end
 
+-- Three outfits to aim for; the character on the left wears the chosen one.
+click(U.tabs.BiS)
+do
+    local s=U.pages.BiS
+    assert(s.shown and s.cards.best.share.text=="100%" and s.list.rows[7].shown); dump("bis")
+    for _,kind in ipairs(NS.Builds.kinds) do
+        click(s.cards[kind]); assert(U.build==kind and s.cards[kind].line.shown and U.doll.total.text==s.cards[kind].score.text)
+        assert(number(s.cards[kind].score.text)<=number(s.cards.best.score.text)); dump("bis-"..kind)
+    end
+    click(s.cards.best); click(s.list.rows[2]); assert(U.tab=="Gear" and U.slot=="Neck")
+    click(U.doll.slots.Head)
+end
 -- Everyone: 3 pages render, every slot has upgrades or says why not, and the class's sets are listed.
 for _,tab in ipairs({"Weights","Sets","Gear"}) do click(U.tabs[tab]); assert(U.pages[tab].shown); dump(tab:lower()) end
 local g=U.pages.Gear
@@ -251,24 +263,32 @@ NS.profile().setPoints["Grovekeeper Raiment"]=nil; U.refresh(); assert(g.head.te
 GameTooltip.lines={}
 local card=hover(278940)
 assert(card.shown and card.score.text=="104" and card.delta.text:find("^%+%d") and #GameTooltip.lines==0,card.score.text)
-assert(card.rows[1].name.text=="Resto Druid" and card.rows[1].place.text:find("^#2 .+%(%d+%%%)") and card.rows[1].icon.texture:find("ClassIcon_DRUID"))
-for i=2,7 do assert(not card.rows[i].shown or card.rows[i].name.text~="Restoration" or not card.rows[i].icon.texture:find("DRUID")) end
+assert(card.rows[1].name.text=="Druid" and card.rows[1].icon.shown and card.rows[1].icon.texture:find("ClassIcon_DRUID") and not card.rows[1].place.shown)
+assert(card.rows[2].name.text=="Resto Druid" and card.rows[2].place.text:find("^#2 .+%(%d+%%%)") and not card.rows[2].icon.shown)
+do
+    -- Every class once, with at least one specialization below it.
+    local seen,last={},nil
+    for _,row in ipairs(card.rows) do if row.shown then
+        if row.icon.shown then assert(not seen[row.name.text] and last~="class"); seen[row.name.text]=true; last="class"
+        else assert(row.place.text~=""); last="spec" end
+    end end
+    assert(last=="spec")
+end
 GameTooltip.w=260; if UI_TEST_DUMP then card.parent=nil; card.scripts.OnUpdate(card,1); UI_TEST_DUMP("tip",card,all) end
 GameTooltip.bottom=20; card.scripts.OnUpdate(card,1); assert(card.anchors[1][1]=="BOTTOMLEFT","moves above without room below")
 GameTooltip.bottom=nil
 assert(hover(280977).delta.text=="equipped")
-assert(hover(14553).mine.shown and not hover(14553).rows[1].shown or hover(14553).rows[1].place.text:find("^BiS") or tonumber(hover(14553).rows[1].place.text:match("^#(%d+)"))<=10,"top ten only")
+for _,row in ipairs(hover(14553).rows) do
+    assert(not row.shown or row.icon.shown or row.place.text:find("^BiS") or tonumber(row.place.text:match("^#(%d+)"))<=10,"top ten only")
+end
 GameTooltip.scripts.OnTooltipCleared(); assert(not card.shown)
 assert(not hover(7922).shown,"nobody wants it")
 -- An unknown item is read from its tooltip, its set is learned, and its effect asks for points.
 assert(hover(999001).delta.text=="effect not counted" and NS.db.sets["Test Pair"].members[999001])
--- Planning an item changes the sum; going back restores it.
-click(g.list.rows[1]); assert(p.plan.Head and g.reset.shown and U.doll.change.text~="" and g.card.sub.text:find("^Planned"))
-assert(number(NS.characterSum.text.text)==sum,"plans do not change Character Info")
-click(g.reset); assert(not next(p.plan) and number(U.doll.total.text)==sum)
+-- Suggestions only inform: there is nothing to click, and nothing to try on.
+assert(not g.list.rows[1].scripts.OnClick and not g.reset and U.doll.change.text=="")
 -- Search finds any item, for any slot, by name or ID.
 type_(g.search,"darkmoon card"); assert(g.head.text=="Search results" and g.list.rows[1].sub.text:find("^Trinket")); dump("search")
-click(g.list.rows[2]); assert(U.slot:find("^Trinket") and g.search.text=="" and next(p.plan)); click(g.reset)
 type_(g.search,"278940"); assert(g.list.rows[1].name.text=="Circlet of Preserved Moments" and not g.list.rows[2].shown); type_(g.search,"")
 -- The user's points on a trinket and on a set bonus count immediately.
 click(U.doll.slots["Trinket 2"]); type_(g.card.points,"25")
