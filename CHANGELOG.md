@@ -2,6 +2,7 @@
 
 - Weapon and trinket effects of all Rogue and Warlock specializations, Shadow Priest and Balance Druid were measured again: three-minute fights, two gear sets each.
 - Rogue: Rumination no longer counts its effect twice in the main hand for Combat. Deathbringer, Thrash Blade, Bloodfist and other weapons have their own, lower value in the off hand. Flurry Axe now has a measured value, also for Warriors, Retribution and Enhancement.
+- Fury: effects of the 20 best one-handed weapons were measured again. Deathbringer, Thrash Blade and nine others have their own, lower value in the off hand.
 - Warlock: Soulrip Staff counts for Affliction, and Prism of Duality and Eye of the Beast for Destruction. Blade of Eternal Darkness counts for Warlocks, Shadow and Balance.
 - The ready Restoration Druid profile is now called Resto.
 

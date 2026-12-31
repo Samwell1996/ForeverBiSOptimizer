@@ -2,7 +2,7 @@
 ## Title: Forever BiS Optimizer
 ## Notes: Item scores, upgrades and set bonuses by your own stat weights.
 ## IconTexture: Interface\AddOns\ForeverBiSPlanner\Media\Logo
-## Version: 0.3.0-beta7
+## Version: 0.3.0-beta8
 ## SavedVariables: ForeverBiSPlannerDB
 
 Util.lua
